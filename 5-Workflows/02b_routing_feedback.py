@@ -6,7 +6,7 @@
 #   piece of feedback "positive", "negative", or "neutral" (structured output),
 #   and a conditional edge dispatches it to the matching reply node.
 #
-# What it demonstrates (Chapter 5, §5.5 — Routing):
+# What it demonstrates (Chapter 5, §5.4 — Routing):
 #   - with_structured_output + a Literal schema, so the label is guaranteed
 #     to be one of three values and never free text
 #   - the node/router split: the LLM call lives in a node and writes its

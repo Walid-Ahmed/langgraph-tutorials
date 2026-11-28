@@ -1,4 +1,4 @@
-# 01_no_memory.py: a chatbot compiled without a checkpointer forgets between runs (Chapter 9, section 9.4).
+# 01_no_memory.py: a chatbot compiled without a checkpointer forgets between runs (Chapter 9, section 9.3).
 # Two invokes on the same graph; the second has no idea what the first was told.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "7-Checkpointing/02-memory-saver/01_no_memory.py"

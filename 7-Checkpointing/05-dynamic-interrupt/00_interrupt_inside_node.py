@@ -1,4 +1,4 @@
-# 00_interrupt_inside_node.py: pause inside a node with interrupt(), resume with Command(resume=...) (Chapter 9, section 9.9).
+# 00_interrupt_inside_node.py: pause inside a node with interrupt(), resume with Command(resume=...) (Chapter 9, section 9.8).
 # A draft is rejected once with feedback, revised, then approved. No model call.
 # No API key needed. Run from the repository root:
 #   python "7-Checkpointing/05-dynamic-interrupt/00_interrupt_inside_node.py"

@@ -1,4 +1,4 @@
-# 00_setup_tables.py: create PostgresSaver's checkpoint tables, once (Chapter 9, section 9.10).
+# 00_setup_tables.py: create PostgresSaver's checkpoint tables, once (Chapter 9, section 9.9).
 # Needs a running PostgreSQL database and DB_URI in .env (Appendix F). Run from the repository root:
 #   python "7-Checkpointing/06-postgres-saver/00_setup_tables.py"
 # Then run 01_save_name.py and 02_recall_name.py as two separate commands.

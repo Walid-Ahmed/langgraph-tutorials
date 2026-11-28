@@ -212,8 +212,9 @@ class BrokenChat(TypedDict):
 def reply(state):
     return {"messages": [AIMessage("Nice to meet you!")]}
 
-start = {"messages": [HumanMessage("Hi"), HumanMessage("I'm Alex")]}
-print(len(graph.invoke(start)["messages"]))
+initial_state = {"messages": [HumanMessage("Hi"), HumanMessage("I'm Alex")]}
+result = graph.invoke(initial_state)
+print(len(result["messages"]))
 ```
 
 **Output:**
@@ -241,16 +242,26 @@ Why `add_messages` and not `operator.add`? Both append. `add_messages` also acce
 
 **Listing B.5** — *Two human turns in one invoke. (Repo: `Exercise-Solutions/3-llm-messages/ex1_multi_turn.py`.)*
 ```python
-result = app.invoke({"messages": [
-    HumanMessage("My name is Alex."),
-    HumanMessage("What is my name?"),
-]})
-print(result["messages"][-1].content)
+initial_state = {
+    "messages": [
+        HumanMessage(content="My name is Alex."),
+        HumanMessage(content="What is my name?"),
+    ]
+}
+
+final_state = app.invoke(initial_state)
+
+print("Full conversation:")
+for msg in final_state["messages"]:
+    print(f"  {msg.__class__.__name__}: {msg.content}")
 ```
 
 **Output** (representative):
 ```text
-Your name is Alex.
+Full conversation:
+  HumanMessage: My name is Alex.
+  HumanMessage: What is my name?
+  AIMessage: Your name is Alex.
 ```
 
 Delete the first message and re-run: the model now says it does not know your name. Nothing about the model changed — only what you sent. That is the second half of Chapter 3 in two runs: **a chat model remembers exactly what is in the list you pass it, and nothing else.**
@@ -259,10 +270,15 @@ Delete the first message and re-run: the model now says it does not know your na
 
 **Listing B.6** — *A system message rides in the same list. (Repo: `Exercise-Solutions/3-llm-messages/ex2_system_prompt.py`.)*
 ```python
-result = app.invoke({"messages": [
-    SystemMessage("You are a helpful assistant who always answers in exactly one sentence."),
-    HumanMessage("Explain what a vector database is."),
-]})
+initial_state = {
+    "messages": [
+        SystemMessage(content="You are a helpful assistant who always answers in exactly one sentence."),
+        HumanMessage(content="Explain what a vector database is."),
+    ]
+}
+
+final_state = app.invoke(initial_state)
+print(final_state["messages"][-1].content)
 ```
 
 **Output** (representative):
@@ -289,7 +305,8 @@ def chat(state: ChatState) -> dict:
     return {"messages": [response], "turn_count": 1}     # "+1", merged by the reducer
 
 
-result = app.invoke({"messages": [HumanMessage("Hello!")], "turn_count": 0})
+initial_state = {"messages": [HumanMessage("Hello!")], "turn_count": 0}
+result = app.invoke(initial_state)
 print(len(result["messages"]), result["turn_count"])
 ```
 
@@ -626,7 +643,9 @@ raises a `ValidationError` (the tool's schema says `k` must be at most 5), becau
 ```python
 bad = AIMessage("", tool_calls=[{"name": "search_docs", "args": {"query": "x", "k": 9},
                                  "id": "call_1"}])
-print(ToolNode([search_docs]).invoke({"messages": [bad]})["messages"][0])
+tool_input = {"messages": [bad]}
+tool_result = ToolNode([search_docs]).invoke(tool_input)
+print(tool_result["messages"][0])
 ```
 returns a `ToolMessage` with `status='error'` whose content describes the validation failure. `ToolNode` catches the error and turns it into a message *because the caller is the model*: an exception would end the run, while a message lets the model read what went wrong and retry with a legal argument on the next lap — Chapter 7's loop.
 
@@ -635,7 +654,8 @@ returns a `ToolMessage` with `status='error'` whose content describes the valida
 *(book-only)*
 
 ```python
-result = graph.invoke({"messages": [HumanMessage("How do we defend against prompt injection?")]})
+initial_state = {"messages": [HumanMessage("How do we defend against prompt injection?")]}
+result = graph.invoke(initial_state)
 sources = [chunk for m in result["messages"]
            if isinstance(m, ToolMessage) and m.artifact
            for chunk in m.artifact]
@@ -717,10 +737,12 @@ Four lines instead of fifteen, and the same behavior on Q1–Q3. What you lose i
 
 **Listing B.18** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
 ```python
-first = agent.invoke({"messages": [HumanMessage("Add 3 and 4, then multiply by 2.")]})
+initial_state = {"messages": [HumanMessage("Add 3 and 4, then multiply by 2.")]}
+first = agent.invoke(initial_state)
 
 history = first["messages"] + [HumanMessage("What did I just ask you?")]
-second = agent.invoke({"messages": history})
+second_state = {"messages": history}       # the whole first turn, plus the new question
+second = agent.invoke(second_state)
 print(second["messages"][-1].content)
 ```
 
@@ -785,12 +807,15 @@ def writer_node(state: State) -> dict:
               f"Analysis:\n{state['analysis']}\n\n")
     if state.get("review", "").startswith("FAIL"):
         prompt += f"Your previous report:\n{state['report']}\n\nFix this: {state['review']}\n"
-    result = writer.invoke({"messages": [HumanMessage(prompt + "Write the final report.")]})
+    agent_input = {"messages": [HumanMessage(prompt + "Write the final report.")]}
+    result = writer.invoke(agent_input)
     return {"report": result["messages"][-1].content}
 
 
 def reviewer_node(state: State) -> Command[Literal["writer", "__end__"]]:
-    verdict = reviewer.invoke({"messages": [HumanMessage(state["report"])]})["messages"][-1].content
+    agent_input = {"messages": [HumanMessage(state["report"])]}
+    result = reviewer.invoke(agent_input)
+    verdict = result["messages"][-1].content
     if verdict.startswith("FAIL") and state["revisions"] < MAX_REVISIONS:
         return Command(update={"review": verdict, "revisions": state["revisions"] + 1},
                        goto="writer")                       # send the work back
@@ -815,11 +840,13 @@ class TripState(TypedDict):
     final_answer: str
 
 def weather_node(state: TripState) -> dict:
-    result = weather_agent.invoke({"messages": [HumanMessage(state["question"])]})
+    agent_input = {"messages": [HumanMessage(state["question"])]}
+    result = weather_agent.invoke(agent_input)
     return {"report": result["messages"][-1].content}
 
 def budget_node(state: TripState) -> dict:
-    result = budget_agent.invoke({"messages": [HumanMessage(state["question"])]})
+    agent_input = {"messages": [HumanMessage(state["question"])]}
+    result = budget_agent.invoke(agent_input)
     return {"report": result["messages"][-1].content}
 ```
 
@@ -851,13 +878,15 @@ class TripState(TypedDict):
 @tool
 def ask_weather_agent(question: str) -> str:
     """Ask the weather specialist about the weather for a weekend trip to a city."""
-    result = weather_agent.invoke({"messages": [HumanMessage(question)]})
+    agent_input = {"messages": [HumanMessage(question)]}
+    result = weather_agent.invoke(agent_input)
     return result["messages"][-1].content
 
 @tool
 def ask_budget_agent(question: str) -> str:
     """Ask the budget specialist what the train and hotel for a trip will cost."""
-    result = budget_agent.invoke({"messages": [HumanMessage(question)]})
+    agent_input = {"messages": [HumanMessage(question)]}
+    result = budget_agent.invoke(agent_input)
     return result["messages"][-1].content
 
 main_agent = create_agent(
@@ -867,7 +896,8 @@ main_agent = create_agent(
                    "needs, then answer in at most four sentences."),
 )
 
-result = main_agent.invoke({"messages": [HumanMessage(QUESTION)]})
+initial_state = {"messages": [HumanMessage(QUESTION)]}
+result = main_agent.invoke(initial_state)
 for message in result["messages"]:
     message.pretty_print()
 ```
@@ -927,13 +957,16 @@ Nothing failed, so nothing warned you. In a hub-and-spoke graph the return edges
 alice = {"configurable": {"thread_id": "walid-session"}}
 other = {"configurable": {"thread_id": "someone-else"}}
 
-graph.invoke({"messages": [{"role": "user", "content": "Hi, my name is Walid"}]}, alice)
+intro = {"messages": [{"role": "user", "content": "Hi, my name is Walid"}]}
+question = {"messages": [{"role": "user", "content": "What is my name?"}]}
 
-r = graph.invoke({"messages": [{"role": "user", "content": "What is my name?"}]}, other)
-print("new thread:", r["messages"][-1].content)
+graph.invoke(intro, alice)
 
-r = graph.invoke({"messages": [{"role": "user", "content": "What is my name?"}]}, alice)
-print("old thread:", r["messages"][-1].content)
+result = graph.invoke(question, other)
+print("new thread:", result["messages"][-1].content)
+
+result = graph.invoke(question, alice)
+print("old thread:", result["messages"][-1].content)
 ```
 
 **Output** (representative):
@@ -993,7 +1026,8 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 with SqliteSaver.from_conn_string("chat_memory.db") as checkpointer:
     graph = builder.compile(checkpointer=checkpointer)
     config = {"configurable": {"thread_id": "walid-session"}}
-    result = graph.invoke({"messages": [{"role": "user", "content": QUESTION}]}, config)
+    initial_state = {"messages": [{"role": "user", "content": QUESTION}]}
+    result = graph.invoke(initial_state, config)
     print("Bot:", result["messages"][-1].content)
 ```
 
@@ -1005,7 +1039,8 @@ Run it once with `QUESTION = "Hi, my name is Walid"`, stop the script, then run 
 graph = builder.compile(checkpointer=MemorySaver(), interrupt_before=["second"])
 config = {"configurable": {"thread_id": "t1"}}
 
-graph.invoke({"value": "x"}, config)
+initial_state = {"value": "x"}
+graph.invoke(initial_state, config)
 print(graph.get_state(config).next)     # ('second',)
 graph.invoke(None, config)              # resume: runs 'second', then END
 ```
@@ -1037,8 +1072,8 @@ def review_decision(state):
 
 graph = builder.compile(checkpointer=MemorySaver())      # no interrupt_before needed
 graph.invoke(initial_input, config)                      # pauses inside review_decision
-final = graph.invoke(Command(resume={"approved": False,
-                                     "feedback": "Too formal — make it friendlier."}), config)
+verdict = {"approved": False, "feedback": "Too formal — make it friendlier."}
+final = graph.invoke(Command(resume=verdict), config)
 ```
 
 Only the first version needs `update_state`. In the second, `Command(resume=...)` delivers the verdict as the return value of `interrupt()`, and `review_decision` writes it to state like any node. Listing 9.13 is the full, runnable pattern.

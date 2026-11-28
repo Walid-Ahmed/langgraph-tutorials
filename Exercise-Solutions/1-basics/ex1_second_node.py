@@ -4,7 +4,7 @@
 # Exercise 2.1 — Finish Figure 1.4: add a second node
 #
 # Grows Chapter 1's one-node graph (hello_langgraph.py) by one node,
-# the same way Listing 2.6 grows convert into scale -> shift:
+# the same way Listing 2.2 grows convert into scale -> shift:
 # draft reads the `kind` that classify wrote and returns a reply.
 # Path: START -> classify -> draft -> END
 #

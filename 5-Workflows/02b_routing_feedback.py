@@ -74,15 +74,8 @@ builder.add_node("negative_node", negative_node)
 builder.add_node("neutral_node", neutral_node)
 
 builder.add_edge(START, "classify_feedback")
-builder.add_conditional_edges(
-    "classify_feedback",
-    route,
-    {
-        "positive_node": "positive_node",
-        "negative_node": "negative_node",
-        "neutral_node": "neutral_node",
-    },
-)
+# route returns node names and its Literal lists them, so no mapping is needed (§4.2).
+builder.add_conditional_edges("classify_feedback", route)
 
 builder.add_edge("positive_node", END)      # every branch needs its own exit
 builder.add_edge("negative_node", END)

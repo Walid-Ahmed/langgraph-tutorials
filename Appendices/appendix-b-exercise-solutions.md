@@ -121,17 +121,18 @@ class TempState(TypedDict):
 def validate(state: TempState) -> dict:
     if state["celsius"] < -273.15:
         return {"error": "below absolute zero"}
-    return {}                                           # nothing to change
+    return {}                                   # nothing to change
 
 
 def route_after_validate(state: TempState) -> str:
-    return END if "error" in state else "convert"
+    return "error" if "error" in state else "ok"
 
 
 graph.add_node("validate", validate)
 graph.add_node("convert", convert)
 graph.add_edge(START, "validate")
-graph.add_conditional_edges("validate", route_after_validate, {"convert": "convert", END: END})
+mapping = {"ok": "convert", "error": END}      # key from the router -> next node
+graph.add_conditional_edges("validate", route_after_validate, mapping)
 graph.add_edge("convert", END)
 ```
 
@@ -161,11 +162,15 @@ class TempState(TypedDict):
     celsius: float
     scaled: float
     fahrenheit: float
-    visited: Annotated[list, add]      # combine old + new by concatenation
+    visited: Annotated[list, add]     # combine old + new by concatenation
 
 
-def scale(state):  return {"scaled": state["celsius"] * 9 / 5, "visited": ["scale"]}
-def shift(state):  return {"fahrenheit": state["scaled"] + 32, "visited": ["shift"]}
+def scale(state: TempState) -> dict:
+    return {"scaled": state["celsius"] * 9 / 5, "visited": ["scale"]}
+
+
+def shift(state: TempState) -> dict:
+    return {"fahrenheit": state["scaled"] + 32, "visited": ["shift"]}
 ```
 
 **Output:**
@@ -325,7 +330,7 @@ Two keys, two reducers: `messages` appends, `turn_count` adds. Without the `add`
 
 ### Exercise 4.1 — A third branch
 
-**Listing B.8** — *Three outcomes from one router. (Repo: `Exercise-Solutions/4-conditional-edges/ex1_three_branches.py`.)*
+**Listing B.8** — *Three outcomes from one router. (Repo, excerpt: `Exercise-Solutions/4-conditional-edges/ex1_three_branches.py`.)*
 ```python
 def grade_node(state: AgentState) -> dict:
     text = state["answer"].lower()
@@ -342,7 +347,7 @@ def review_node(state: AgentState) -> dict:
     return {"result": "Needs human review 👀"}
 
 
-def route_after_grade(state: AgentState) -> str:
+def route_after_grade(state: AgentState) -> Literal["pass_node", "review_node", "retry_node"]:
     if state["score"] >= 70:
         return "pass_node"
     elif state["score"] >= 60:
@@ -351,8 +356,7 @@ def route_after_grade(state: AgentState) -> str:
 
 
 graph.add_node("review_node", review_node)
-mapping = {"pass_node": "pass_node", "review_node": "review_node", "retry_node": "retry_node"}
-graph.add_conditional_edges("grade_node", route_after_grade, mapping)
+graph.add_conditional_edges("grade_node", route_after_grade)
 graph.add_edge("review_node", END)                  # the new branch needs an exit too
 ```
 
@@ -363,31 +367,34 @@ graph.add_edge("review_node", END)                  # the new branch needs an ex
 'It is a database'                      -> 50 -> Retry needed 🔁
 ```
 
-Three edits, and each is in a different place: the evidence (node), the decision (router), and the topology (mapping + exit edge). That separation is why the change was easy.
+Three edits, and each is in a different place: the evidence (node), the decision (router), and the topology (the router's `Literal` plus an exit edge). That separation is why the change was easy.
 
 ### Exercise 4.2 — Hand off instead of giving up
 
-**Listing B.9** — *The give-up exit goes to a node that says what happened. (Repo: `Exercise-Solutions/4-conditional-edges/ex2_escalate.py`.)*
+**Listing B.9** — *The give-up exit goes to a node that says what happened. (Repo, excerpt: `Exercise-Solutions/4-conditional-edges/ex2_escalate.py`.)*
 ```python
-def escalate_node(state: AgentState) -> dict:          # NEW: the hand-off
+def escalate_node(state: ReplyState) -> dict:      # NEW: the hand-off
     return {"result": f"Needs a human (score {state['score']} "
                       f"after {state['attempts']} attempts)"}
 
 
-graph.add_node("escalate_node", escalate_node)          # NEW
+graph.add_node("escalate_node", escalate_node)      # NEW
 
-mapping = {"pass_node": "pass_node", "retry_node": "retry_node",
-           "give_up": "escalate_node"}                  # CHANGED: was END
+mapping = {"pass": "pass_node", "retry": "retry_node",
+           "give_up": "escalate_node"}              # CHANGED: was END
 graph.add_conditional_edges("grade_node", route_after_grade, mapping)
-graph.add_edge("escalate_node", END)                    # NEW
+graph.add_edge("escalate_node", END)                # NEW
 ```
 
-**Output** (for the answer that never passes):
+**Output** (a real run, for the reply that never passes; the model's wording will differ):
 ```text
-  attempt 1: score 0  ('I am not sure.')
-  attempt 2: score 30  ('I am not sure. retrieval')
-  attempt 3: score 60  ('I am not sure. retrieval augmented')
-Final State: {'answer': 'I am not sure. retrieval augmented', 'score': 60, 'attempts': 3, 'result': 'Needs a human (score 60 after 3 attempts)'}
+  attempt 1: score 0
+    Thanks for contacting us about your refund.
+  attempt 2: score 33
+    Sorry, and thanks for contacting us about your refund.
+  attempt 3: score 67
+    Sorry, and thanks for contacting us about your refund. Please allow 5 business days for processing.
+Final State: {'draft': 'Sorry, and thanks for contacting us about your refund. Please allow 5 business days for processing.', 'score': 67, 'attempts': 3, 'result': 'Needs a human (score 67 after 3 attempts)'}
 ```
 
 The router didn't change at all: it still returns the key `"give_up"`. Only the mapping decides what that key means, which is the payoff of keys from §4.2. The run now ends with a result a caller can act on, instead of a stale `"Retry needed"` that looks like the loop is still going.
@@ -437,7 +444,7 @@ def make_casual(state: State) -> dict:
 
 
 builder.add_node("make_casual", make_casual)
-builder.add_edge("improve_content", "make_casual")    # was: improve_content -> ...
+builder.add_edge("improve_content", "make_casual")    # was: improve_content -> END
 builder.add_edge("make_casual", END)
 ```
 
@@ -498,8 +505,8 @@ def combine_node(state: MathState) -> dict:
 
 graph.add_node("divide", divide_node)
 for branch in ("add", "subtract", "multiply", "divide"):
-    graph.add_edge(START, branch)       # fan-out
-    graph.add_edge(branch, "combine")   # fan-in
+    graph.add_edge(START, branch)       # fan-out: four branches start together
+    graph.add_edge(branch, "combine")   # fan-in: combine waits for all four
 ```
 
 **Output:**

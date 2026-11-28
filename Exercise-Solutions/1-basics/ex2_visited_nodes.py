@@ -3,7 +3,7 @@
 #
 # Exercise 2.2 / 3.1 — Track the nodes visited
 #
-# Adds a `visited` list to Listing 2.6's Celsius graph; each node adds its
+# Adds a `visited` list to Listing 2.2's Celsius graph; each node adds its
 # own name. Without a reducer each return would replace the list (Exercise
 # 2.2's surprise: you'd get ['shift']), so the field carries the `add`
 # reducer from Chapter 3, which concatenates old and new lists instead.

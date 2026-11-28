@@ -105,11 +105,7 @@ def build_graph():
 
     builder.add_edge(START, "create_draft")
     builder.add_edge("create_draft", "review_decision")
-    builder.add_conditional_edges(
-        "review_decision",
-        route_human_decision,
-        {"finalize": "finalize", "revise": "revise"},
-    )
+    builder.add_conditional_edges("review_decision", route_human_decision)   # Literal names the nodes
     builder.add_edge("finalize", END)
     builder.add_edge("revise", END)
 
@@ -164,6 +160,7 @@ def main() -> None:
 
     # Every persistence operation below uses this same thread_id. That is how
     # get/update/resume operations target this particular paused execution.
+    # RunnableConfig is just the type of a config dict.
     config: RunnableConfig = {"configurable": {"thread_id": "hitl-routing-demo"}}
 
     print("\n" + "=" * 55)

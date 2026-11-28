@@ -135,7 +135,7 @@ Cost report:
 
 
 # The parent state: no `messages` key, one writer per report field
-class KitchenState(TypedDict, total=False):
+class KitchenState(TypedDict, total=False):    # total=False: every field may be missing until a node writes it
     request: str             # set by the caller; everyone reads it
     nutrition_report: str    # written only by the nutrition node
     cost_report: str         # written only by the cost node

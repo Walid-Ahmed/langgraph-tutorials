@@ -1,11 +1,8 @@
-# Run from the repository root:
+# 01_rag_retrieve_generate.py: RAG as a two-step workflow, retrieve then generate (Chapter 5, section 5.3).
+# Builds a FAISS index from data/ once, then every question takes the same path. Not an agent.
+# Needs OPENAI_API_KEY in .env (chat model and embeddings). Run from the repository root:
 #   python "5-Workflows/01_rag_retrieve_generate.py"
-#
-# Local RAG as a workflow (not an agent): you wire retrieve then generate.
-# Every question takes the same path. Tutorial 6 / 10 can wrap the same
-# index as a tool so the *model* decides whether to retrieve.
 
-import os
 import sys
 from pathlib import Path
 from typing import TypedDict
@@ -14,45 +11,32 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 
-FOLDER = Path(__file__).resolve().parent
-DOCS_DIR = FOLDER / "data"
-sys.path.append(str(FOLDER.parent))
-from util import plot_graph
-from rag_index import build_vectorstore
+sys.path.append(str(Path(__file__).resolve().parents[1]))   # rag_index.py is at the repo root
+from rag_index import build_vectorstore  # noqa: E402
 
 load_dotenv()
+DOCS_DIR = Path(__file__).resolve().parent / "data"     # the folder of .txt files
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
 
-# ---------------------------------------------------------
-# 1. State
-#
-# question  : user input
-# retrieved : chunks written by the retrieve node
-# answer    : final text written by the generate node
-# ---------------------------------------------------------
 class RAGState(TypedDict):
     question: str
-    retrieved: str
-    answer: str
+    retrieved: str      # written by retrieve
+    answer: str         # written by generate
 
 
-# ---------------------------------------------------------
-# 2. Graph — retrieve always runs, then generate always runs
-# ---------------------------------------------------------
 def build_graph(vectorstore):
     def retrieve(state: RAGState) -> dict:
+        # A lookup, not an LLM call: embed the question, return the 3 nearest chunks.
         docs = vectorstore.similarity_search(state["question"], k=3)
         if not docs:
             return {"retrieved": "No relevant documents found."}
-        text = "\n\n".join(
-            f"[Chunk {i + 1}]\n{doc.page_content}" for i, doc in enumerate(docs)
-        )
-        print("=== STEP 1: Retrieved chunks ===")
-        print(text[:400] + "...\n")
+        text = "\n\n".join(f"[Chunk {i + 1}]\n{doc.page_content}"
+                           for i, doc in enumerate(docs))
         return {"retrieved": text}
 
     def generate(state: RAGState) -> dict:
+        # The instruction that makes this RAG rather than "LLM plus trivia".
         prompt = f"""
         Answer the question using only the retrieved context.
         If the context is not enough, say so.
@@ -62,10 +46,7 @@ def build_graph(vectorstore):
         Context:
         {state["retrieved"]}
         """
-        answer = llm.invoke(prompt).content
-        print("=== STEP 2: Answer ===")
-        print(answer[:200] + "...\n")
-        return {"answer": answer}
+        return {"answer": llm.invoke(prompt).content}
 
     builder = StateGraph(RAGState)
     builder.add_node("retrieve", retrieve)
@@ -76,35 +57,9 @@ def build_graph(vectorstore):
     return builder.compile()
 
 
-def main() -> None:
-    if not os.getenv("OPENAI_API_KEY"):
-        raise SystemExit(
-            "Missing OPENAI_API_KEY. Add it to the repository-root .env file."
-        )
-
-    print(f"Building FAISS index from {DOCS_DIR} ...")
-    vectorstore = build_vectorstore(DOCS_DIR)
-    graph = build_graph(vectorstore)
-
-    graph_image_path = FOLDER / "diagrams" / "01_rag_retrieve_generate_graph.png"
-    graph_image_path.parent.mkdir(exist_ok=True)
-    plot_graph(graph, graph_image_path)
-
-    result = graph.invoke(
-        {
-            "question": (
-                "What is prompt injection and how do we defend against it?"
-            ),
-            "retrieved": "",
-            "answer": "",
-        }
-    )
-
-    print("\n" + "=" * 50)
-    print("FINAL ANSWER")
-    print("=" * 50)
-    print(result["answer"])
-
-
-if __name__ == "__main__":
-    main()
+vectorstore = build_vectorstore(DOCS_DIR)     # phase 1: once
+graph = build_graph(vectorstore)              # phase 2: the graph closes over it
+initial_state = {"question": "What is prompt injection and how do we defend against it?",
+                 "retrieved": "", "answer": ""}
+result = graph.invoke(initial_state)
+print(result["answer"])

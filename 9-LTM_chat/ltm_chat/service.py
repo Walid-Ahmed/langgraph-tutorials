@@ -103,10 +103,11 @@ class MemoryChatService:
 
         # thread_id picks the short-term memory, user_id the long-term memory.
         config = {"configurable": {"thread_id": thread_id, "user_id": user_id}}
+        turn_input = {"messages": [HumanMessage(content=text)]}
         final_state: dict[str, Any] = {}
 
         for mode, payload in self.graph.stream(
-            {"messages": [HumanMessage(content=text)]},
+            turn_input,
             config,
             stream_mode=["messages", "values"],
         ):

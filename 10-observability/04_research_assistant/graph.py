@@ -1,30 +1,13 @@
-# Research Assistant graph - a five-node sequential pipeline, built with no
-# tracing code at all.
-#
-# This module defines the state, the five nodes (planner, document_reader,
-# web_enricher, synthesizer, report_writer) and wires them in a straight line:
-# START -> planner -> document_reader -> web_enricher -> synthesizer ->
-# report_writer -> END. It exports the compiled graph as `graph` and is imported
-# by run_traced.py; it is not meant to be run on its own.
-#
-# Why this matters:
-# - Nothing here was written for LangSmith. With LANGSMITH_TRACING=true the
-#   graph, each node, each ChatOpenAI call and each tool call still shows up as
-#   a nested run, because all of them are Runnables.
-# - planner and report_writer each nest a ChatOpenAI run; document_reader and
-#   web_enricher each nest a tool run; synthesizer nests nothing, because a
-#   string join is plain Python.
-# - It is a fixed workflow, NOT an agent: the path never depends on the model.
-#
-# Before you use this:
-# 1. OPENAI_API_KEY and SERPER_API_KEY must already be in the environment when
-#    this module is imported (the models and the Serper wrapper are created at
-#    import time). run_traced.py calls load_dotenv() first for this reason.
+# graph.py: the five-node Research Assistant, a straight line with no tracing code (Chapter 13, Listing 13.9).
+# START -> planner -> document_reader -> web_enricher -> synthesizer -> report_writer -> END.
+# Needs OPENAI_API_KEY and SERPER_API_KEY in the environment before import. Not run directly. From 10-observability/:
+#   python 04_research_assistant/run_traced.py
 
 import operator
 from typing import Annotated
 from typing_extensions import TypedDict
 from langchain_openai import ChatOpenAI
+from langgraph.graph import StateGraph, START, END
 from tools import search_local_docs, web_search
 
 planner_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
@@ -49,12 +32,14 @@ def planner(state: ResearchState) -> dict:
 
 
 def document_reader(state: ResearchState) -> dict:
-    sections = search_local_docs.invoke({"query": state["refined_query"]})
+    tool_input = {"query": state["refined_query"]}
+    sections = search_local_docs.invoke(tool_input)
     return {"doc_sections": sections, "steps_taken": ["document_reader"]}
 
 
 def web_enricher(state: ResearchState) -> dict:
-    results = web_search.invoke({"query": state["refined_query"]})
+    tool_input = {"query": state["refined_query"]}
+    results = web_search.invoke(tool_input)
     return {"web_results": results, "steps_taken": ["web_enricher"]}
 
 
@@ -69,8 +54,6 @@ def report_writer(state: ResearchState) -> dict:
     report = writer_llm.invoke(prompt).content
     return {"final_report": report, "steps_taken": ["report_writer"]}
 
-
-from langgraph.graph import StateGraph, START, END
 
 builder = StateGraph(ResearchState)
 for name, fn in [("planner", planner), ("document_reader", document_reader),

@@ -81,6 +81,7 @@ def main() -> None:
                               experiment_prefix="travel-assistant")
     for row in results:
         result = row["evaluation_results"]["results"][0]
+        # :.2f prints two decimals; :<46 pads the question to 46 characters so the columns line up.
         print(f"{result.score:.2f}  {row['example'].inputs['question']:<46} {result.comment}")
 
 

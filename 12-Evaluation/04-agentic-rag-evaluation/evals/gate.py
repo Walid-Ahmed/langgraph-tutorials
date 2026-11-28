@@ -31,4 +31,5 @@ def summarize(cases: list[dict]) -> dict:
 # Ids of cases that passed in the baseline and fail (or are missing) now.
 def find_regressions(baseline_cases: list[dict], current_cases: list[dict]) -> list[str]:
     current = {case["id"]: case["passed"] for case in current_cases}
+    # current.get(id, False): a case missing from the new run counts as a fail.
     return [case["id"] for case in baseline_cases if case["passed"] and not current.get(case["id"], False)]

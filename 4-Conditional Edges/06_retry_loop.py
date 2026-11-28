@@ -1,4 +1,4 @@
-# 06_retry_loop.py: a review loop where a model revises the draft (Chapter 4, Listing 4.3).
+# 06_retry_loop.py: a review loop where a model revises the draft (Chapter 4, Listing 4.4).
 # A check written in code grades a support reply; retry_node asks a model to add one missing point.
 # The router exits on a pass or after MAX_ATTEMPTS gradings; the recursion limit is the backstop.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:

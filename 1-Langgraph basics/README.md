@@ -89,6 +89,8 @@ The edge `scale → shift` is the handoff: `shift` never calls `scale`, it reads
 
 ## Exercises
 
+Chapter 1's exercises need only a pencil; their solutions are in the book's Appendix B. These are Chapter 2's:
+
 1. **Finish Figure 1.4.** Add a `draft` node after `classify` that writes a `reply`.
 2. **Track visited nodes.** In the Celsius graph, add `visited: list` and have each node append its name. Without a reducer the list is replaced (tutorial 2 shows the fix).
 3. **Validate the input.** Before a one-node Celsius converter, reject temperatures below absolute zero with a conditional edge.

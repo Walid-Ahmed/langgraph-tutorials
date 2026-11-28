@@ -16,6 +16,7 @@ Folder names follow the tutorial numbering, not the book's chapter numbers:
 | `4-conditional-edges/` | [4. Conditional Edges](../4-Conditional%20Edges/README.md) | Chapter 4 |
 | `5-workflows/` | [5. Workflows](../5-Workflows/README.md) | Chapter 5 |
 | `6-agents/` | [6. Agents](../6-Agents/README.md) | Chapters 6 and 7 |
+| `12-ltm-chat/` | [9. A Chatbot That Remembers You](../9-LTM_chat/README.md) | Chapter 12 (see its [README](12-ltm-chat/README.md)) |
 | `12-evaluation-agentic-rag/` | [12. Evaluation](../12-Evaluation/README.md) | Chapter 14 |
 | `13-agent-server/` | [13. Agent Server](../13-Agent-Server/README.md) | Chapter 16 (see its [README](13-agent-server/README.md)) |
 
@@ -77,6 +78,19 @@ OPENAI_API_KEY=your_key_here
 | `6-agents/ex1_word_count_tool.py` | Add a word_count tool |
 | `6-agents/ex2_iteration_cap.py` | Cap the agent loop at 5 iterations |
 | `6-agents/ex3_conversation_memory.py` | Multi-turn agent with carry-over history |
+
+### 12. A Chatbot That Remembers You (book Chapter 12)
+These import `ltm_chat` from `9-LTM_chat/` (install its `requirements.txt`) and need no API key; see [`12-ltm-chat/README.md`](12-ltm-chat/README.md).
+
+| File | Exercise |
+|------|----------|
+| `12-ltm-chat/ex1_contradict_yourself.py` | 12.1: contradict a fact, then diff every saved profile version |
+| `12-ltm-chat/ex2_break_injection.py` | 12.2: rename `store` to `memory_store` and read the `TypeError` |
+| `12-ltm-chat/ex3_break_guard.py` | 12.3: delete the `NO_UPDATE` guard and lose the profile |
+| `12-ltm-chat/ex4_two_users.py` | 12.4: two users, two namespaces, no mixing |
+| `12-ltm-chat/ex5_streaming_filter.py` | 12.5: remove the streaming filter and watch the profile leak into the reply |
+| `12-ltm-chat/ex6_profile_time_limit.py` | 12.6: drop an old profile on read, and the SQLite store's TTL |
+| `12-ltm-chat/ex7_conversation_summaries.py` | 12.7: a summaries namespace and a third node |
 
 ### 12. Evaluation (book Chapter 14)
 These use LangSmith (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING=true`) and work on copies of the golden dataset, so the chapter's own experiments aren't affected.

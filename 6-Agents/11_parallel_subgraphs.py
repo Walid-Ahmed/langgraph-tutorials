@@ -84,7 +84,7 @@ combiner_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
 
 # ---------------------------------------------------------
-# 2. The parent state: one baton, four boxes, one writer per box
+# 2. The parent state: four fields, one writer per field
 #
 # There is no `messages` key here on purpose. The agents' tool calls stay
 # inside the agents.

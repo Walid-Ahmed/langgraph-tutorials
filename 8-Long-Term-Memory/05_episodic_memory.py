@@ -118,19 +118,21 @@ def main() -> None:
     maya = {"configurable": {"langgraph_user_id": "maya"}}
 
     print("\n=== BEFORE — no episodes ===")
-    before = graph.invoke({"request": "Explain recursion."}, config=maya)
+    before_input = {"request": "Explain recursion."}
+    before = graph.invoke(before_input, config=maya)
     print(before["answer"][:400], "...")
 
     print("\n=== THE USER APPROVES AN EDITED ANSWER ===")
     save_episode("maya", "Explain recursion.", APPROVED_RECURSION_ANSWER)
 
     print("\n=== AFTER — a similar request retrieves the episode ===")
-    after = graph.invoke({"request": "Explain dynamic programming."}, config=maya)
+    after_input = {"request": "Explain dynamic programming."}
+    after = graph.invoke(after_input, config=maya)
     print(after["answer"])
 
     print("\n=== DIFFERENT USER — Maya's episode is isolated ===")
-    graph.invoke({"request": "Explain dynamic programming."},
-                 config={"configurable": {"langgraph_user_id": "another-user"}})
+    other_user = {"configurable": {"langgraph_user_id": "another-user"}}
+    graph.invoke(after_input, config=other_user)
 
 
 if __name__ == "__main__":

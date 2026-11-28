@@ -81,7 +81,7 @@ graph.add_conditional_edges(
 )
 ```
 
-The third argument maps *router return values* to *node names*. Here the labels equal the node names, so the mapping looks redundant — but the indirection is the feature. The router could return abstract labels like `"good"` / `"bad"`, mapped to whatever nodes implement those outcomes; the routing *logic* and the graph *topology* stay independently changeable. The mapping also tells `compile()` (and the diagram renderer) the complete set of possible destinations — which is how `plot_graph` can draw both dotted branches without executing anything.
+The third argument maps *router return values* to *node names*. Here the labels equal the node names, so the mapping looks redundant — but the indirection is the feature. The router could return abstract labels like `"good"` / `"bad"`, mapped to whatever nodes implement those outcomes; the routing *logic* and the graph *topology* stay independently changeable. The mapping also tells `compile()` (and the diagram renderer) the complete set of possible destinations — which is how a drawing of the graph can show both dotted branches without executing anything.
 
 ### Every branch must reach END
 
@@ -146,11 +146,10 @@ python "4-Conditional Edges/05a_label_mapping.py"
 Expected output for the default input:
 
 ```python
-Final State:
-{'answer': 'RAG means retrieval augmented generation.', 'score': 90, 'result': 'Passed ✅'}
+Final State: {'answer': 'RAG means retrieval augmented generation.', 'score': 90, 'result': 'Passed ✅'}
 ```
 
-The script also saves `graph.png` — look at it and note that *both* branches appear, even though any single run takes only one.
+To see the graph, add `plot_graph(app)` from the repository's `util.py` after `compile()`: *both* branches appear in the picture, even though any single run takes only one.
 
 ## Design Questions Worth Asking
 

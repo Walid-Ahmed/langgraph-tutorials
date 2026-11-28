@@ -85,7 +85,8 @@ def main() -> None:
     for question in ["What year did the Berlin Wall fall?",
                      "Write a limerick about Mondays.",
                      "Why does my Python loop skip items?"]:
-        result = app.invoke({"question": question})
+        initial_state = {"question": question}
+        result = app.invoke(initial_state)
         print(f"{repr(question):<44} -> {result['category']}")
 
 

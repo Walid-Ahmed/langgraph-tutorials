@@ -45,10 +45,12 @@ agent = create_agent(
 
 
 def main() -> None:
-    first = agent.invoke({"messages": [HumanMessage("Add 3 and 4, then multiply by 2.")]})
+    initial_state = {"messages": [HumanMessage("Add 3 and 4, then multiply by 2.")]}
+    first = agent.invoke(initial_state)
 
     history = first["messages"] + [HumanMessage("What did I just ask you?")]
-    second = agent.invoke({"messages": history})
+    second_state = {"messages": history}       # the whole first turn, plus the new question
+    second = agent.invoke(second_state)
     print(second["messages"][-1].content)
 
 

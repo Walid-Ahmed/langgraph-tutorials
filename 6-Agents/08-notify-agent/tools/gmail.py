@@ -1,21 +1,11 @@
-# Tool: send an email from your Gmail account over SMTP.
-#
-# Part of 6-Agents/08-notify-agent (book Chapter 8, "An agent that acts").
-# Not run directly; agent.py imports it.
-#
-# Setup (once): turn on 2-Step Verification for your Google account, create an
-# App Password (Google Account -> Security -> App passwords), and put
-# GMAIL_ADDRESS and GMAIL_APP_PASSWORD in the repo-root .env. Never use your
-# normal Gmail password here.
-#
-# Safety: the tool only sends to addresses listed in ALLOWED_EMAIL_RECIPIENTS
-# (comma-separated). If that is not set, the only allowed recipient is
-# GMAIL_ADDRESS itself — the agent can email you and nobody else.
+# gmail.py: the send_email tool, which only emails approved addresses (Chapter 8, Listing 8.1).
+# Needs GMAIL_ADDRESS and a Gmail App Password (GMAIL_APP_PASSWORD) in .env; ALLOWED_EMAIL_RECIPIENTS is optional.
+# Not run directly; agent.py imports it. Run the agent from the repository root:
+#   python "6-Agents/08-notify-agent/agent.py"
 
 import os
 import smtplib
 from email.message import EmailMessage
-
 from langchain_core.tools import tool
 
 
@@ -32,8 +22,7 @@ def send_email(to: str, subject: str, body: str) -> str:
     user's approved recipients; keep the subject short and the body plain text.
     """
     if to.strip().lower() not in _allowed_recipients():
-        # The code, not the model, decides who may receive email.
-        return f"Refused: {to} is not an approved recipient."
+        return f"Refused: {to} is not an approved recipient."    # the code decides
 
     if os.getenv("NOTIFY_DRY_RUN") == "1":
         print(f"[DRY RUN] Email -> to={to!r} subject={subject!r}\n{body}")

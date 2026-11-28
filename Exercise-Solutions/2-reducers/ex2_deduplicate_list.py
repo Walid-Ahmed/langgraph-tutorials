@@ -39,7 +39,8 @@ def main() -> None:
     app = graph.compile()
     plot_graph(app)
 
-    result = app.invoke({"animals": ["lion", "tiger"]})
+    initial_state = {"animals": ["lion", "tiger"]}
+    result = app.invoke(initial_state)
     print(f"Final animals: {result['animals']}")
     assert result["animals"] == ["lion", "tiger", "cat"], f"Unexpected: {result['animals']}"
 

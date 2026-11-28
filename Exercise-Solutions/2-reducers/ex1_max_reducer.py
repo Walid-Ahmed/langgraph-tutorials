@@ -44,7 +44,8 @@ def main() -> None:
     app = graph.compile()
     plot_graph(app, print_mermaid=False)
 
-    result = app.invoke({"high_score": 0})
+    initial_state = {"high_score": 0}
+    result = app.invoke(initial_state)
     print(result)
     # Swap the order of the two nodes and the result is still 72:
     # the reducer, not the write order, decides.

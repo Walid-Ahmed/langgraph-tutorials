@@ -1,31 +1,7 @@
-# Run from the repository root:
+# 04_rag_as_tool.py: an agent that decides when to search the docs (Chapter 7, section 7.5).
+# Chapter 6's search_docs tool in a ToolNode loop with a RetryPolicy; four questions, four different paths.
+# Needs OPENAI_API_KEY in .env (chat model and embeddings). Run from the repository root:
 #   python "6-Agents/04_rag_as_tool.py"
-#
-# What it does:
-#   Builds the same local FAISS index as 5-Workflows/01_rag_retrieve_generate.py,
-#   but instead of wiring retrieval into every run, wraps it as a TOOL. The
-#   model decides whether to search, how many times, and with what query.
-#
-# What it demonstrates (Chapter 7 — Agents, §7.5; the tool itself is taught in Chapter 6):
-#   - a tool with a Pydantic args schema: the model sees the schema, and bad
-#     arguments are rejected before your code runs
-#   - a tool built by a factory so it closes over a prebuilt index
-#   - content_and_artifact: text for the model, structured sources for your code
-#   - the prebuilt ToolNode + tools_condition edge
-#   - parallel tool calls (two searches in one model turn)
-#   - errors as information (bad args go back to the model) vs. transient
-#     failures (retried by a RetryPolicy on the tools node)
-#
-# Prerequisites:
-#   OPENAI_API_KEY in the repo-root .env (chat model + embeddings).
-#   Docs folder: 5-Workflows/data/ (llm_production_guide.txt).
-#
-# Expected output (wording varies run to run; the tool behaviour should not):
-#   Q1 (about the guide)      -> 1 call to search_docs, answer citing chunks
-#   Q2 (two topics at once)   -> 2 search_docs calls in the SAME turn (parallel)
-#   Q3 (general knowledge)    -> 0 tool calls, direct answer
-#   Q4 (simulated outage)     -> first search attempt fails, RetryPolicy retries,
-#                                answer still arrives
 
 import sys
 from pathlib import Path
@@ -47,17 +23,13 @@ sys.path.append(str(Path(__file__).resolve().parent))
 from rag_index import build_vectorstore  # noqa: E402
 from util import plot_graph  # noqa: E402
 
+from doc_tools import SIMULATE_OUTAGE, make_search_tool  # noqa: E402  (the Chapter 6 tool)
+
 load_dotenv()
 
 
-from doc_tools import SIMULATE_OUTAGE, make_search_tool  # noqa: E402  (shared with 05_tools_single_round.py)
-
-
-# ---------------------------------------------------------
-# 2. State — Chapter 3's message list, nothing more
-# ---------------------------------------------------------
 class AgentState(TypedDict):
-    messages: Annotated[list, add_messages]
+    messages: Annotated[list, add_messages]      # the history only; Listing 7.7 adds a counter
 
 
 SYSTEM_PROMPT = (
@@ -69,9 +41,6 @@ SYSTEM_PROMPT = (
 )
 
 
-# ---------------------------------------------------------
-# 3. Graph — the agent loop, built from prebuilt parts
-# ---------------------------------------------------------
 def build_agent(vectorstore, llm=None):
     search_docs = make_search_tool(vectorstore)
     tools = [search_docs]
@@ -103,9 +72,6 @@ def build_agent(vectorstore, llm=None):
     return builder.compile()
 
 
-# ---------------------------------------------------------
-# 4. A small trace printer: what did the model decide?
-# ---------------------------------------------------------
 def summarize_run(messages: list) -> None:
     for msg in messages:
         if isinstance(msg, AIMessage) and msg.tool_calls:
@@ -127,6 +93,7 @@ def main() -> None:
     print(f"Building FAISS index from {DOCS_DIR} ...")
     vectorstore = build_vectorstore(DOCS_DIR)  # once, before any question
     agent = build_agent(vectorstore)
+    run_config = {"recursion_limit": 10}       # a hard cap on laps (section 7.6)
 
     graph_image_path = Path(__file__).resolve().parent / "diagrams" / "04_rag_as_tool.png"
     graph_image_path.parent.mkdir(exist_ok=True)
@@ -143,10 +110,8 @@ def main() -> None:
         print("=" * 70)
         print(f"{label}: {question}")
         print("=" * 70)
-        result = agent.invoke(
-            {"messages": [HumanMessage(question)]},
-            config={"recursion_limit": 10},  # a hard cap on laps
-        )
+        initial_state = {"messages": [HumanMessage(question)]}
+        result = agent.invoke(initial_state, config=run_config)
         summarize_run(result["messages"])
 
 

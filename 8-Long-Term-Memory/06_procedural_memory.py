@@ -112,21 +112,25 @@ def main() -> None:
     question = "What is a Python generator?"
 
     print("=== BEFORE FEEDBACK ===")
-    print(build_system_prompt(user))
+    prompt_before = build_system_prompt(user)
+    print(prompt_before)
     before = ask(user, question)
     print(f"\n{before}\n({len(before.split())} words)")
 
     feedback = "Too long. Keep answers under 100 words and end with one practice question."
     print(f"\n=== FEEDBACK: {feedback}")
-    print("Updated sections:", learn_from_feedback(user, question, before, feedback) or ["none"])
+    updated = learn_from_feedback(user, question, before, feedback)
+    print("Updated sections:", updated or ["none"])
 
     print("\n=== AFTER FEEDBACK ===")
-    print(build_system_prompt(user))
+    prompt_after = build_system_prompt(user)
+    print(prompt_after)
     after = ask(user, "What is a Python decorator?")
     print(f"\n{after}\n({len(after.split())} words)")
 
     print("\n=== DIFFERENT USER — still the default instructions ===")
-    print(build_system_prompt("another-user"))
+    prompt_other = build_system_prompt("another-user")
+    print(prompt_other)
 
 
 if __name__ == "__main__":

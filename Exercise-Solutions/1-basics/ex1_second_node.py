@@ -1,57 +1,55 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/1-basics/ex1_second_node.py"
 #
-# Exercise 1 — Add a second node
+# Exercise 2.1 — Finish Figure 1.4: add a second node
 #
-# Extend the simple graph with a reverse_node that runs after process.
-# Path: START -> process -> reverse -> END
-# Input "hello" should produce output "OLLEH".
+# Grows Chapter 1's one-node graph (hello_langgraph.py) by one node,
+# the same way Listing 2.6 grows convert into scale -> shift:
+# draft reads the `kind` that classify wrote and returns a reply.
+# Path: START -> classify -> draft -> END
+#
+# Expected output:
+#   {'email': 'Lunch Tue?', 'kind': 'meeting', 'reply': 'Sure, Tue!'}
+#   {'email': 'Your parcel has shipped', 'kind': 'other', 'reply': 'Thanks, noted.'}
 
-import sys
-from pathlib import Path
-from typing import TypedDict
-
+from typing_extensions import TypedDict
 from langgraph.graph import StateGraph, START, END
 
-sys.path.append(str(Path(__file__).resolve().parents[2]))
-from util import plot_graph
+
+class State(TypedDict):
+    email: str
+    kind: str       # written by classify, read by draft
+    reply: str      # new field: written by draft
 
 
-class SimpleState(TypedDict):
-    input: str
-    output: str
-    step: int
+def classify(state: State) -> dict:
+    kind = "meeting" if "lunch" in state["email"].lower() else "other"
+    return {"kind": kind}
 
 
-def process(state: SimpleState) -> dict:
-    return {
-        "output": state["input"].upper(),
-        "step": state["step"] + 1,
-    }
-
-
-def reverse_node(state: SimpleState) -> dict:
-    return {
-        "output": state["output"][::-1],
-        "step": state["step"] + 1,
-    }
+def draft(state: State) -> dict:
+    # `kind` is guaranteed to be there: the edge classify -> draft ran classify first.
+    if state["kind"] == "meeting":
+        return {"reply": "Sure, Tue!"}
+    return {"reply": "Thanks, noted."}
 
 
 def main() -> None:
-    graph = StateGraph(SimpleState)
-    graph.add_node("process", process)
-    graph.add_node("reverse", reverse_node)
-
-    graph.add_edge(START, "process")
-    graph.add_edge("process", "reverse")
-    graph.add_edge("reverse", END)
-
+    graph = StateGraph(State)
+    graph.add_node("classify", classify)
+    graph.add_node("draft", draft)
+    graph.add_edge(START, "classify")
+    graph.add_edge("classify", "draft")     # was: classify -> END
+    graph.add_edge("draft", END)
     app = graph.compile()
-    plot_graph(app)
 
-    result = app.invoke({"input": "hello", "output": "", "step": 0})
+    initial_state = {"email": "Lunch Tue?"}
+    result = app.invoke(initial_state)
     print(result)
-    # Expected: {'input': 'hello', 'output': 'OLLEH', 'step': 2}
+
+    second_state = {"email": "Your parcel has shipped"}
+    second_result = app.invoke(second_state)
+    print(second_result)
 
 
 if __name__ == "__main__":

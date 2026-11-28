@@ -109,20 +109,16 @@ def main() -> None:
     config = {"configurable": {"langgraph_user_id": "maya"}}
 
     print("RUN 1 — THE USER STATES FACTS")
-    run1 = agent.invoke(
-        {"messages": [{"role": "user", "content":
-            "I'm preparing for data-engineering interviews, and I prefer examples in Python."}]},
-        config=config,
-    )
-    show_run("RUN 1 — MESSAGES", run1["messages"])
+    first_input = {"messages": [{"role": "user", "content":
+        "I'm preparing for data-engineering interviews, and I prefer examples in Python."}]}
+    first_result = agent.invoke(first_input, config=config)
+    show_run("RUN 1 — MESSAGES", first_result["messages"])
 
-    # A brand-new invocation: no messages are shared with run 1.
+    # A brand-new invocation: no messages are shared with the first one.
     print("\nRUN 2 — A NEW CONVERSATION USES THEM")
-    run2 = agent.invoke(
-        {"messages": [{"role": "user", "content": "Give me one practice question."}]},
-        config=config,
-    )
-    show_run("RUN 2 — MESSAGES", run2["messages"])
+    second_input = {"messages": [{"role": "user", "content": "Give me one practice question."}]}
+    second_result = agent.invoke(second_input, config=config)
+    show_run("RUN 2 — MESSAGES", second_result["messages"])
 
     inspect_store("maya")
 

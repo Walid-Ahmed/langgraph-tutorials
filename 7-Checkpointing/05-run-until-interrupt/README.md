@@ -83,12 +83,12 @@ Expected shape:
 ```text
 === Invoke #1: run until interrupt ===
 step_one ran
-Returned state: {"log": ["step_one"]}
-Next node to run: ("step_two",)
+Saved values: {'log': ['step_one']}
+Next node to run: ('step_two',)
 
 === Invoke #2: resume from interrupt ===
 step_two ran
-Final state: {"log": ["step_one", "step_two"]}
+Final state: {'log': ['step_one', 'step_two']}
 ```
 
 ## Key Lesson

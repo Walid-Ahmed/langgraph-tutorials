@@ -7,7 +7,7 @@
 #   and writes a one-line summary. Then it repeats the fan-out with all three
 #   nodes writing ONE shared field, first without a reducer, then with one.
 #
-# What it demonstrates (book Chapter 5, Section 5.6):
+# What it demonstrates (book Chapter 5, Section 5.5):
 #   - static fan-out: several edges leave START, so their nodes run in the same step
 #   - fan-in: an edge from each branch into combine; combine waits for all of them
 #   - distinct fields need no reducer (each branch owns its own key)

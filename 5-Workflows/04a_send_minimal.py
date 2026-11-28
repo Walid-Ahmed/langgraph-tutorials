@@ -75,7 +75,7 @@ graph = builder.compile()
 
 
 if __name__ == "__main__":
-    for sentence in ["graphs pass batons", "one worker per word decided at runtime"]:
+    for sentence in ["graphs pass state", "one worker per word decided at runtime"]:
         workers = 0
         summary = ""
         for update in graph.stream({"sentence": sentence}, stream_mode="updates"):

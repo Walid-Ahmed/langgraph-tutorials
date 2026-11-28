@@ -1,8 +1,6 @@
-# Minimal planned interrupt example:
-# step_one runs, LangGraph pauses before step_two, then invoke(None, config)
-# resumes from the saved checkpoint.
-#
-# Run from the repository root:
+# 00_run_until_interrupt.py: pause before a node, inspect, resume (Chapter 9, section 9.9).
+# step_one runs, the graph stops before step_two, and invoke(None, config) continues from the checkpoint.
+# No API key needed. Run from the repository root:
 #   python "7-Checkpointing/05-run-until-interrupt/00_run_until_interrupt.py"
 
 from langgraph.checkpoint.memory import MemorySaver
@@ -31,27 +29,20 @@ builder.add_edge(START, "step_one")
 builder.add_edge("step_one", "step_two")
 builder.add_edge("step_two", END)
 
-checkpointer = MemorySaver()
-
-# This is the whole trick: run normally until LangGraph reaches step_two,
-# then pause before step_two executes.
 graph = builder.compile(
-    checkpointer=checkpointer,
-    interrupt_before=["step_two"],
+    checkpointer=MemorySaver(),
+    interrupt_before=["step_two"],        # planned pause, before this node
 )
-
 config = {"configurable": {"thread_id": "run-until-interrupt-demo"}}
 
 print("=== Invoke #1: run until interrupt ===")
-result = graph.invoke({"log": []}, config)
+initial_state = {"log": []}
+result = graph.invoke(initial_state, config)   # runs step_one, then STOPS
 
-print(f"Returned state: {result}")
-
-snapshot = graph.get_state(config)
-print(f"Saved state: {snapshot.values}")
-print(f"Next node to run: {snapshot.next}")
+snapshot = graph.get_state(config)             # inspect the frozen pause
+print("Saved values:", snapshot.values)
+print("Next node to run:", snapshot.next)
 
 print("\n=== Invoke #2: resume from interrupt ===")
-final_state = graph.invoke(None, config)
-
-print(f"Final state: {final_state}")
+final_state = graph.invoke(None, config)       # resume from the checkpoint
+print("Final state:", final_state)

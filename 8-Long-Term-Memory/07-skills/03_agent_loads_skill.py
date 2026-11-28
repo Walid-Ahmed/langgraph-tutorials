@@ -113,7 +113,8 @@ def main() -> None:
 
     for number, request in enumerate(REQUESTS, start=1):
         print(f"=== REQUEST {number}: {request[:60]}...")
-        result = agent.invoke({"messages": [{"role": "user", "content": request}]})
+        inputs = {"messages": [{"role": "user", "content": request}]}
+        result = agent.invoke(inputs)
         if not any(m.type == "tool" for m in result["messages"]):
             print("  (no skill loaded)")
         answer_lines = result["messages"][-1].content.strip().splitlines()

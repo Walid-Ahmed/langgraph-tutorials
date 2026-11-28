@@ -74,7 +74,7 @@ def build_single_round_graph(search_docs, llm):
             [SystemMessage("Answer only from the tool results above, citing [Chunk N].")]
             + state["messages"])]}
 
-    builder = StateGraph(State)
+    builder = StateGraph(State)                    # messages + add_messages (Ch. 3)
     builder.add_node("llm", call_llm)
     builder.add_node("tools", ToolNode([search_docs]))
     builder.add_node("answer", answer)
@@ -94,9 +94,10 @@ def main() -> None:
     print(json.dumps(convert_to_openai_tool(search_docs), indent=2))
 
     print("\n=== STEP 2: THE MODEL PROPOSES A CALL ===")
-    proposal = llm.bind_tools([search_docs]).invoke(
-        [SystemMessage(SYSTEM_PROMPT),
-         HumanMessage("What is prompt injection and how do we defend against it?")])
+    llm_with_tools = llm.bind_tools([search_docs])
+    question_messages = [SystemMessage(SYSTEM_PROMPT),
+                         HumanMessage("What is prompt injection and how do we defend against it?")]
+    proposal = llm_with_tools.invoke(question_messages)
     print("content:", repr(proposal.content))
     print("tool_calls:", proposal.tool_calls)
 
@@ -113,7 +114,8 @@ def main() -> None:
     graph = build_single_round_graph(search_docs, llm)
     for question in ["What is prompt injection and how do we defend against it?",
                      "What is the capital of Canada?"]:
-        result = graph.invoke({"messages": [HumanMessage(question)]})
+        initial_state = {"messages": [HumanMessage(question)]}
+        result = graph.invoke(initial_state)
         path = " -> ".join(m.type for m in result["messages"])
         print(f"\nQ: {question}\n  messages: {path}\n  A: {result['messages'][-1].content[:200]}")
 

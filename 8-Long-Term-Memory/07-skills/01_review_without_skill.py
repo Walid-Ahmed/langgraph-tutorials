@@ -84,7 +84,8 @@ def main() -> None:
         raise SystemExit("Missing OPENAI_API_KEY. Add it to the repository-root .env file.")
 
     print(f"System prompt: {len(SYSTEM_PROMPT.split())} words\n")
-    result = graph.invoke({"paper": PAPER, "review": ""})
+    initial_state = {"paper": PAPER, "review": ""}
+    result = graph.invoke(initial_state)
     print(result["review"])
 
 

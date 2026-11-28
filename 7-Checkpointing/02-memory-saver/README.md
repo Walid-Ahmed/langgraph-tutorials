@@ -250,13 +250,11 @@ state disappears after `invoke()` returns.
 After invoking the graph, use the same config to fetch its latest checkpoint:
 
 ```python
-saved_snapshot = graph.get_state(config)
-
-print("Stored values:", saved_snapshot.values)
-print("Next nodes:", saved_snapshot.next)
+saved = graph.get_state(config)          # peek at the latest checkpoint
+print("Next nodes:", saved.next)         # () because the graph reached END
 ```
 
-- `values` contains the saved graph-state fields, including the messages.
+- `saved.values` holds the saved graph-state fields, including the messages.
 - `next` contains the nodes scheduled to run next.
 - `next` is empty after this example reaches `END`.
 

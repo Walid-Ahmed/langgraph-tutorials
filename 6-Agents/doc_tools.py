@@ -37,11 +37,9 @@ SIMULATE_OUTAGE = {"remaining_failures": 0}
 
 
 def make_search_tool(vectorstore):
-    """Build a search tool that closes over an already-built index.
-
-    Same idea as Chapter 5: build the expensive index once, outside the graph,
-    and let the node (here, the tool) only read it.
-    """
+    """Build a search tool that closes over an already-built index."""
+    # Same idea as Chapter 5: build the expensive index once, outside the graph,
+    # and let the node (here, the tool) only read it.
 
     @tool(args_schema=SearchDocsInput, response_format="content_and_artifact")
     def search_docs(query: str, k: int = 3):
@@ -62,19 +60,14 @@ def make_search_tool(vectorstore):
             # "Nothing found" is an answer, not an exception: tell the model.
             return "No relevant passages found in the guide.", []
 
-        text = "\n\n".join(
-            f"[Chunk {i + 1}]\n{doc.page_content}" for i, doc in enumerate(docs)
-        )
+        text = "\n\n".join(f"[Chunk {i + 1}]\n{doc.page_content}"
+                           for i, doc in enumerate(docs))
         # The artifact never reaches the model; it is for your code (logging,
         # citations, UI) and survives as ToolMessage.artifact.
-        sources = [
-            {
-                "chunk": i + 1,
-                "source": Path(doc.metadata.get("source", "?")).name,
-                "preview": doc.page_content[:60].replace("\n", " "),
-            }
-            for i, doc in enumerate(docs)
-        ]
-        return text, sources
+        sources = [{"chunk": i + 1,
+                    "source": Path(doc.metadata.get("source", "?")).name,
+                    "preview": doc.page_content[:60].replace("\n", " ")}
+                   for i, doc in enumerate(docs)]
+        return text, sources        # (content for the model, artifact for your code)
 
     return search_docs

@@ -242,19 +242,7 @@ python "6-Agents/12_subgraph_shared_keys.py"        # subgraph passed to add_nod
 python "6-Agents/13_supervisor.py"                  # supervisor picks the next specialist, with feedback and a cap
 ```
 
-The two alternative examples also save their complete message traces:
-
-```text
-6-Agents/logs/02_command_agent_messages.log
-6-Agents/logs/03_prebuilt_agent_messages.log
-```
-
-Each trace includes the human request, AI tool calls and arguments, matching
-tool results, and final AI answer. The scripts print the complete absolute path
-after saving. The logs are overwritten on each run and ignored by Git because
-real prompts and tool results may contain sensitive information.
-
-The trace makes the abstraction levels directly comparable:
+`02` pretty-prints its full message trace like `00`; `03` prints a one-line summary of each message and the graph `create_agent` built. The traces make the abstraction levels directly comparable:
 
 ```text
 Command example:

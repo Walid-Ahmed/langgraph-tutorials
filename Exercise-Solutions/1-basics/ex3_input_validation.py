@@ -1,65 +1,56 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/1-basics/ex3_input_validation.py"
 #
-# Exercise 3 — Input validation with a conditional edge
+# Exercise 2.3 — Validate the input with a conditional edge
 #
-# validate_node runs first. If input is empty it sets an error message
-# and routes straight to END. Otherwise it continues to process_node.
+# validate runs first. A temperature below absolute zero (-273.15 °C) gets
+# an error and goes straight to END; anything else continues to convert.
+#
+# Expected output:
+#   celsius=25   -> {'celsius': 25, 'fahrenheit': 77.0}
+#   celsius=-300 -> {'celsius': -300, 'error': 'below absolute zero'}
 
-import sys
-from pathlib import Path
-from typing import TypedDict
-
+from typing_extensions import TypedDict
 from langgraph.graph import StateGraph, START, END
 
-sys.path.append(str(Path(__file__).resolve().parents[2]))
-from util import plot_graph
+
+class TempState(TypedDict):
+    celsius: float
+    fahrenheit: float
+    error: str          # new field: written only by validate
 
 
-class SimpleState(TypedDict):
-    input: str
-    output: str
-    step: int
+def validate(state: TempState) -> dict:
+    if state["celsius"] < -273.15:
+        return {"error": "below absolute zero"}
+    return {}                                   # nothing to change
 
 
-def validate_node(state: SimpleState) -> dict:
-    if not state["input"].strip():
-        return {"output": "error: empty input"}
-    return {}
+def route_after_validate(state: TempState) -> str:
+    # A router reads the state and returns the name of the next node.
+    return END if "error" in state else "convert"
 
 
-def route_after_validate(state: SimpleState) -> str:
-    if state["output"].startswith("error"):
-        return END
-    return "process"
-
-
-def process(state: SimpleState) -> dict:
-    return {
-        "output": state["input"].upper(),
-        "step": state["step"] + 1,
-    }
+def convert(state: TempState) -> dict:
+    return {"fahrenheit": state["celsius"] * 9 / 5 + 32}
 
 
 def main() -> None:
-    graph = StateGraph(SimpleState)
-    graph.add_node("validate", validate_node)
-    graph.add_node("process", process)
-
+    graph = StateGraph(TempState)
+    graph.add_node("validate", validate)
+    graph.add_node("convert", convert)
     graph.add_edge(START, "validate")
-    graph.add_conditional_edges("validate", route_after_validate, {"process": "process", END: END})
-    graph.add_edge("process", END)
-
+    graph.add_conditional_edges("validate", route_after_validate, {"convert": "convert", END: END})
+    graph.add_edge("convert", END)
     app = graph.compile()
-    plot_graph(app)
 
-    print("Valid input:")
-    print(app.invoke({"input": "hello", "output": "", "step": 0}))
-    # Expected: output = 'HELLO'
+    valid_state = {"celsius": 25}
+    valid_result = app.invoke(valid_state)
+    print("celsius=25   ->", valid_result)
 
-    print("\nEmpty input:")
-    print(app.invoke({"input": "", "output": "", "step": 0}))
-    # Expected: output = 'error: empty input'
+    invalid_state = {"celsius": -300}
+    invalid_result = app.invoke(invalid_state)
+    print("celsius=-300 ->", invalid_result)
 
 
 if __name__ == "__main__":

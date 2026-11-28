@@ -92,6 +92,7 @@ By the end of this tutorial, you will be able to:
 | [`04-resume-after-failure/`](04-resume-after-failure/README.md) | crash mid-graph, resume without re-running | no |
 | [`05-run-until-interrupt/`](05-run-until-interrupt/README.md) | planned pause before a node, then resume | no |
 | [`05-human-review-approval/`](05-human-review-approval/README.md) | pause → human reviews → update → resume | yes |
+| [`05-dynamic-interrupt/`](05-dynamic-interrupt/README.md) | `interrupt()` inside a node, resumed with `Command(resume=...)` | no |
 | [`06-postgres-saver/`](06-postgres-saver/README.md) | `PostgresSaver` survives process restarts | yes |
 
 **Requires:** `OPENAI_API_KEY` for the chat, document-review, human-review, and PostgreSQL examples. The PostgreSQL example also requires `DB_URI` and a running database. The state-snapshot and crash-resume examples are pure Python — start with those to see the mechanism without model noise.
@@ -638,6 +639,7 @@ python "7-Checkpointing/03-checkpoint-history/00_document_review_loop.py"
 python "7-Checkpointing/04-resume-after-failure/00_resume_after_failure.py"
 python "7-Checkpointing/05-run-until-interrupt/00_run_until_interrupt.py"
 python "7-Checkpointing/05-human-review-approval/00_human_review_approval.py"   # interactive — it will prompt you
+python "7-Checkpointing/05-dynamic-interrupt/00_interrupt_inside_node.py"
 python "7-Checkpointing/06-postgres-saver/00_setup_tables.py"      # run once to create/validate tables
 python "7-Checkpointing/06-postgres-saver/01_save_name.py"         # save first turn, then process exits
 python "7-Checkpointing/06-postgres-saver/02_recall_name.py"       # new process recalls from PostgreSQL

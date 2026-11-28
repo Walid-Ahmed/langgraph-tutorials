@@ -59,7 +59,7 @@ def chat(state: MessagesState, runtime: Runtime[Context]) -> dict:
     """Read one saved user_details memory, then answer the user."""
     # Store entries are addressed by a namespace (like a folder) and a key
     # (like a filename). This namespace gives each user a separate folder.
-    namespace = ("memory", runtime.context.user_id)
+    namespace = (runtime.context.user_id, "memories")
     saved_item = runtime.store.get(namespace, "user_details")
     # get() returns an Item. The saved dictionary is available in Item.value.
     saved_details = (
@@ -84,7 +84,7 @@ def chat(state: MessagesState, runtime: Runtime[Context]) -> dict:
 def update_memory(state: MessagesState, runtime: Runtime[Context]) -> dict:
     """Ask the LLM to merge new user facts into one plain text memory."""
     # This node runs after chat and reads the same user profile before updating it.
-    namespace = ("memory", runtime.context.user_id)
+    namespace = (runtime.context.user_id, "memories")
     key = "user_details"
     saved_item = runtime.store.get(namespace, key)
     saved_details = (
@@ -152,7 +152,7 @@ def run_thread(graph, thread_id: str, context: Context, message: str) -> None:
 
 def show_saved_memory(store: InMemoryStore, user_id: str) -> None:
     """Print the exact long-term memory stored for this user."""
-    item = store.get(("memory", user_id), "user_details")
+    item = store.get((user_id, "memories"), "user_details")
     print("\nStored long-term memory:")
     print(item.value["memory"] if item else "No memory saved.")
 

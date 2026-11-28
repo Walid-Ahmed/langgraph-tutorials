@@ -65,7 +65,7 @@ OPENAI_API_KEY=your_key_here
 | File | Exercise |
 |------|----------|
 | `5-workflows/ex1_tone_step.py` | Extend prompt chain with a casual tone step |
-| `5-workflows/ex2_parallel_fourth_branch.py` | Add a fourth branch (a newsletter blurb) to the social-media parallelization example |
+| `5-workflows/ex2_parallel_fourth_branch.py` | Add a fourth branch (`divide`) to the add/subtract/multiply fan-out (no API key) |
 | `5-workflows/ex3_structured_router.py` | Classify input and route to a specialist node |
 | `5-workflows/ex4_evaluator_loop_guard.py` | Add a MAX_ROUNDS exit to the support-reply review loop |
 | `5-workflows/ex5_evaluator_headline_writer.py` | Swap the domain: a news-headline writer graded clear/unclear, with two code checks |
@@ -223,15 +223,15 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    START([START]) --> IG["generate_instagram_post"]
-    START --> TW["generate_twitter_post"]
-    START --> LI["generate_linkedin_post"]
-    START --> NL["generate_newsletter_blurb"]
-    IG --> AGG["aggregate_posts"]
-    TW --> AGG
-    LI --> AGG
-    NL --> AGG
-    AGG --> END([END])
+    START([START]) --> ADD["add"]
+    START --> SUB["subtract"]
+    START --> MUL["multiply"]
+    START --> DIV["divide"]
+    ADD --> COMB["combine"]
+    SUB --> COMB
+    MUL --> COMB
+    DIV --> COMB
+    COMB --> END([END])
 ```
 
 `5-workflows/ex3_structured_router.py`

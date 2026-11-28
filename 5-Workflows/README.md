@@ -117,7 +117,7 @@ The expensive, fallible LLM call lives in a node (its output is captured in stat
 
 Deep dive: [`02_routing.md`](02_routing.md).
 
-A second, complete routing graph (book Listing 5.6): [`02b_routing_feedback.py`](02b_routing_feedback.py) labels customer feedback positive, negative or neutral and sends each label to its own reply node.
+A second, complete routing graph (book Listing 5.4): [`02b_routing_feedback.py`](02b_routing_feedback.py) labels customer feedback positive, negative or neutral and sends each label to its own reply node.
 
 ---
 
@@ -288,7 +288,7 @@ Each script saves its graph PNG under [`diagrams/`](diagrams/) — comparing tho
 
 **Exercise 1 — Tone step in the chain.** In `01_prompt_chaining.py`, add a node after `improve_content` that rewrites the content casually into a new `casual_version` field.
 
-**Exercise 2 — Fourth parallel branch.** In `03_parallelization.py`, add a fourth writer, a newsletter blurb: new state field, new node, fan-out and fan-in edges.
+**Exercise 2 — Fourth parallel branch.** In `03a_parallel_math.py`, add a `divide` branch that writes `quotient`: new state field, new node, fan-out and fan-in edges, and a line in `combine`'s summary. No API key needed.
 
 **Exercise 3 — Structured-output router.** Build a graph that classifies a question as `"factual"` / `"creative"` / `"technical"` via a Pydantic `Literal` schema, then routes to a category-specific prompt node.
 

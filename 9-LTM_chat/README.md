@@ -36,6 +36,7 @@ pip install -r requirements.txt
 
 copy .env.example .env            # macOS / Linux: cp .env.example .env
 #   then open .env and paste your key into OPENAI_API_KEY
+#   (skip both lines if the repo's top-level .env already has the key)
 
 streamlit run app.py
 ```
@@ -100,7 +101,7 @@ a history and a list of conversations.
 
 ## Settings
 
-All optional except the key. Put them in `.env`.
+All optional except the key. Put them in `.env` here, or in the repository's top-level `.env`. A variable set in your shell wins, then this folder's `.env`, then the top-level one.
 
 | Variable | Default | What it does |
 |---|---|---|

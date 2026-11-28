@@ -1,6 +1,6 @@
 # ex1_contradict_yourself.py: Exercise 12.1, state facts, contradict one, then compare every saved profile version.
 # For each version it prints the lines the rewrite kept, added and dropped: a dropped line you never contradicted is a lost fact.
-# Uses the real models when OPENAI_API_KEY is set (environment or 9-LTM_chat/.env), scripted ones otherwise. Run from the repo root:
+# Uses the real models when OPENAI_API_KEY is set (environment, 9-LTM_chat/.env or the repo's .env), scripted ones otherwise. Run from the repo root:
 #   python Exercise-Solutions/12-ltm-chat/ex1_contradict_yourself.py
 
 from scripted import ScriptedModel  # first: puts 9-LTM_chat/ on the import path

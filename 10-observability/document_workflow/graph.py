@@ -3,8 +3,10 @@ from pathlib import Path
 from dotenv import load_dotenv
 from langgraph.graph import StateGraph, START, END
 
-# Single .env for this package (complete file: keys + LANGSMITH_PROJECT).
+# This package's .env first (e.g. its own LANGSMITH_PROJECT), then the repo's
+# top-level .env for the keys. Neither overrides a variable set in the shell.
 load_dotenv(Path(__file__).resolve().parent / ".env")
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 from .state import AgentState
 from .nodes import planner, document_reader, web_enricher, synthesizer, report_writer

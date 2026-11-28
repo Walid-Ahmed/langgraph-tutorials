@@ -11,7 +11,7 @@ from typing import Annotated
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 from typing_extensions import TypedDict
-from openai import OpenAI
+from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -20,7 +20,7 @@ from util import plot_graph
 
 load_dotenv(REPO_ROOT / ".env")
 
-client = OpenAI()
+llm = ChatOpenAI(model="gpt-4o", max_tokens=256)
 
 
 class State(TypedDict):
@@ -33,40 +33,12 @@ class State(TypedDict):
 
 
 def chat_node(state: State):
-    # The node receives the current invocation's complete message history.
-    # In this example that history contains only the message supplied to the
-    # current graph.invoke(), because no earlier state was checkpointed.
-    messages_for_openai = []
+    # ChatOpenAI takes LangChain message objects as they are, so the node can
+    # pass the whole history straight to the model, as in every other chapter.
+    reply = llm.invoke(state["messages"])
 
-    for message in state["messages"]:
-        # We did not set `message.type` ourselves. The `add_messages` reducer
-        # converts message dictionaries into LangChain message objects:
-        # - {"role": "user", ...} becomes HumanMessage(type="human")
-        # - {"role": "assistant", ...} becomes AIMessage(type="ai")
-        # The message class therefore supplies `message.type` automatically.
-
-        # Translate LangChain's role names into the names OpenAI expects.
-        openai_role = message.type
-        if message.type == "human":
-            openai_role = "user"
-        elif message.type == "ai":
-            openai_role = "assistant"
-
-        message_for_openai = {
-            "role": openai_role,
-            "content": message.content,
-        }
-        messages_for_openai.append(message_for_openai)
-
-    # Send this invocation's messages to the model.
-    response = client.chat.completions.create(
-        model="gpt-4o",
-        messages=messages_for_openai,
-        max_tokens=256,
-    )
-
-    # `add_messages` appends this assistant reply to the current state.
-    return {"messages": [{"role": "assistant", "content": response.choices[0].message.content}]}
+    # `add_messages` appends this AIMessage to the messages already in state.
+    return {"messages": [reply]}
 
 
 # Build a one-node graph:

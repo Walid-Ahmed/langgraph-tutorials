@@ -17,7 +17,7 @@ from typing import Annotated
 from dotenv import load_dotenv
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
-from openai import OpenAI
+from langchain_openai import ChatOpenAI
 from typing_extensions import TypedDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -35,7 +35,7 @@ if not api_key:
         f"Add OPENAI_API_KEY=your_key_here to:\n{REPO_ROOT / '.env'}"
     )
 
-client = OpenAI(api_key=api_key)
+llm = ChatOpenAI(model="gpt-4o", max_tokens=256, api_key=api_key)
 
 
 class State(TypedDict):
@@ -45,33 +45,12 @@ class State(TypedDict):
 
 
 def chat_node(state: State):
-    messages_for_openai = []
+    # ChatOpenAI takes LangChain message objects as they are, so the node can
+    # pass the whole history straight to the model, as in every other chapter.
+    reply = llm.invoke(state["messages"])
 
-    for message in state["messages"]:
-        # `add_messages` converts dictionaries into LangChain message objects.
-        # A user dictionary becomes HumanMessage(type="human"), and an
-        # assistant dictionary becomes AIMessage(type="ai").
-        openai_role = message.type
-        if message.type == "human":
-            openai_role = "user"
-        elif message.type == "ai":
-            openai_role = "assistant"
-
-        message_for_openai = {
-            "role": openai_role,
-            "content": message.content,
-        }
-        messages_for_openai.append(message_for_openai)
-
-    response = client.chat.completions.create(
-        model="gpt-4o",
-        messages=messages_for_openai,
-        max_tokens=256,
-    )
-
-    # The reducer appends this reply to the input messages and returns the
-    # complete conversation as part of this invocation's result.
-    return {"messages": [{"role": "assistant", "content": response.choices[0].message.content}]}
+    # `add_messages` appends this AIMessage to the messages already in state.
+    return {"messages": [reply]}
 
 
 # Build a one-node graph:

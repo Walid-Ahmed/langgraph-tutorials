@@ -21,7 +21,7 @@ DB_URI = os.getenv("DB_URI")
 # that space. Neither one is a thread_id, so this memory can be shared by many
 # conversations belonging to the same user.
 USER_ID = "user-1"
-NAMESPACE = ("memory", USER_ID)
+NAMESPACE = (USER_ID, "memories")
 KEY = "user_details"
 
 

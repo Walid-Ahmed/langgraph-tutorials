@@ -1,4 +1,4 @@
-# 03_manual_history.py: memory without a checkpointer, where the caller carries the history (Chapter 9, section 9.4).
+# 03_manual_history.py: memory without a checkpointer, where the caller carries the history (Chapter 9, section 9.3).
 # Each turn resends the whole returned message list plus the new question.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "7-Checkpointing/02-memory-saver/03_manual_history.py"

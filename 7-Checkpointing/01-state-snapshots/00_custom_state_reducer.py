@@ -1,4 +1,4 @@
-# 00_custom_state_reducer.py: how checkpoints meet reducers (Chapter 9, section 9.5).
+# 00_custom_state_reducer.py: how checkpoints meet reducers (Chapter 9, section 9.4).
 # foo has no reducer and is overwritten; bar uses add, so a second invoke on the same thread doubles it.
 # No API key needed. Run from the repository root:
 #   python "7-Checkpointing/01-state-snapshots/00_custom_state_reducer.py"

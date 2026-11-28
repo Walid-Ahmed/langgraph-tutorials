@@ -59,7 +59,7 @@ OPENAI_API_KEY=your_key_here
 | File | Exercise |
 |------|----------|
 | `4-conditional-edges/ex1_three_branches.py` | Add a "needs review" branch |
-| `4-conditional-edges/ex2_retry_loop.py` | Loop on retry with attempt limit |
+| `4-conditional-edges/ex2_escalate.py` | Listing 4.3's loop, with give-up routed to an escalate node |
 | `4-conditional-edges/ex3_llm_grader.py` | Replace keyword scoring with an LLM call |
 
 ### 5. Workflows
@@ -203,7 +203,7 @@ flowchart TD
     ROUTE -->|<60| RETRY["retry_node"] --> END
 ```
 
-`4-conditional-edges/ex2_retry_loop.py`
+`4-conditional-edges/ex2_escalate.py`
 
 ```mermaid
 flowchart TD
@@ -211,7 +211,7 @@ flowchart TD
     GRADE --> ROUTE{"pass, retry, or max attempts?"}
     ROUTE -->|pass| PASS["pass_node"] --> END([END])
     ROUTE -->|retry| RETRY["retry_node"] --> GRADE
-    ROUTE -->|max attempts| STOP["end_node"] --> END
+    ROUTE -->|give_up| ESC["escalate_node"] --> END
 ```
 
 `4-conditional-edges/ex3_llm_grader.py`

@@ -3,7 +3,7 @@
 #
 # Exercise 4.2 — Hand off instead of giving up (Appendix B, Listing B.9)
 #
-# What it shows: Listing 4.3's loop, with the give-up exit routed to a new
+# What it shows: Listing 4.4's loop, with the give-up exit routed to a new
 # escalate_node instead of straight to END. The reply that never passes now
 # ends with a result that says what happened, not a stale "Retry needed".
 # Only three things change: one node, one mapping entry, one edge.

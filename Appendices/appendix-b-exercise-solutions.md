@@ -1,7 +1,7 @@
 # Appendix B — Exercise Solutions
 
 > **In this appendix**
-> - Worked solutions for the exercises in Chapters 1–11, 13 and 14
+> - Worked solutions for the exercises in Chapters 1–14 and 16
 > - For each one: the approach, the code that changes (not the whole file again), the output to expect, and *why* it works
 > - A pointer to the full runnable file in the companion repository's `Exercise-Solutions/` folder where one exists
 
@@ -11,7 +11,7 @@ Three conventions keep this appendix short:
 
 - **Only the changes are shown.** Each solution starts from the chapter's listing and shows the new or changed lines. The full runnable file is named in the caption when the companion repository has one.
 - **LLM output varies.** Where a solution calls a model, the output shown is representative; what should match is the *structure* — which nodes ran, which tools were called, what is in state. Solutions with no model call show exact output.
-- **Sections are numbered by chapter** — B.2 is Chapter 2, B.13 is Chapter 13 — so you can jump straight from an exercise to its solution. (Chapter 1's exercises need no code; Chapters 12 and 15–17 carry their own project work.)
+- **Sections are numbered by chapter** — B.2 is Chapter 2, B.13 is Chapter 13 — so you can jump straight from an exercise to its solution. (Chapter 1's exercises need no code; Chapters 15 and 17 carry their own project work.)
 - **Setup is assumed.** Every solution runs from the repository root with the `.env` from Appendix A.
 
 > **A note on folder names.** The repository's solution folders follow the tutorial numbering, not the book's chapter numbers: `Exercise-Solutions/1-basics/` holds Chapter 2's solutions, `2-reducers/` and `3-llm-messages/` both hold Chapter 3's, and so on. Each section below names its folder. Solutions marked *(book-only)* are given here in full and are not yet files in the repository.
@@ -1239,6 +1239,296 @@ You don't change the script at all. The catalog is built at startup by globbing 
 ### Exercise 11.8 — Break the hand-off on purpose
 
 The run succeeds, and `result["skill_instructions"]` still holds all 184 words, because `load_skill` did its job. What changed is the message list: `review_paper` now sends only the two-sentence general prompt, so the model never sees the method. In our run it explained the paper in four numbered points (query rewriting, union of results, the generator, performance) with no novelty assessment, no weaknesses, no questions and no recommendation. Nothing in LangGraph copies state into the prompt for you; restoring `system = SYSTEM_PROMPT + "\n\nSpecialized instructions:\n" + state["skill_instructions"]` brings the seven sections back.
+
+---
+
+## B.12 Chapter 12 — A Chatbot That Remembers You
+
+*Repository folder: `Exercise-Solutions/12-ltm-chat/`. The scripts import the chapter's `ltm_chat` package from `9-LTM_chat/`, so install that folder's `requirements.txt` first, and run them from the repository root. None needs an API key. They drive the real graph with `ScriptedModel`, the fake from Listing 12.9, and keep both memories in RAM. The fake lives in `scripted.py` in the same folder, with one addition: it can stream its reply word by word, which Exercise 12.5 needs. The "break it on purpose" exercises build the broken version inside the script, so the chapter's own files stay as they are.*
+
+### Exercise 12.1 — Contradict yourself
+
+In the app, introduce yourself with a few facts, ask something unrelated, then take one fact back. `ex1_contradict_yourself.py` runs the same three turns in code and then does what you would do by eye in the History tab: it compares each saved version with the one before it.
+
+```python
+history = service.get_history(user_id)
+previous_lines: list[str] = []
+for number, version in enumerate(history, start=1):
+    lines = version.text.splitlines()
+    kept = [line for line in lines if line in previous_lines]
+    added = [line for line in lines if line not in previous_lines]
+    dropped = [line for line in previous_lines if line not in lines]
+    print(f"\nVersion {number}:\n{version.text}")
+    print(f"  kept {len(kept)}, added {added}, dropped {dropped}")
+    previous_lines = lines
+```
+
+```bash
+python Exercise-Solutions/12-ltm-chat/ex1_contradict_yourself.py
+```
+
+**Output** (scripted models; with `OPENAI_API_KEY` set, the script uses the real ones and your versions will differ) <!-- VERIFY: run with OPENAI_API_KEY and check whether a real rewrite drops anything besides the Python line. The output below is the scripted run. -->
+```text
+Models: scripted (no OPENAI_API_KEY)
+
+> Hi, I'm Sam. I live in Cairo, I work in Python, and I'm building a budgeting app.
+  memory_updated: True
+> Any tips for naming variables?
+  memory_updated: False
+> Actually, I use Go now, not Python.
+  memory_updated: True
+
+Version 1:
+- Name: Sam
+- Location: Cairo
+- Language: Python
+- Project: a budgeting app
+  kept 0, added ['- Name: Sam', '- Location: Cairo', '- Language: Python', '- Project: a budgeting app'], dropped []
+
+Version 2:
+- Name: Sam
+- Location: Cairo
+- Language: Go
+- Project: a budgeting app
+  kept 3, added ['- Language: Go'], dropped ['- Language: Python']
+```
+
+There are two versions for three turns, because the middle turn stated nothing and the guard of §12.7 kept it out of the history. A good rewrite looks like version 2: exactly one line dropped, the one you contradicted, and its replacement added. Anything else in `dropped` is a fact the model lost while copying the profile out again. The scripted run can only show the good case, since we wrote its replies. Run it with a key, and with a longer introduction: every rewrite asks the model to copy each line it isn't changing, so the more lines there are, the more chances it has to lose one. The diff above is also a cheap guard you could put in `update_memory`: if a rewrite drops more lines than it adds, log it or refuse it. The sturdier fix is §12.12's other option, a list of facts merged by your own code, where a lost fact is a bug you can test for.
+
+### Exercise 12.2 — Break the injection on purpose
+
+`ex2_break_injection.py` builds Listing 12.1's graph with one change in the `chat` node:
+
+```python
+def chat(state: ChatState, config: RunnableConfig, memory_store: BaseStore):
+    profile = memory.get_profile_text(memory_store, get_user_id(config))
+```
+
+```bash
+python Exercise-Solutions/12-ltm-chat/ex2_break_injection.py
+```
+
+**Output**
+```text
+Broken graph: TypeError - make_chat_node.<locals>.chat() missing 1 required positional argument: 'memory_store'
+Fixed graph:  Hi Evgeny!
+```
+
+When a node is added, LangGraph reads its signature once. `config` and `store` are names it knows, so it passes them. `memory_store` is just a name, so LangGraph calls the function with the state and the config, and Python refuses the call before the first line of the node runs. Nothing reached the model. The second line is the real `build_graph` with the same input: the parameter is called `store` again, and the turn goes through.
+
+### Exercise 12.3 — Break the guard on purpose
+
+`ex3_break_guard.py` runs Listing 12.9's two turns on a graph whose `update_memory` saves whatever the memory model returns:
+
+```python
+new_text = str(result.content).strip()
+
+# The guard used to be here.
+memory.save_profile(store, user_id, new_text, thread_id=get_thread_id(config))
+return {"memory_updated": True}
+```
+
+```bash
+python Exercise-Solutions/12-ltm-chat/ex3_break_guard.py
+```
+
+**Output**
+```text
+TURN 1  memory_updated: True
+TURN 2  memory_updated: True
+
+profile now: 'NO_UPDATE'
+
+history (oldest first):
+  '- Name: Evgeny\n- Role: Software engineer\n- Project: TaskManager (Java Spring Boot)'
+  'NO_UPDATE'
+```
+
+The memory model did its job on turn 2. It said, in the agreed word, that nothing was new. Without the test, that word is just text, and text gets saved. The next conversation's system prompt would end with *"The user's memory (which may be empty) is provided as: NO_UPDATE"*, and the assistant would no longer know who Evgeny is. The three facts survive only in the history namespace. Putting the last good version back is one call, `memory.save_profile(store, user_id, history[-2].text)`, which is why a project that lets a model overwrite stored data should keep the old versions.
+
+### Exercise 12.4 — Two users, one app
+
+`ex4_two_users.py` has Sam and Lina introduce themselves, then brings Sam back in a new conversation and asks what the app knows.
+
+```bash
+python Exercise-Solutions/12-ltm-chat/ex4_two_users.py
+```
+
+**Output**
+```text
+lina: namespace ('memory', 'lina'), 1 thread(s)
+  - Name: Lina
+  - Role: Data analyst
+  - Tools: R
+sam: namespace ('memory', 'sam'), 2 thread(s)
+  - Name: Sam
+  - Project: TaskManager (Java)
+
+Sam's reply: You're Sam, and you're building TaskManager in Java.
+Sam's prompt has Sam's profile : True
+Sam's prompt has Lina's profile: False
+```
+
+The expression is in `profile_ns`:
+
+```python
+return ("memory", user_id)
+```
+
+Every read and write of the profile goes through that namespace, so two users can only meet if they share a `user_id`. The same pattern keeps the thread lists apart, `("threads", user_id)`, since the checkpointer itself knows thread ids and nothing about who owns them. The guarantee is only as good as the `user_id`. It comes from the sidebar, before the run starts, and §12.11's last pitfall is the reason: if a user could talk the model into choosing it, the namespace would stop being a boundary.
+
+### Exercise 12.5 — Watch the streaming filter
+
+`ex5_streaming_filter.py` runs one turn through `MemoryChatService.chat` with a callback that prints each token as it arrives. It runs a second turn through a copy of Listing 12.8's loop with the node test taken out:
+
+```python
+if mode == "messages":
+    chunk, meta = payload
+    if isinstance(chunk, AIMessageChunk) and chunk.content:   # node test removed
+        on_token(chunk.content)
+```
+
+```bash
+python Exercise-Solutions/12-ltm-chat/ex5_streaming_filter.py
+```
+
+**Output**
+```text
+With the filter (MemoryChatService.chat):
+Hi Sam! Happy to help with TaskManager.
+
+Without the filter:
+Nice, Sam. Docker will make TaskManager easy to ship.- Name: Sam
+- Project: TaskManager
+- Tools: Docker
+```
+
+With the filter, only the reply arrives. Without it, the reply is followed straight away by the updated profile, which is the memory model's output from the `update_memory` node. Both models stream through the same `"messages"` channel, and `meta["langgraph_node"]` is the only thing that says which node a token came from. In the app, the user would watch their own profile being typed into the assistant's bubble. The reply stored in state is still correct; only the stream is mixed up.
+
+One detail about the fake: Listing 12.9's `ScriptedModel` has only `_generate`, so it hands back one finished message instead of chunks, and the `AIMessageChunk` test drops it. With that fake, `on_token` receives nothing at all, filter or not. The version in `scripted.py` adds `_stream`, which yields one word at a time the way a real chat API does.
+
+### Exercise 12.6 — Make it forget on a schedule
+
+`ex6_profile_time_limit.py` tries the two places the logic can live. The first is a read helper:
+
+```python
+MAX_PROFILE_AGE = timedelta(days=30)
+
+
+def get_fresh_profile(
+    store: BaseStore, user_id: str, now: datetime | None = None
+) -> memory.Profile | None:
+    """memory.get_profile with a time limit: an old profile is deleted on this read."""
+    profile = memory.get_profile(store, user_id)
+    if profile is None:
+        return None
+    now = now or datetime.now(timezone.utc)
+    saved_at = profile.saved_at
+    if saved_at.tzinfo is None:   # SqliteStore returns UTC times with no time zone
+        saved_at = saved_at.replace(tzinfo=timezone.utc)
+    if now - saved_at > MAX_PROFILE_AGE:
+        memory.clear_profile(store, user_id)   # the history holds the same facts
+        return None
+    return profile
+```
+
+The second is the Store's own time-to-live, set when the store is built. The default TTL is in minutes:
+
+```python
+ttl_store = SqliteStore(conn, ttl={"default_ttl": 0.02, "refresh_on_read": False})
+```
+
+```bash
+python Exercise-Solutions/12-ltm-chat/ex6_profile_time_limit.py
+```
+
+**Output**
+```text
+Part 1: the helper, on both of the app's backends
+  InMemoryStore
+    read today         : '- Name: Sam\n- Project: TaskManager'
+    read 31 days later : None
+    history left       : []
+  SqliteStore
+    read today         : '- Name: Sam\n- Project: TaskManager'
+    read 31 days later : None
+    history left       : []
+
+Part 2: the Store's own TTL (SQLite)
+  after 3 s, before a sweep: '- Name: Sam\n- Project: TaskManager'
+  sweep_ttl() removed 2 items
+  after the sweep          : None
+```
+
+The script passes a pretend `now` so that "31 days later" takes no time to test. In the app you'd put the check inside `memory.get_profile` itself, which is the helper. That is the one function both nodes and the inspector read through. Putting it in the `chat` node alone isn't enough: `update_memory` would still read the old profile, merge the new turn into it and save the result with a fresh timestamp, so the expired facts would come straight back. The profile and its history go together, because the old versions hold the same facts.
+
+The Store's TTL behaves differently in three ways, and Part 2 shows the first one. An expired item is still returned until a sweep deletes it, either your own `sweep_ttl()` call or a background sweeper (`sweep_interval_minutes` in the same config). The exercise asked for "dropped on the next read", and only the helper does that. Second, `refresh_on_read` is `True` unless you turn it off, so every read restarts the clock. That makes it an inactivity rule: a user who chats every day never expires. Third, the TTL applies to each item, so the profile and each history entry run out at different times. `InMemoryStore` has no TTL; the SQLite and Postgres stores accept the same `ttl` setting.
+
+Both versions share one limit. The profile is a single document, and every rewrite gives it a new timestamp, so they limit the age of the *profile*, not of each fact. A fact stated a year ago survives as long as the user keeps adding new ones. Giving each fact its own age means storing one item per fact, which is §12.12's "list of facts" again.
+
+### Exercise 12.7 — Add a second kind of memory
+
+`ex7_conversation_summaries.py` adds a namespace, a node, and a few lines in `chat`. The new node rewrites this conversation's summary after every turn:
+
+```python
+def summaries_ns(user_id: str) -> tuple[str, str]:
+    """Namespace holding one summary per conversation, keyed by thread_id."""
+    return ("summaries", user_id)
+
+
+def make_summarize_node(model):
+    """Rewrite this conversation's summary after every turn."""
+
+    def summarize(state: ChatState, config: RunnableConfig, store: BaseStore):
+        result = model.invoke([SystemMessage(content=SUMMARY_PROMPT), *state["messages"]])
+        # Keyed by thread_id: each turn replaces the summary, so it always
+        # describes the conversation as it stands when the user leaves it.
+        store.put(
+            summaries_ns(get_user_id(config)),
+            get_thread_id(config),
+            {"summary": str(result.content).strip()},
+        )
+        return {}
+
+    return summarize
+```
+
+`chat` reads the newest three summaries of the user's other conversations and adds them under the profile:
+
+```python
+profile = memory.get_profile_text(store, user_id)
+summaries = recent_summaries(store, user_id, skip_thread=get_thread_id(config))
+
+prompt = chat_prompt(profile)
+if summaries:
+    bullets = "\n".join(f"- {summary}" for summary in summaries)
+    prompt += f"\nYour recent conversations with this user (newest first):\n{bullets}\n"
+```
+
+The wiring becomes `START -> chat -> update_memory -> summarize -> END`:
+
+```python
+builder.add_edge("update_memory", "summarize")
+builder.add_edge("summarize", END)
+```
+
+```bash
+python Exercise-Solutions/12-ltm-chat/ex7_conversation_summaries.py
+```
+
+**Output** (your thread ids will differ)
+```text
+Reply in the new conversation: Last time we picked Spring Security with a JWT filter for TaskManager's login.
+Its system prompt had the summary: True
+
+Store, namespace ('summaries', 'sam')
+  a73b0fb3: Sam asked how to add login to TaskManager; we chose Spring Security with a JWT filter.
+  8f445ee4: Sam asked where we left off; I reminded Sam of the JWT login plan.
+```
+
+This app never learns that a conversation has finished: the user just stops typing or clicks *New conversation*. So the summary is keyed by `thread_id` and rewritten after every turn, which means the latest one always describes the conversation as the user left it. `recent_summaries` skips the current thread, because its messages are already in state. The new node calls a model, and its tokens never reach the chat bubble, thanks to the filter from Exercise 12.5. The cost is a third model call per turn. If that's too much, summarize only when the user starts a new conversation, or in the background as in §11.2.
+
+The answer to the question is the profile. Every turn needs it, it is short, and reading it in code means the model can't forget to look, the same reasoning as §11.3. If it moved behind a tool, a model that skipped the call would treat a returning user as a stranger. Summaries are different. Most turns don't need last month's conversations, and once there are dozens of them, a search tool that the model calls when the user refers back ("like we did last time") costs less than pasting them all in. This solution reads both in code because three short summaries are cheap.
 
 ---
 

@@ -1,4 +1,4 @@
-# 00_simple_counter.py: the same one-node counter without and with a checkpointer (Chapter 9, section 9.3).
+# 00_simple_counter.py: the same one-node counter without and with a checkpointer (Chapter 9, section 9.2).
 # Without one every run starts from scratch; with MemorySaver and one thread_id the count carries over.
 # No API key needed. Run from the repository root:
 #   python "7-Checkpointing/02-memory-saver/00_simple_counter.py"

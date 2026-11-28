@@ -1,4 +1,4 @@
-# 00_run_until_interrupt.py: pause before a node, inspect, resume (Chapter 9, section 9.9).
+# 00_run_until_interrupt.py: pause before a node, inspect, resume (Chapter 9, section 9.8).
 # step_one runs, the graph stops before step_two, and invoke(None, config) continues from the checkpoint.
 # No API key needed. Run from the repository root:
 #   python "7-Checkpointing/05-run-until-interrupt/00_run_until_interrupt.py"

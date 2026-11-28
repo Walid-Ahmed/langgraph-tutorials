@@ -38,9 +38,10 @@ def route_after_grade(state: AgentState) -> str:
 def build(mapping: dict[str, str]):          # a dict whose keys and values are both strings
     graph = StateGraph(AgentState)
     graph.add_node("grade_node", grade_node)
-    for node in (pass_node, retry_node, review_node):
-        graph.add_node(node.__name__, node)        # __name__ is the function's own name, e.g. "pass_node"
-        graph.add_edge(node.__name__, END)
+    workers = {"pass_node": pass_node, "retry_node": retry_node, "review_node": review_node}
+    for name in mapping.values():                # add only the nodes this mapping can reach
+        graph.add_node(name, workers[name])
+        graph.add_edge(name, END)
     graph.add_edge(START, "grade_node")
     # The mapping is the only place a key meets a node name.
     graph.add_conditional_edges("grade_node", route_after_grade, mapping)

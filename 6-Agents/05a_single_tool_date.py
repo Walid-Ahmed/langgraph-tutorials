@@ -51,7 +51,7 @@ graph = builder.compile()
 for question in ["What day of the week is it today?", "What is the capital of Japan?"]:
     initial_state = {"messages": [HumanMessage(question)]}
     result = graph.invoke(initial_state)
-    path = " -> ".join(m.type for m in result["messages"])
+    path = " -> ".join(m.type for m in result["messages"])   # e.g. "human -> ai -> tool -> ai"
     print(f"Q: {question}")
     print(f"  messages: {path}")
     print(f"  A: {result['messages'][-1].content}")

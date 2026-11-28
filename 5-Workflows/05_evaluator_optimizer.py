@@ -119,8 +119,8 @@ builder.add_node("draft_reply", draft_reply)
 builder.add_node("review_reply", review_reply)
 builder.add_edge(START, "draft_reply")
 builder.add_edge("draft_reply", "review_reply")
-builder.add_conditional_edges("review_reply", route_after_review,
-                              {"approve": END, "revise": "draft_reply"})
+mapping = {"approve": END, "revise": "draft_reply"}   # key from the router -> next node
+builder.add_conditional_edges("review_reply", route_after_review, mapping)
 graph = builder.compile()
 
 COMPLAINT = ("I was charged twice for my March subscription, and nobody has answered my "

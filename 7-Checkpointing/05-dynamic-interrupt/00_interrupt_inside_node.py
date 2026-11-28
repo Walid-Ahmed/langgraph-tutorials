@@ -50,8 +50,8 @@ builder.add_node("revise", revise)
 builder.add_node("finalize", finalize)
 builder.add_edge(START, "create_draft")
 builder.add_edge("create_draft", "human_review")
-builder.add_conditional_edges("human_review", route_after_review,
-                              {"finalize": "finalize", "revise": "revise"})
+mapping = {"finalize": "finalize", "revise": "revise"}   # key from the router -> next node
+builder.add_conditional_edges("human_review", route_after_review, mapping)
 builder.add_edge("revise", "human_review")        # every revision goes back for review
 builder.add_edge("finalize", END)
 

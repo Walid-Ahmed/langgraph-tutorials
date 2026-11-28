@@ -50,11 +50,13 @@ def build(mapping: dict[str, str]):          # a dict whose keys and values are 
 if __name__ == "__main__":                      # run this part only when the file is run directly
     weak_answer = {"answer": "I am not sure.", "score": 0, "result": ""}
 
-    first = build({"good": "pass_node", "bad": "retry_node"})
+    retry_mapping = {"good": "pass_node", "bad": "retry_node"}
+    first = build(retry_mapping)
     first_result = first.invoke(weak_answer)
     print("bad -> retry_node :", first_result["result"])
 
     # Same router, one dictionary entry changed.
-    second = build({"good": "pass_node", "bad": "review_node"})
+    review_mapping = {"good": "pass_node", "bad": "review_node"}
+    second = build(review_mapping)
     second_result = second.invoke(weak_answer)
     print("bad -> review_node:", second_result["result"])

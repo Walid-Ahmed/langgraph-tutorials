@@ -35,11 +35,11 @@ def route_after_grade(state: AgentState) -> str:
     return "good" if state["score"] >= 70 else "bad"
 
 
-def build(mapping: dict[str, str]):
+def build(mapping: dict[str, str]):          # a dict whose keys and values are both strings
     graph = StateGraph(AgentState)
     graph.add_node("grade_node", grade_node)
     for node in (pass_node, retry_node, review_node):
-        graph.add_node(node.__name__, node)
+        graph.add_node(node.__name__, node)        # __name__ is the function's own name, e.g. "pass_node"
         graph.add_edge(node.__name__, END)
     graph.add_edge(START, "grade_node")
     # The mapping is the only place a label meets a node name.
@@ -47,7 +47,7 @@ def build(mapping: dict[str, str]):
     return graph.compile()
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":                      # run this part only when the file is run directly
     weak_answer = {"answer": "I am not sure.", "score": 0, "result": ""}
 
     first = build({"good": "pass_node", "bad": "retry_node"})

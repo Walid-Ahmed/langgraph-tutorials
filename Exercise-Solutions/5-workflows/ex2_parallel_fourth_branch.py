@@ -68,7 +68,9 @@ app = graph.compile()
 
 
 if __name__ == "__main__":
-    print("summary:", app.invoke({"x": 6, "y": 3})["summary"])
+    initial_state = {"x": 6, "y": 3}
+    result = app.invoke(initial_state)
+    print("summary:", result["summary"])
     print("\nstep by step (stream_mode='updates'):")
     for update in app.stream({"x": 6, "y": 3}, stream_mode="updates"):
         print(" ", update)

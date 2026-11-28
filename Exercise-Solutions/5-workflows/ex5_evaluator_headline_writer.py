@@ -99,5 +99,6 @@ builder.add_conditional_edges("review_headline", route, {"done": END, "revise": 
 graph = builder.compile()
 
 if __name__ == "__main__":
-    result = graph.invoke({"article": ARTICLE, "rounds": 0})  # type: ignore[arg-type]
+    initial_state = {"article": ARTICLE, "rounds": 0}  # type: ignore[arg-type]
+    result = graph.invoke(initial_state)
     print(f"\nFinal headline ({result['grade']} after {result['rounds']} round(s)): {result['headline']}")

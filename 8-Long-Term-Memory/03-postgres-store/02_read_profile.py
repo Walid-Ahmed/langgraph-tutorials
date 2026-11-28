@@ -1,53 +1,17 @@
-# Process 2 of the PostgresStore durability demonstration.
-#
-# Run this after 01_save_profile.py has finished. This new Python process
-# reconnects to PostgreSQL and reads the same namespace + key.
-#
-# Run from the repository root:
+# 02_read_profile.py: a fresh process reads the profile back from PostgresStore (Chapter 10, section 10.5).
+# Run it after 01_save_profile.py has finished; nothing but the database connects the two.
+# Needs a PostgreSQL database and DB_URI in .env (Appendix F). Run from the repository root:
 #   python "8-Long-Term-Memory/03-postgres-store/02_read_profile.py"
 
 import os
-from pathlib import Path
 
 from dotenv import load_dotenv
 from langgraph.store.postgres import PostgresStore
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-load_dotenv(REPO_ROOT / ".env")
-
+load_dotenv()
 DB_URI = os.getenv("DB_URI")
-USER_ID = "user-1"
-NAMESPACE = (USER_ID, "memories")
-KEY = "user_details"
+NAMESPACE = ("user-1", "memories")
 
-
-def require_db_uri() -> str:
-    if not DB_URI:
-        raise SystemExit(
-            "Missing DB_URI.\n"
-            f"Add it to {REPO_ROOT / '.env'}, for example:\n"
-            "DB_URI=postgresql://walidahmed@localhost:5432/"
-            "langgraph_stm?sslmode=disable"
-        )
-    return DB_URI
-
-
-def main() -> None:
-    with PostgresStore.from_conn_string(require_db_uri()) as store:
-        item = store.get(NAMESPACE, KEY)
-
-    if item is None:
-        raise SystemExit(
-            "No profile was found. Run 00_setup_tables.py and "
-            "01_save_profile.py first."
-        )
-
-    print("Loaded long-term memory in a new Python process:")
-    print(f"  namespace: {item.namespace}")
-    print(f"  key:       {item.key}")
-    print(f"  value:     {item.value}")
-    print("\nThe profile survived because PostgresStore used PostgreSQL.")
-
-
-if __name__ == "__main__":
-    main()
+with PostgresStore.from_conn_string(DB_URI) as store:
+    item = store.get(NAMESPACE, "user_details")
+print("Loaded:", item.value)     # reloaded from PostgreSQL, not from RAM

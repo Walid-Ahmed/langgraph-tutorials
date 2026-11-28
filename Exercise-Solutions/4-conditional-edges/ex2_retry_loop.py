@@ -67,7 +67,9 @@ def main() -> None:
     plot_graph(app, print_mermaid=False)
 
     for answer in ["It is a database", "RAG combines retrieval and generation"]:
-        print(app.invoke({"answer": answer, "score": 0, "result": "", "attempts": 0}))
+        initial_state = {"answer": answer, "score": 0, "result": "", "attempts": 0}
+        result = app.invoke(initial_state)
+        print(result)
 
 
 if __name__ == "__main__":

@@ -110,6 +110,7 @@ builder.add_edge("gave_up", END)
 graph = builder.compile()
 
 if __name__ == "__main__":
-    result = graph.invoke({"complaint": "I was charged twice for March and nobody answers my emails.",  # type: ignore[arg-type]
-                           "rounds": 0})
+    complaint = "I was charged twice for March and nobody answers my emails."
+    initial_state = {"complaint": complaint, "rounds": 0}
+    result = graph.invoke(initial_state)  # type: ignore[arg-type]
     print(f"\nStopped by: {result['stopped_by']} after {result['rounds']} round(s)\n\n{result['draft']}")

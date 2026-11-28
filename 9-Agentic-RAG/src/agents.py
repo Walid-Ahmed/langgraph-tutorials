@@ -47,11 +47,13 @@ def get_agent():
 def ask_with_tools(question: str, chat_history: list[dict] | None = None,
                    session_id: str | None = None) -> tuple[str, list[str]]:
     messages = [*(chat_history or []), {"role": "user", "content": question}]
-    result = get_agent().invoke({"messages": messages}, config={
+    agent_input = {"messages": messages}
+    run_config = {
         "run_name": "chatbot",
         "tags": ["chatbot"],
         "metadata": {"session_id": session_id} if session_id else {},
-    })
+    }
+    result = get_agent().invoke(agent_input, config=run_config)
     new_messages = result["messages"][len(messages):]   # only this turn, not the history
     tools = [m.name or "" for m in new_messages if isinstance(m, ToolMessage)]
     return result["messages"][-1].text, tools

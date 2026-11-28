@@ -158,20 +158,20 @@ def format_output(state: ContentState) -> dict:
 # Flow:
 # START -> generate_draft -> fact_check -> improve_content -> format_output -> END
 # ---------------------------------------------------------
-graph_builder = StateGraph(ContentState)
+builder = StateGraph(ContentState)
 
-graph_builder.add_node("generate_draft", generate_draft)
-graph_builder.add_node("fact_check", fact_check)
-graph_builder.add_node("improve_content", improve_content)
-graph_builder.add_node("format_output", format_output)
+builder.add_node("generate_draft", generate_draft)
+builder.add_node("fact_check", fact_check)
+builder.add_node("improve_content", improve_content)
+builder.add_node("format_output", format_output)
 
-graph_builder.add_edge(START, "generate_draft")
-graph_builder.add_edge("generate_draft", "fact_check")
-graph_builder.add_edge("fact_check", "improve_content")
-graph_builder.add_edge("improve_content", "format_output")
-graph_builder.add_edge("format_output", END)
+builder.add_edge(START, "generate_draft")
+builder.add_edge("generate_draft", "fact_check")
+builder.add_edge("fact_check", "improve_content")
+builder.add_edge("improve_content", "format_output")
+builder.add_edge("format_output", END)
 
-graph = graph_builder.compile()
+graph = builder.compile()
 
 
 # ---------------------------------------------------------

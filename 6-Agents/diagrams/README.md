@@ -10,6 +10,10 @@ compiled graphs locally and continue running if PNG rendering is unavailable.
 The [tutorial README](../README.md) includes a sequence diagram showing the loop
 executing over time.
 
+The current Chapter 7 and Chapter 8 scripts were shortened to match the book and
+no longer draw their graphs; the images below were rendered by earlier versions and
+still show the same wiring.
+
 | File | Source Example |
 |---|---|
 | `00_tool_calling_agent_graph.png` | [`../01_tool_calling_agent.py`](../01_tool_calling_agent.py) |

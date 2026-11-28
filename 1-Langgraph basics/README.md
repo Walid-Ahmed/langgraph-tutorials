@@ -4,7 +4,7 @@
 
 **Example files:**
 - [`hello_langgraph.py`](hello_langgraph.py): Chapter 1's first graph. One node, `classify`, labels an email.
-- [`00_simple_graph.py`](00_simple_graph.py): the same graph as Chapter 2 explains it, run on two emails, with a picture of the graph.
+- [`00_simple_graph.py`](00_simple_graph.py): the same graph as Chapter 2 explains it, run on two emails.
 - [`01_two_node_graph.py`](01_two_node_graph.py): two nodes and a handoff, converting Celsius to Fahrenheit.
 
 None of these needs a model, an API key or the network. Every later tutorial in this repo — reducers, routing, agents, checkpointing — is this same shape with more parts attached.
@@ -49,7 +49,7 @@ python "1-Langgraph basics/hello_langgraph.py"
 python "1-Langgraph basics/00_simple_graph.py"
 ```
 
-Expected output of `00_simple_graph.py` (after the Mermaid text that `plot_graph` prints):
+Expected output of `00_simple_graph.py`:
 
 ```python
 {'email': 'Lunch Tue?', 'kind': 'meeting'}

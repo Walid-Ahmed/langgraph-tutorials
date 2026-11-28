@@ -42,7 +42,9 @@ def main() -> None:
     graph.add_edge("shift", END)
     app = graph.compile()
 
-    print(app.invoke({"celsius": 25, "visited": []}))
+    initial_state = {"celsius": 25, "visited": []}
+    result = app.invoke(initial_state)
+    print(result)
 
 
 if __name__ == "__main__":

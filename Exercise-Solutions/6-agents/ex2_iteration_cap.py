@@ -28,7 +28,7 @@ llm = ChatOpenAI(model="gpt-4o", temperature=0)
 llm_with_tools = llm.bind_tools(tools)
 
 
-class AgentState(TypedDict):                      # Listing 7.7's state plus one counter
+class AgentState(TypedDict):                      # Listing 7.6's state plus one counter
     messages: Annotated[list, add_messages]
     iteration_count: int
 

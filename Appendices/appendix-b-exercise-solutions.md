@@ -1267,9 +1267,9 @@ for number, version in enumerate(history, start=1):
 python Exercise-Solutions/12-ltm-chat/ex1_contradict_yourself.py
 ```
 
-**Output** (scripted models; with `OPENAI_API_KEY` set, the script uses the real ones and your versions will differ) <!-- VERIFY: run with OPENAI_API_KEY and check whether a real rewrite drops anything besides the Python line. The output below is the scripted run. -->
+**Output** (a real run with `gpt-4o-mini`; without `OPENAI_API_KEY` the script uses scripted models, and with a real model your wording will differ):
 ```text
-Models: scripted (no OPENAI_API_KEY)
+Models: gpt-4o-mini (real)
 
 > Hi, I'm Sam. I live in Cairo, I work in Python, and I'm building a budgeting app.
   memory_updated: True
@@ -1281,19 +1281,19 @@ Models: scripted (no OPENAI_API_KEY)
 Version 1:
 - Name: Sam
 - Location: Cairo
-- Language: Python
-- Project: a budgeting app
-  kept 0, added ['- Name: Sam', '- Location: Cairo', '- Language: Python', '- Project: a budgeting app'], dropped []
+- Profession: Works in Python
+- Project: Building a budgeting app
+  kept 0, added ['- Name: Sam', '- Location: Cairo', '- Profession: Works in Python', '- Project: Building a budgeting app'], dropped []
 
 Version 2:
 - Name: Sam
 - Location: Cairo
-- Language: Go
-- Project: a budgeting app
-  kept 3, added ['- Language: Go'], dropped ['- Language: Python']
+- Profession: Works in Go
+- Project: Building a budgeting app
+  kept 3, added ['- Profession: Works in Go'], dropped ['- Profession: Works in Python']
 ```
 
-There are two versions for three turns, because the middle turn stated nothing and the guard of §12.7 kept it out of the history. A good rewrite looks like version 2: exactly one line dropped, the one you contradicted, and its replacement added. Anything else in `dropped` is a fact the model lost while copying the profile out again. The scripted run can only show the good case, since we wrote its replies. Run it with a key, and with a longer introduction: every rewrite asks the model to copy each line it isn't changing, so the more lines there are, the more chances it has to lose one. The diff above is also a cheap guard you could put in `update_memory`: if a rewrite drops more lines than it adds, log it or refuse it. The sturdier fix is §12.12's other option, a list of facts merged by your own code, where a lost fact is a bug you can test for.
+There are two versions for three turns, because the middle turn stated nothing and the guard of §12.7 kept it out of the history. A good rewrite looks like version 2: exactly one line dropped, the one you contradicted, and its replacement added. Anything else in `dropped` would be a fact the model lost while copying the profile out again. In our run `gpt-4o-mini` lost nothing. It copied the other three lines word for word and changed only the language line, which it had labeled `Profession` in its own words. A four-line profile is an easy copy, though. Run it again with a longer introduction: every rewrite asks the model to copy each line it isn't changing, so the more lines there are, the more chances it has to lose one. The diff above is also a cheap guard you could put in `update_memory`: if a rewrite drops more lines than it adds, log it or refuse it. The sturdier fix is §12.12's other option, a list of facts merged by your own code, where a lost fact is a bug you can test for.
 
 ### Exercise 12.2 — Break the injection on purpose
 

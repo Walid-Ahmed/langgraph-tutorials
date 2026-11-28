@@ -1,7 +1,7 @@
 # Run from the repository root:
 #   python "1-Langgraph basics/01_two_node_graph.py"
 #
-# Two runners, one baton: the smallest graph with a handoff between nodes.
+# Two nodes, one shared state: the smallest graph with a handoff between nodes.
 # Converts Celsius to Fahrenheit (F = C * 9/5 + 32) in two steps:
 #   scale  - multiplies celsius by 9/5 and writes `scaled`
 #   shift  - reads `scaled`, adds 32 and writes `fahrenheit`
@@ -29,7 +29,7 @@ class TempState(TypedDict):
 
 
 def scale(state: TempState) -> dict:
-    # Return only the field this runner produces; LangGraph merges it in.
+    # Return only the field this node produces; LangGraph merges it in.
     return {"scaled": state["celsius"] * 9 / 5}
 
 

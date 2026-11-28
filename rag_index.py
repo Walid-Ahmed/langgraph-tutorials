@@ -11,7 +11,7 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
-def build_vectorstore(docs_dir: str | Path) -> FAISS:
+def build_vectorstore(docs_dir: str | Path) -> FAISS:    # str | Path: a plain string or a Path both work
     """Load, split, and embed every .txt file in docs_dir into a FAISS index."""
     loader = DirectoryLoader(str(docs_dir), glob="**/*.txt",
                              loader_cls=TextLoader, loader_kwargs={"encoding": "utf-8"})

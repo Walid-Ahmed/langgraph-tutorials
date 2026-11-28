@@ -20,6 +20,7 @@ class State(TypedDict):
 def triage(state: State) -> Command[Literal["billing", "tech"]]:
     """Decide where the request goes: update state AND route, in one return."""
     text = state["request"].lower()
+    # any(...) is True if at least one of the three words appears in the text.
     desk = "billing" if any(w in text for w in ("invoice", "refund", "charge")) else "tech"
     return Command(
         update={"desk": desk, "path": ["triage"]},   # the state update...
@@ -27,6 +28,7 @@ def triage(state: State) -> Command[Literal["billing", "tech"]]:
     )
 
 
+# "__end__" is the string that END stands for; the annotation lists every place billing may go.
 def billing(state: State) -> Command[Literal["refunds", "__end__"]]:
     """Answer billing questions, or hand refunds off to the refunds desk."""
     if "refund" in state["request"].lower():
@@ -59,6 +61,7 @@ graph = builder.compile()
 for request in ["My invoice is wrong", "Please refund my order", "The app crashes on login"]:
     initial_state = {"request": request, "desk": "", "path": [], "reply": ""}
     result = graph.invoke(initial_state)
+    # !r prints the request with its quotes; :28 pads it to 28 characters so the arrows line up.
     print(f"{request!r:28} -> {' -> '.join(result['path'])} -> END")
     print(f"{'':28}    {result['reply']}")
 

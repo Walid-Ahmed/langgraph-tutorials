@@ -50,8 +50,8 @@ def read_skill_file(path: Path) -> tuple[dict[str, str], str]:
 
 # Read once at startup, in code: names and descriptions only, never the bodies.
 CATALOG: dict[str, dict] = {}
-for skill_file in sorted(SKILLS_DIR.glob("*/SKILL.md")):
-    fields, _ = read_skill_file(skill_file)          # (front matter, body)
+for skill_file in sorted(SKILLS_DIR.glob("*/SKILL.md")):   # every SKILL.md one folder down
+    fields, _ = read_skill_file(skill_file)          # (front matter, body); _ ignores the body
     CATALOG[fields["name"]] = {"description": fields["description"], "path": skill_file}
 
 

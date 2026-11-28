@@ -145,7 +145,7 @@ Notice that `validate` returns `{}` on the happy path. An empty dict is a perfec
 
 ---
 
-## B.3 Chapter 3 — Reducers and Chat History
+## B.3 Chapter 3 — State That Grows: Reducers and Chat History
 
 *Repository folders: `Exercise-Solutions/2-reducers/` (Exercises 3.1–3.3) and `Exercise-Solutions/3-llm-messages/` (Exercises 3.4–3.6).*
 

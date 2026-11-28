@@ -1,40 +1,8 @@
-# Step 13 in 6-Agents: a supervisor agent decides which specialist works next.
-#
-# This script answers a cooking question with a small team. A supervisor reads
-# the request, sends it to a nutrition agent and/or a cost agent, checks each
-# report, sends a weak report back with feedback, and finally hands everything
-# to a writer that produces a recipe card and saves it to a file.
-#
-#                 +--> nutrition --+
-#     START -> supervisor <--------+        (every specialist reports back)
-#                 +--> cost -------+
-#                 +--> writer -> END
-#
-# Why this matters:
-# - In 11_parallel_subgraphs.py the EDGES decided that both agents run. Here a
-#   MODEL decides, one hop at a time, after reading each report. A
-#   calories-only question never pays for the cost agent.
-# - The supervisor's choice is a structured Decision (a Literal), not free
-#   text, so a typo in the reply can't send the run down the wrong branch.
-# - The supervisor returns a Command: one return updates state and picks the
-#   next node, so there is no router function and no add_conditional_edges.
-# - The loop is capped in code (MAX_WORKER_RUNS). The prompt asks the
-#   supervisor to finish; the counter makes sure it does.
-# - It does NOT search the web or call a food API. Calories and prices are
-#   sample numbers in PANTRY below, so the arithmetic is easy to check by hand.
-#
-# Before you run this:
-# 1. Put OPENAI_API_KEY=... in the repo-root .env
-# 2. pip install -r requirements.txt
-#
-# Run it from the repository root with:
-#    python "6-Agents/13_supervisor.py"
-#
-# It prints each hop, then the recipe card, and saves the card to
-# 6-Agents/logs/recipe_card.txt (overwritten on every run, ignored by Git).
+# 13_supervisor.py: a supervisor that picks the next specialist and checks each report (Chapter 8, Listings 8.8 and 8.9).
+# A nutrition agent and a cost agent report back to the supervisor; a writer saves a recipe card to logs/recipe_card.txt.
+# Needs OPENAI_API_KEY in .env. Calories and prices are sample numbers in PANTRY. Run from the repository root:
+#   python "6-Agents/13_supervisor.py"
 
-import os
-import sys
 from operator import add
 from pathlib import Path
 from typing import Annotated, Literal, TypedDict
@@ -48,11 +16,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.append(str(REPO_ROOT))
-load_dotenv(REPO_ROOT / ".env")
-
-from util import plot_graph  # noqa: E402
+load_dotenv()
 
 MODEL = "openai:gpt-4o-mini"
 MAX_WORKER_RUNS = 4          # two specialists, one retry each, then we stop
@@ -78,9 +42,7 @@ def _unknown_ingredient(ingredient: str) -> str:
     return f"Unknown ingredient {ingredient!r}. Known ingredients: {', '.join(PANTRY)}."
 
 
-# ---------------------------------------------------------
-# 1. The tools: each specialist gets only the ones for its part
-# ---------------------------------------------------------
+# The tools: each specialist gets only the ones for its part
 @tool
 def get_calories(ingredient: str, grams: float) -> str:
     """Get the calories (kcal) in a given weight of one ingredient."""
@@ -113,9 +75,7 @@ def per_serving(total: float, servings: int) -> str:
     return f"{total / servings:.2f}"
 
 
-# ---------------------------------------------------------
-# 2. The specialists: two create_agent graphs, as in 11_parallel_subgraphs.py
-# ---------------------------------------------------------
+# The specialists: two create_agent graphs, as in 11_parallel_subgraphs.py
 nutrition_agent = create_agent(
     model=MODEL,
     tools=[get_calories, add_numbers, per_serving],
@@ -133,9 +93,7 @@ cost_agent = create_agent(
 )
 
 
-# ---------------------------------------------------------
-# 3. The supervisor's decision, as structured output
-# ---------------------------------------------------------
+# The supervisor's decision, as structured output
 class Decision(BaseModel):
     """The supervisor's choice of what happens next."""
     next: Literal["nutrition", "cost", "finish"] = Field(
@@ -176,9 +134,7 @@ Cost report:
 """
 
 
-# ---------------------------------------------------------
-# 4. The parent state: no `messages` key, one writer per report field
-# ---------------------------------------------------------
+# The parent state: no `messages` key, one writer per report field
 class KitchenState(TypedDict, total=False):
     request: str             # set by the caller; everyone reads it
     nutrition_report: str    # written only by the nutrition node
@@ -189,9 +145,7 @@ class KitchenState(TypedDict, total=False):
     final_answer: str        # written only by the writer node
 
 
-# ---------------------------------------------------------
-# 5. The nodes
-# ---------------------------------------------------------
+# The nodes
 def supervisor_node(state: KitchenState) -> Command[Literal["nutrition", "cost", "writer"]]:
     """Check the reports so far and choose the next hop."""
     worker_runs = state.get("worker_runs", 0)
@@ -199,11 +153,12 @@ def supervisor_node(state: KitchenState) -> Command[Literal["nutrition", "cost",
         # Code, not the prompt, guarantees the loop ends.
         return Command(goto="writer", update={"path": ["writer (run limit reached)"]})
 
-    decision = supervisor_llm.invoke(SUPERVISOR_PROMPT.format(
+    prompt = SUPERVISOR_PROMPT.format(
         request=state["request"],
         nutrition_report=state.get("nutrition_report", "(none yet)"),
         cost_report=state.get("cost_report", "(none yet)"),
-    ))
+    )
+    decision = supervisor_llm.invoke(prompt)
     if decision.next == "finish":
         return Command(goto="writer", update={"path": ["writer"]})
 
@@ -225,7 +180,8 @@ def run_specialist(agent, state: KitchenState, report_field: str) -> dict:
         # A retry: show the specialist its own report and what to fix.
         task += (f"\n\nYour previous report:\n{previous_report}"
                  f"\n\nThe supervisor asked you to fix this:\n{state['feedback']}")
-    result = agent.invoke({"messages": [HumanMessage(task)]})
+    agent_input = {"messages": [HumanMessage(task)]}
+    result = agent.invoke(agent_input)
     # Only the conclusion crosses back; the tool calls stay inside the agent.
     return {report_field: result["messages"][-1].content}
 
@@ -245,16 +201,15 @@ def writer_node(state: KitchenState) -> dict:
               f"Cost report:\n{state.get('cost_report', '(not requested)')}\n\n"
               "Write a short recipe card that answers the request, using only "
               "the reports above. Do not mention the specialists.")
-    final_answer = writer_llm.invoke(prompt).content
+    reply = writer_llm.invoke(prompt)
+    final_answer = reply.content
     # The file name is fixed in code; the model only supplies the text.
     RECIPE_CARD_FILE.parent.mkdir(exist_ok=True)
     RECIPE_CARD_FILE.write_text(final_answer, encoding="utf-8")
     return {"final_answer": final_answer}
 
 
-# ---------------------------------------------------------
-# 6. The wiring: a hub and its spokes
-# ---------------------------------------------------------
+# The wiring: a hub and its spokes
 builder = StateGraph(KitchenState)
 builder.add_node("supervisor", supervisor_node)
 builder.add_node("nutrition", nutrition_node)
@@ -269,39 +224,21 @@ builder.add_edge("writer", END)
 graph = builder.compile()
 
 
-def main() -> None:
-    if not os.getenv("OPENAI_API_KEY"):
-        raise SystemExit("Missing OPENAI_API_KEY. Add it to the repo-root .env.")
-
-    png = Path(__file__).resolve().parent / "diagrams" / "13_supervisor.png"
-    png.parent.mkdir(exist_ok=True)
-    try:
-        plot_graph(graph, str(png), print_mermaid=False)
-    except Exception as error:    # the PNG needs network access; the run does not
-        print(f"(graph picture skipped: {type(error).__name__})")
-
-    for request in REQUESTS:
-        print(f"\nRequest: {request}\n")
-        route = ["supervisor"]
-        # stream_mode="updates" shows which node wrote which field, step by step.
-        for update in graph.stream({"request": request}, stream_mode="updates"):
-            for node_name, written in update.items():
-                if node_name == "supervisor":
-                    route.append(written["path"][-1])
-                    feedback = written.get("feedback")
-                    print(f"[supervisor] -> {route[-1]}"
-                          + (f"   feedback: {feedback}" if feedback else ""))
-                else:
-                    for field, value in written.items():
-                        print(f"[{node_name}] wrote {field}:\n{value}\n")
-
-        # Expected shape, request 1: nutrition and cost each run (either order),
-        # then writer. Request 2: nutrition only, then writer. A specialist
-        # appears twice when the supervisor sent it back. Wording varies.
-        print("Route:", " -> ".join(route))
-        if route[-1].startswith("writer"):    # no card unless the writer ran
-            print(f"Recipe card saved to {RECIPE_CARD_FILE}")
-
-
-if __name__ == "__main__":
-    main()
+for request in REQUESTS:
+    print(f"\nRequest: {request}\n")
+    initial_state = {"request": request}
+    route = ["supervisor"]
+    # stream_mode="updates" shows which node wrote which field, step by step.
+    for update in graph.stream(initial_state, stream_mode="updates"):
+        for node_name, written in update.items():
+            if node_name == "supervisor":
+                route.append(written["path"][-1])
+                feedback = written.get("feedback")
+                note = f"   feedback: {feedback}" if feedback else ""
+                print(f"[supervisor] -> {route[-1]}{note}")
+            else:
+                for field, value in written.items():
+                    print(f"[{node_name}] wrote {field}:\n{value}\n")
+    print("Route:", " -> ".join(route))
+    if route[-1].startswith("writer"):    # no card unless the writer ran
+        print(f"Recipe card saved to {RECIPE_CARD_FILE}")

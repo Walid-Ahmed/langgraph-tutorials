@@ -1,16 +1,7 @@
-# Shared tools for 11_parallel_subgraphs.py (book Chapter 8, section 8.3).
-#
-# Two small tool sets for the "should I take this trip?" example:
-#   WEATHER_TOOLS - get_weekend_forecast: a live call to the free Open-Meteo API
-#   BUDGET_TOOLS  - get_train_price, get_hotel_price, add_costs: lookups in
-#                   trip_data.json (sample prices you can edit) plus a calculator
-#
-# They live in their own module so the graph file stays about the graph.
-# Nothing to run here directly; 11_parallel_subgraphs.py imports the two lists.
-#
-# Settings:
-#   TRIP_SAMPLE_WEATHER=1   skip the Open-Meteo call and return a fixed sample
-#                           forecast (for a locked-down network or a classroom)
+# trip_tools.py: the weather tool and the budget tools for the trip agents (Chapter 8, Listing 8.6).
+# The forecast is a live call to the free Open-Meteo API; prices come from trip_data.json. TRIP_SAMPLE_WEATHER=1 skips the API.
+# Not run directly; 11_parallel_subgraphs.py imports WEATHER_TOOLS and BUDGET_TOOLS. Run that from the repository root:
+#   python "6-Agents/11_parallel_subgraphs.py"
 
 import json
 import os
@@ -43,12 +34,7 @@ def _coming_weekend(today: date | None = None) -> tuple[date, date]:
     return saturday, saturday + timedelta(days=1)
 
 
-# ---------------------------------------------------------
-# Weather agent's tool
-#
-# The model supplies only the city. The CODE works out which dates "this
-# weekend" means, because a model does not know today's date.
-# ---------------------------------------------------------
+# The weather agent's tool. The model supplies only the city; the code picks the dates.
 @tool
 def get_weekend_forecast(city: str) -> str:
     """Get the forecast for the coming Saturday and Sunday in a city.
@@ -59,7 +45,7 @@ def get_weekend_forecast(city: str) -> str:
     place = _find_city(city)
     if place is None:
         return _unknown_city(city)
-    saturday, sunday = _coming_weekend()
+    saturday, sunday = _coming_weekend()        # the code works out the dates
 
     if os.getenv("TRIP_SAMPLE_WEATHER") == "1":
         return (f"[sample data, not a live forecast] {city.title()}\n"
@@ -93,11 +79,7 @@ def get_weekend_forecast(city: str) -> str:
     return "\n".join(lines)
 
 
-# ---------------------------------------------------------
-# Budget agent's tools
-#
-# Prices come from trip_data.json: real lookups, sample numbers.
-# ---------------------------------------------------------
+# The budget agent's tools: real lookups in trip_data.json, sample numbers.
 @tool
 def get_train_price(city: str) -> str:
     """Get the return train fare from the user's home city to a destination city."""

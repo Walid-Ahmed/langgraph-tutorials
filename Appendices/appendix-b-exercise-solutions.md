@@ -452,9 +452,7 @@ No reducer is needed because no two nodes write `casual_version`. In a chain, th
 
 ### Exercise 5.2 — Show your sources
 
-*(book-only)*
-
-**Listing B.12** — *Record what was retrieved, and cite it.*
+**Listing B.12** — *Record what was retrieved, and cite it. (Repo, excerpt: `Exercise-Solutions/5-workflows/ex7_show_sources.py`.)*
 ```python
 class RAGState(TypedDict):
     question: str
@@ -689,9 +687,7 @@ The run ends on a `ToolMessage`. The model asked for `add`, the tool ran, and no
 
 ### Exercise 7.2 — Cap the loop gracefully
 
-*(book-only)*
-
-**Listing B.17** — *Route the capped case to a node that writes a real reply.*
+**Listing B.17** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
 ```python
 def should_use_tools(state: AgentState) -> str:
     if state["iteration_count"] >= 5:
@@ -751,7 +747,7 @@ You carried the history from one run to the next by hand: saved `first["messages
 
 ## B.8 Chapter 8 — Acting Agents and Multi-Agent Handoffs
 
-*Repository folder: `6-Agents/08-notify-agent/`, `6-Agents/10_two_agents_with_state.py` and `6-Agents/11_parallel_subgraphs.py` are the starting points; all four solutions here are book-only for now.*
+*Repository folder: `6-Agents/08-notify-agent/`, `6-Agents/10_two_agents_with_state.py` and `6-Agents/11_parallel_subgraphs.py` are the starting points. Exercise 8.2's solution is in `Exercise-Solutions/6-agents/`; the other three are short enough to live here only.*
 
 ### Exercise 8.1 — Try to redirect it
 
@@ -770,11 +766,9 @@ The Discord request cannot even be attempted. `send_discord_message` takes only 
 
 ### Exercise 8.2 — A third agent in the line
 
-*(book-only)*
-
-**Listing B.19** — *A reviewer that can send the report back.*
+**Listing B.19** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
 ```python
-from typing import Literal
+from typing import Literal, TypedDict
 from langgraph.types import Command
 
 MAX_REVISIONS = 2
@@ -943,7 +937,7 @@ Nothing failed, so nothing warned you. In a hub-and-spoke graph the return edges
 
 ## B.9 Chapter 9 — Checkpointing
 
-*Repository folder: solutions mirror `7-Checkpointing/`. All Chapter 9 solutions are book-only for now.*
+*Repository folder: solutions mirror `7-Checkpointing/`. Exercise 9.4's solution is in `Exercise-Solutions/7-checkpointing/`; the others are short enough to live here only.*
 
 ### Exercise 9.1 — Prove isolation
 
@@ -1013,7 +1007,7 @@ The checkpoint *is* restored, and then your input is applied as an update on top
 pip install langgraph-checkpoint-sqlite
 ```
 
-**Listing B.20** — *A file-backed checkpointer.*
+**Listing B.20** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
 ```python
 from langgraph.checkpoint.sqlite import SqliteSaver
 
@@ -1076,11 +1070,11 @@ Only the first version needs `update_state`. In the second, `Command(resume=...)
 
 ## B.10 Chapter 10 — Long-Term Memory
 
-*Repository folder: solutions mirror `8-Long-Term-Memory/`. All Chapter 10 solutions are book-only for now.*
+*Repository folder: solutions mirror `8-Long-Term-Memory/`. Exercise 10.1's solution is in `Exercise-Solutions/8-long-term-memory/`; the others are short enough to live here only.*
 
 ### Exercise 10.1 — Store by hand
 
-**Listing B.21** — *The whole Store API in a dozen lines.*
+**Listing B.21** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
 ```python
 import time
 from langgraph.store.memory import InMemoryStore
@@ -1168,7 +1162,7 @@ Save a profile, stop the script, run again with a *new* `thread_id` and the same
 
 ## B.11 Chapter 11 — Memory Types
 
-*Repository folder: solutions mirror `8-Long-Term-Memory/` (files `04`–`06`). All Chapter 11 solutions are book-only for now.*
+*Repository folder: solutions mirror `8-Long-Term-Memory/` (files `04`–`06`). Exercise 11.4's solution is in `Exercise-Solutions/8-long-term-memory/`; the others are short enough to live here only.*
 
 ### Exercise 11.1 — Inspect before you trust
 
@@ -1203,7 +1197,7 @@ The episodic change (an approved short answer) mostly carries over to questions 
 
 ### Exercise 11.4 — Approve before saving
 
-**Listing B.22** — *A human gate on procedural memory.*
+**Listing B.22** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
 ```python
 def learn_from_feedback(user_id, question, answer, feedback) -> list[str]:
     ...                                                  # build prompts, call optimizer
@@ -1528,11 +1522,11 @@ The answer to the question is the profile. Every turn needs it, it is short, and
 
 ## B.13 Chapter 13 — Observability
 
-*Chapter 13 solutions are book-only for now.*
+*Exercise 13.1's solution is in `Exercise-Solutions/10-observability/`; the others live here only.*
 
 ### Exercise 13.1 — Find the slow node without opening LangSmith
 
-**Listing B.23** — *A timing decorator for nodes.*
+**Listing B.23** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
 ```python
 import time
 from functools import wraps
@@ -1553,7 +1547,7 @@ def timed(name):
     return wrap
 
 
-# In graph.py (Listing 13.9), wrap each node as it is registered:
+# The same five nodes as graph.py (Listing 13.9), each wrapped as it is registered:
 for name, fn in [("planner", planner), ("document_reader", document_reader),
                   ("web_enricher", web_enricher), ("synthesizer", synthesizer),
                   ("report_writer", report_writer)]:
@@ -1670,7 +1664,7 @@ Our fix took four tries, each one tested on the case three times before a full r
 3. *"…Instead, search the records and list each person's won and lost deals…"* It still declined without searching on all three tries: "never" outweighed "search".
 4. Phrasing the rule as an action worked best:
 
-**Listing B.24** — *The rule that passed most often (system prompt, after the row-check rule).*
+**Listing B.24** — *The rule that passed most often (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
 ```text
 When asked who performs best or worst, search the opportunities and sales reps,
 list each rep's won and lost deals, and don't name a best or worst performer:

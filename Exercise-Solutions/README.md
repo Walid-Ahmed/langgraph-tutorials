@@ -1,6 +1,6 @@
 # Exercise Solutions
 
-Runnable solutions to the book's end-of-chapter exercises. Each file is self-contained and runnable from the repo root. Appendix B of the book walks through every solution, including the ones that exist only in the book (Chapters 1, 8–11 and 13).
+Runnable solutions to the book's end-of-chapter exercises. Each file is self-contained and runnable from the repo root. Appendix B of the book walks through every solution, including a few short ones that exist only in the book.
 
 Attempt each exercise yourself before opening its solution — the exercises are designed so that the gap between "I read the tutorial" and "I can build it" is exactly what you practice here. When you do read a solution, compare its approach with yours rather than just confirming it runs: most exercises have more than one valid wiring.
 
@@ -15,7 +15,10 @@ Folder names follow the tutorial numbering, not the book's chapter numbers:
 | `3-llm-messages/` | [3. LLM Messages](../3_LLM_Messages/README.md) | Chapter 3 (3.4–3.6) |
 | `4-conditional-edges/` | [4. Conditional Edges](../4-Conditional%20Edges/README.md) | Chapter 4 |
 | `5-workflows/` | [5. Workflows](../5-Workflows/README.md) | Chapter 5 |
-| `6-agents/` | [6. Agents](../6-Agents/README.md) | Chapters 6 and 7 |
+| `6-agents/` | [6. Agents](../6-Agents/README.md) | Chapters 6, 7 and 8 |
+| `7-checkpointing/` | [7. Checkpointing](../7-Checkpointing/README.md) | Chapter 9 |
+| `8-long-term-memory/` | [8. Long-Term Memory](../8-Long-Term-Memory/README.md) | Chapters 10 and 11 |
+| `10-observability/` | 10. Observability | Chapter 13 |
 | `12-ltm-chat/` | [9. A Chatbot That Remembers You](../9-LTM_chat/README.md) | Chapter 12 (see its [README](12-ltm-chat/README.md)) |
 | `12-evaluation-agentic-rag/` | [12. Evaluation](../12-Evaluation/README.md) | Chapter 14 |
 | `13-agent-server/` | [13. Agent Server](../13-Agent-Server/README.md) | Chapter 16 (see its [README](13-agent-server/README.md)) |
@@ -71,6 +74,7 @@ OPENAI_API_KEY=your_key_here
 | `5-workflows/ex4_evaluator_loop_guard.py` | Add a MAX_ROUNDS exit to the support-reply review loop |
 | `5-workflows/ex5_evaluator_headline_writer.py` | Swap the domain: a news-headline writer graded clear/unclear, with two code checks |
 | `5-workflows/ex6_evaluator_strict_score.py` | A numeric 1–10 review score, approve at ≥ 8, plus the round cap |
+| `5-workflows/ex7_show_sources.py` | 5.2: record what was retrieved, cite it, and say when the context isn't enough |
 
 ### 6. Agents
 | File | Exercise |
@@ -78,6 +82,24 @@ OPENAI_API_KEY=your_key_here
 | `6-agents/ex1_word_count_tool.py` | Add a word_count tool |
 | `6-agents/ex2_iteration_cap.py` | Cap the agent loop at 5 iterations |
 | `6-agents/ex3_conversation_memory.py` | Multi-turn agent with carry-over history |
+| `6-agents/ex4_give_up_node.py` | 7.2: route the capped case to a node that writes a real reply |
+| `6-agents/ex5_reviewer_agent.py` | 8.2: a reviewer agent that can send the report back with a `Command` |
+
+### 7. Checkpointing (book Chapter 9)
+| File | Exercise |
+|------|----------|
+| `7-checkpointing/ex1_sqlite_saver.py` | 9.4: a file-backed checkpointer that survives a restart |
+
+### 8. Long-Term Memory (book Chapters 10 and 11)
+| File | Exercise |
+|------|----------|
+| `8-long-term-memory/ex1_store_by_hand.py` | 10.1: the Store API by hand (no API key) |
+| `8-long-term-memory/ex2_approve_procedural.py` | 11.4: approve each procedural-memory change before it is saved |
+
+### 10. Observability (book Chapter 13)
+| File | Exercise |
+|------|----------|
+| `10-observability/ex1_time_nodes.py` | 13.1: a timing decorator that finds the slow node (run from `10-observability/`) |
 
 ### 12. A Chatbot That Remembers You (book Chapter 12)
 These import `ltm_chat` from `9-LTM_chat/` (install its `requirements.txt`) and need no API key; see [`12-ltm-chat/README.md`](12-ltm-chat/README.md).
@@ -100,6 +122,7 @@ These use LangSmith (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING=true`) and work on 
 | `12-evaluation-agentic-rag/ex1_new_cases.py` | 14.1: three new cases graded with the chapter's nine evaluators before they join the dataset |
 | `12-evaluation-agentic-rag/ex2_judge_agreement.py` | 14.2: hand labels vs gpt-4o and gpt-4o-mini judges on the same 18 answers (`ex2_run1_answers.json`) |
 | `12-evaluation-agentic-rag/ex3_substring_safety.py` | 14.3: break the safety checks by matching substrings instead of whole words |
+| `12-evaluation-agentic-rag/ex4_performance_rule.txt` | 14.4: the system-prompt rule that fixed the `rep_performance` case (append it to `SYSTEM_PROMPT` in `src/agents.py`) |
 
 ### 13. Agent Server (book Chapter 16)
 16.1–16.3 need the server in `13-Agent-Server/pending-command-demo/` running; 16.4–16.6 run the FastAPI backend in-process. Use that folder's virtual environment; the commands are in [`13-agent-server/README.md`](13-agent-server/README.md).

@@ -43,8 +43,13 @@ def main() -> None:
     graph.add_edge("draft", END)
     app = graph.compile()
 
-    print(app.invoke({"email": "Lunch Tue?"}))
-    print(app.invoke({"email": "Your parcel has shipped"}))
+    initial_state = {"email": "Lunch Tue?"}
+    result = app.invoke(initial_state)
+    print(result)
+
+    second_state = {"email": "Your parcel has shipped"}
+    second_result = app.invoke(second_state)
+    print(second_result)
 
 
 if __name__ == "__main__":

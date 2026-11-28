@@ -46,5 +46,6 @@ result = app.invoke(initial_state)
 print("final state:", result)
 
 print("\nstep by step (stream_mode='updates'):")
+# stream() is invoke() step by step: it yields {node: update} as each node finishes.
 for update in app.stream(initial_state, stream_mode="updates"):
     print(" ", update)

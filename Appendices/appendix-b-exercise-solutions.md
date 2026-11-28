@@ -1269,13 +1269,13 @@ def timed(name):
     return wrap
 
 
-# In graph.py (Listing 13.12), wrap each node as it is registered:
+# In graph.py (Listing 13.9), wrap each node as it is registered:
 for name, fn in [("planner", planner), ("document_reader", document_reader),
                   ("web_enricher", web_enricher), ("synthesizer", synthesizer),
                   ("report_writer", report_writer)]:
     builder.add_node(name, timed(name)(fn))
 ...
-graph.invoke(inputs, config)
+graph.invoke(initial_state, config)
 for name, secs in sorted(timings.items(), key=lambda kv: -kv[1]):
     print(f"{name:<16} {secs:6.2f}s")
 ```

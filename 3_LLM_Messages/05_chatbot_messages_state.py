@@ -1,5 +1,6 @@
-# 05_chatbot_messages_state.py: the Listing 3.4 chatbot on the built-in MessagesState (Chapter 3, Listing 3.5).
-# Same graph, same node, same output; the hand-written ChatState class is gone.
+# 05_chatbot_messages_state.py: the Listing 3.4 chatbot on MessagesState, run for two turns (Chapter 3, Listing 3.5).
+# Same node and graph as Listing 3.4; the hand-written ChatState class is gone.
+# Turn 2 passes turn 1's messages back in, so the model can answer with the name it heard.
 # Needs OPENAI_API_KEY in a .env file. Run from the repository root:
 #   python "3_LLM_Messages/05_chatbot_messages_state.py"
 
@@ -23,8 +24,16 @@ graph.add_edge(START, "chatbot")
 graph.add_edge("chatbot", END)
 app = graph.compile()
 
-initial_state = {"messages": [HumanMessage(content="What is RAG?")]}
-final_state = app.invoke(initial_state)
+# Turn 1: one message in.
+first_state = {"messages": [HumanMessage(content="Hi, my name is Alex.")]}
+first_result = app.invoke(first_state)
+print(f"After turn 1: {len(first_result['messages'])} messages")
 
-for message in final_state["messages"]:
+# Turn 2: pass turn 1's messages back in, plus the new question.
+second_question = HumanMessage(content="What is my name?")
+second_state = {"messages": first_result["messages"] + [second_question]}
+second_result = app.invoke(second_state)
+print(f"After turn 2: {len(second_result['messages'])} messages\n")
+
+for message in second_result["messages"]:
     print(f"{message.__class__.__name__}: {message.content}")

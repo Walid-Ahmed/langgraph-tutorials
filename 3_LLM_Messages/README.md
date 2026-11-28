@@ -2,7 +2,7 @@
 
 **Book mapping:** Chapter 3 — Reducers and Chat History (the chat-history half; the reducer half is [`2-Reducer/`](../2-Reducer/)). Exercise solutions: [`Exercise-Solutions/3-llm-messages/`](../Exercise-Solutions/3-llm-messages/).
 
-**Example files:** [`04_simple_chatbot.py`](04_simple_chatbot.py) (hand-written `ChatState`, Listing 3.4) and [`05_chatbot_messages_state.py`](05_chatbot_messages_state.py) (the same chatbot on the built-in `MessagesState`, Listing 3.5)
+**Example files:** [`04_simple_chatbot.py`](04_simple_chatbot.py) (hand-written `ChatState`, Listing 3.4) and [`05_chatbot_messages_state.py`](05_chatbot_messages_state.py) (the same chatbot on the built-in `MessagesState`, run for two turns, Listing 3.5)
 **Requires:** an `OPENAI_API_KEY` in a `.env` file at the repo root (see [Setup](#running-it)).
 
 This tutorial connects the first real LLM to a graph. The graph shape is the same one-node line you already know — what's new is *what flows through it*: a growing list of chat messages instead of plain strings and ints.
@@ -124,7 +124,7 @@ Then, from the repo root:
 
 ```bash
 python "3_LLM_Messages/04_simple_chatbot.py"
-python "3_LLM_Messages/05_chatbot_messages_state.py"   # same output, built-in schema
+python "3_LLM_Messages/05_chatbot_messages_state.py"   # two turns on the built-in schema
 ```
 
 Expected shape of the output (exact wording of the reply will vary):

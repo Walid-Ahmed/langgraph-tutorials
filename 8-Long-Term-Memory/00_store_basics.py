@@ -1,70 +1,28 @@
-# Demonstrates LangGraph Store operations without an LLM or graph.
-#
-# A Store organizes long-term memory as:
-#   namespace + key -> value
-#
-# Run from the repository root:
+# 00_store_basics.py: the whole Store API with no model and no graph (Chapter 10, section 10.2).
+# put, get and search on one namespace, then a second put with the same key updates the entry.
+# No API key needed. Run from the repository root:
 #   python "8-Long-Term-Memory/00_store_basics.py"
 
 from langgraph.store.memory import InMemoryStore
 
+store = InMemoryStore()
+namespace = ("walid", "memories")          # (user_id, "memories") keeps users isolated
 
-def main() -> None:
-    store = InMemoryStore()
+# put(namespace, key, value): create or update one memory
+store.put(namespace, "profile", {"name": "Walid", "role": "software engineer",
+                                 "preference": "concise explanations"})
+store.put(namespace, "learning_goal", {"topic": "LangGraph long-term memory"})
 
-    # A namespace behaves like a folder path. Including user_id keeps one
-    # user's memories isolated from every other user's memories.
-    user_id = "walid"
-    namespace = (user_id, "memories")
+# get(namespace, key): fetch one exact memory (returns None if absent)
+profile = store.get(namespace, "profile")
+print(profile.value)
 
-    # A key identifies one entry inside that namespace, and the value is the
-    # dictionary containing the information we want to remember.
-    store.put(
-        namespace,
-        "profile",
-        {
-            "name": "Walid",
-            "role": "software engineer",
-            "preference": "concise explanations",
-        },
-    )
-    store.put(
-        namespace,
-        "learning_goal",
-        {"topic": "LangGraph long-term memory"},
-    )
+# search(namespace): list every memory in the namespace
+for item in store.search(namespace):
+    print(f"- {item.key}: {item.value}")
 
-    # get(namespace, key) fetches one exact memory.
-    profile = store.get(namespace, "profile")
-    print("One memory:")
-    print(profile.value if profile else "Profile not found")
-
-    if profile:
-        print("\nStored Item metadata:")
-        print(f"- namespace:  {profile.namespace}")
-        print(f"- key:        {profile.key}")
-        print(f"- created_at: {profile.created_at}")
-        print(f"- updated_at: {profile.updated_at}")
-
-    # search(namespace) lists all memories in the namespace.
-    print("\nAll memories for this user:")
-    for item in store.search(namespace):
-        print(f"- {item.key}: {item.value}")
-
-    # Reusing the same namespace + key updates that entry.
-    store.put(
-        namespace,
-        "profile",
-        {
-            "name": "Walid",
-            "role": "software engineer",
-            "preference": "step-by-step explanations",
-        },
-    )
-    updated_profile = store.get(namespace, "profile")
-    print("\nUpdated profile:")
-    print(updated_profile.value if updated_profile else "Profile not found")
-
-
-if __name__ == "__main__":
-    main()
+# reusing the same namespace + key UPDATES the entry
+store.put(namespace, "profile", {"name": "Walid", "role": "software engineer",
+                                 "preference": "step-by-step explanations"})
+updated = store.get(namespace, "profile")
+print(updated.value)

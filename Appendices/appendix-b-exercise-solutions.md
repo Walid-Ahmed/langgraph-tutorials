@@ -5,13 +5,13 @@
 > - For each one: the approach, the code that changes (not the whole file again), the output to expect, and *why* it works
 > - A pointer to the full runnable file in the companion repository's `Exercise-Solutions/` folder where one exists
 
-**Try first, then read.** Every exercise is designed so that the gap between "I read the chapter" and "I can build it" is exactly what you practice. When you do open a solution, compare its *approach* with yours instead of just checking that it runs — most exercises have more than one valid wiring, and a different wiring that works is a correct answer.
+**Try first, then read.** Every exercise is designed so that the gap between "I read the chapter" and "I can build it" is exactly what you practice. When you do open a solution, compare its *approach* with yours instead of just checking that it runs: most exercises have more than one valid wiring, and a different wiring that works is a correct answer.
 
 Three conventions keep this appendix short:
 
 - **Only the changes are shown.** Each solution starts from the chapter's listing and shows the new or changed lines. The full runnable file is named in the caption when the companion repository has one.
-- **LLM output varies.** Where a solution calls a model, the output shown is representative; what should match is the *structure* — which nodes ran, which tools were called, what is in state. Solutions with no model call show exact output.
-- **Sections are numbered by chapter** — B.2 is Chapter 2, B.13 is Chapter 13 — so you can jump straight from an exercise to its solution. (Chapter 1's exercises need no code; Chapters 15 and 17 carry their own project work.)
+- **LLM output varies.** Where a solution calls a model, the output shown is representative; what should match is the *structure*: which nodes ran, which tools were called, what is in state. Solutions with no model call show exact output.
+- **Sections are numbered by chapter** — B.2 is Chapter 2, B.13 is Chapter 13, so you can jump straight from an exercise to its solution. (Chapter 1's exercises need no code; Chapters 15 and 17 carry their own project work.)
 - **Setup is assumed.** Every solution runs from the repository root with the `.env` from Appendix A.
 
 > **A note on folder names.** The repository's solution folders follow the tutorial numbering, not the book's chapter numbers: `Exercise-Solutions/1-basics/` holds Chapter 2's solutions, `2-reducers/` and `3-llm-messages/` both hold Chapter 3's, and so on. Each section below names its folder. Solutions marked *(book-only)* are given here in full and are not yet files in the repository.
@@ -104,7 +104,7 @@ def shift(state):
             "visited": state["visited"] + ["shift"]}      # copy the old list forward
 ```
 
-That works — `['scale', 'shift']` — but it is awkward for two reasons. Every node has to remember to do it, and one node that forgets silently wipes the history. And if two nodes ever run *in the same step* (Chapter 5's fan-out), both copy the same old list and one write is lost. The fix is to move the "how to combine" rule out of the nodes and into the state schema, which is exactly what a reducer does (Exercise 3.1).
+That works (`['scale', 'shift']`), but it is awkward for two reasons. Every node has to remember to do it, and one node that forgets silently wipes the history. And if two nodes ever run *in the same step* (Chapter 5's fan-out), both copy the same old list and one write is lost. The fix is to move the "how to combine" rule out of the nodes and into the state schema, which is exactly what a reducer does (Exercise 3.1).
 
 ### Exercise 2.3 — Validate the input
 
@@ -173,7 +173,7 @@ def shift(state):  return {"fahrenheit": state["scaled"] + 32, "visited": ["shif
 visited = ['scale', 'shift']
 ```
 
-Each node now returns only *its own* contribution, a one-element list. LangGraph calls `add(old, new)` — `['scale'] + ['shift']` — for you. The nodes no longer need to know the list's history, which is exactly the property that makes parallel branches safe.
+Each node now returns only *its own* contribution, a one-element list. LangGraph calls `add(old, new)` (`['scale'] + ['shift']`) for you. The nodes no longer need to know the list's history, which is exactly the property that makes parallel branches safe.
 
 ### Exercise 3.2 — A "keep the maximum" reducer
 
@@ -198,7 +198,7 @@ def round_two(state): return {"high_score": 45}      # lower — must NOT win
 {'high_score': 72}
 ```
 
-Swap the order of the two nodes and the result is still 72: the reducer, not the write order, decides. That is the lesson — "add" is only one combining rule among many. Others you will meet: `add_messages` (append, but replace a message with the same id), "keep the latest non-empty", and set union.
+Swap the order of the two nodes and the result is still 72: the reducer, not the write order, decides. That is the lesson: "add" is only one combining rule among many. Others you will meet: `add_messages` (append, but replace a message with the same id), "keep the latest non-empty", and set union.
 
 ### Exercise 3.3 — Break it on purpose, then fix it
 
@@ -236,7 +236,7 @@ class FixedChat(TypedDict):
 3
 ```
 
-Why `add_messages` and not `operator.add`? Both append. `add_messages` also accepts plain dicts and converts them to message objects, assigns ids, and *replaces* a message when a new one arrives with the same id — which is how later chapters edit or remove messages in place.
+Why `add_messages` and not `operator.add`? Both append. `add_messages` also accepts plain dicts and converts them to message objects, assigns ids, and *replaces* a message when a new one arrives with the same id, which is how later chapters edit or remove messages in place.
 
 ### Exercise 3.4 — Prove the history is really sent
 
@@ -264,7 +264,7 @@ Full conversation:
   AIMessage: Your name is Alex.
 ```
 
-Delete the first message and re-run: the model now says it does not know your name. Nothing about the model changed — only what you sent. That is the second half of Chapter 3 in two runs: **a chat model remembers exactly what is in the list you pass it, and nothing else.**
+Delete the first message and re-run: the model now says it does not know your name. Nothing about the model changed: only what you sent. That is the second half of Chapter 3 in two runs: **a chat model remembers exactly what is in the list you pass it, and nothing else.**
 
 ### Exercise 3.5 — Add a system prompt
 
@@ -315,7 +315,7 @@ print(len(result["messages"]), result["turn_count"])
 2 1
 ```
 
-Two keys, two reducers: `messages` appends, `turn_count` adds. Without the `add` annotation you would instead write `{"turn_count": state["turn_count"] + 1}` — also correct, and simpler for a single-node graph.
+Two keys, two reducers: `messages` appends, `turn_count` adds. Without the `add` annotation you would instead write `{"turn_count": state["turn_count"] + 1}`, also correct, and simpler for a single-node graph.
 
 ---
 
@@ -403,7 +403,7 @@ graph.add_edge("retry_node", "grade_node")     # the back edge
 {'answer': 'It is a database', 'score': 50, 'result': 'Retry needed 🔁 (attempt 2)', 'attempts': 3}
 ```
 
-The run ends after the third grading, not by crashing into the recursion limit. The score here never improves because nothing rewrites the answer — in Chapter 5's evaluator–optimizer a generator node sits in the loop and uses the feedback. The skeleton is identical: *a counter in state, and a router with two exits.*
+The run ends after the third grading, not by crashing into the recursion limit. The score here never improves because nothing rewrites the answer; in Chapter 5's evaluator–optimizer a generator node sits in the loop and uses the feedback. The skeleton is identical: *a counter in state, and a router with two exits.*
 
 ### Exercise 4.3 — A real LLM grader
 
@@ -424,7 +424,7 @@ def grade_node(state: AgentState) -> dict:
     return {"score": score}
 ```
 
-The router is unchanged, which is the design win. Two things should now make you uneasy, and both point at Chapter 5. First, "respond with only the number" is a *request*; a model that answers "Score: 85" breaks `int()`. Second, the score is a bare number with no reason attached. `llm.with_structured_output(Grade)` with a Pydantic model containing `score: int = Field(ge=0, le=100)` and `reason: str` fixes both — the reliable-classification pattern from §5.4 and Appendix D.
+The router is unchanged, which is the design win. Two things should now make you uneasy, and both point at Chapter 5. First, "respond with only the number" is a *request*; a model that answers "Score: 85" breaks `int()`. Second, the score is a bare number with no reason attached. `llm.with_structured_output(Grade)` with a Pydantic model containing `score: int = Field(ge=0, le=100)` and `reason: str` fixes both: the reliable-classification pattern from §5.4 and Appendix D.
 
 ---
 
@@ -484,7 +484,7 @@ def generate(state: RAGState) -> dict:
     return {"answer": msg.content}
 ```
 
-Then point the index at your own notes (`build_vectorstore("my_notes/")`) and ask something the guide does not cover. With the "say so plainly" instruction, a well-behaved model answers "The context does not contain…" instead of inventing an answer. Without it, it often falls back on general knowledge and still cites a chunk — which is why Chapter 6's Exercise 6.4 checks citations against what was actually retrieved.
+Then point the index at your own notes (`build_vectorstore("my_notes/")`) and ask something the guide does not cover. With the "say so plainly" instruction, a well-behaved model answers "The context does not contain…" instead of inventing an answer. Without it, it often falls back on general knowledge and still cites a chunk, which is why Chapter 6's Exercise 6.4 checks citations against what was actually retrieved.
 
 ### Exercise 5.3 — A fourth parallel branch
 
@@ -565,7 +565,7 @@ builder.add_conditional_edges("classify", route, ["factual", "creative", "techni
 'Why does my Python loop skip items?'       -> technical
 ```
 
-The `Literal` type makes an out-of-list label impossible, so the router cannot return a node that does not exist. For the bonus, point `"technical"` at the RAG chain (`builder.add_edge("technical", "retrieve")`). You now have a graph that decides *whether* to retrieve — made by your wiring. In Chapter 7 the model makes the same decision itself.
+The `Literal` type makes an out-of-list label impossible, so the router cannot return a node that does not exist. For the bonus, point `"technical"` at the RAG chain (`builder.add_edge("technical", "retrieve")`). You now have a graph that decides *whether* to retrieve, a choice made by your wiring. In Chapter 7 the model makes the same decision itself.
 
 ### Exercise 5.5 — Break the exit, then bound the loop
 
@@ -606,7 +606,7 @@ import json
 print(json.dumps(convert_to_openai_tool(search_docs), indent=2))
 ```
 
-The printout is everything the model knows about the tool: its name, the docstring as `description`, and a JSON schema of the arguments. After deleting the "Do NOT use it for general knowledge" sentence, ask "What is the capital of Canada?" several times. Models vary, but you will typically see `search_docs` called for a question the guide cannot answer. **The docstring is not documentation for humans — it is the prompt that decides when the tool is used.** One sentence of scope moves real behavior.
+The printout is everything the model knows about the tool: its name, the docstring as `description`, and a JSON schema of the arguments. After deleting the "Do NOT use it for general knowledge" sentence, ask "What is the capital of Canada?" several times. Models vary, but you will typically see `search_docs` called for a question the guide cannot answer. **The docstring is not documentation for humans; it is the prompt that decides when the tool is used.** One sentence of scope moves real behavior.
 
 ### Exercise 6.2 — A second tool
 
@@ -638,7 +638,7 @@ The model picked `word_count` because its description matched the request, not b
 ```python
 search_docs.invoke({"query": "x", "k": 9})
 ```
-raises a `ValidationError` (the tool's schema says `k` must be at most 5), because you called the tool directly — you are the caller, so you get the exception.
+raises a `ValidationError` (the tool's schema says `k` must be at most 5), because you called the tool directly: you are the caller, so you get the exception.
 
 ```python
 bad = AIMessage("", tool_calls=[{"name": "search_docs", "args": {"query": "x", "k": 9},
@@ -647,7 +647,7 @@ tool_input = {"messages": [bad]}
 tool_result = ToolNode([search_docs]).invoke(tool_input)
 print(tool_result["messages"][0])
 ```
-returns a `ToolMessage` with `status='error'` whose content describes the validation failure. `ToolNode` catches the error and turns it into a message *because the caller is the model*: an exception would end the run, while a message lets the model read what went wrong and retry with a legal argument on the next lap — Chapter 7's loop.
+returns a `ToolMessage` with `status='error'` whose content describes the validation failure. `ToolNode` catches the error and turns it into a message *because the caller is the model*: an exception would end the run, while a message lets the model read what went wrong and retry with a legal argument on the next lap: Chapter 7's loop.
 
 ### Exercise 6.4 — Use the artifact
 
@@ -665,11 +665,11 @@ for i, doc in enumerate(sources, 1):
     print(f"  [Chunk {i}] {doc.page_content[:70]}…")
 ```
 
-Compare the `[Chunk N]` labels in the answer with the list. Answers usually cite a subset — sometimes a chunk they did not use, occasionally one that was never retrieved. Turning that comparison into a pass/fail check ("every cited chunk is in the artifact") is your first automated evaluation, and Chapter 14 builds on exactly that idea.
+Compare the `[Chunk N]` labels in the answer with the list. Answers usually cite a subset: sometimes a chunk they did not use, occasionally one that was never retrieved. Turning that comparison into a pass/fail check ("every cited chunk is in the artifact") is your first automated evaluation, and Chapter 14 builds on exactly that idea.
 
 ### Exercise 6.5 — Where one round is not enough
 
-Usually, no. The model makes one search for the combined question (or two parallel searches for "highest risk" and "defenses"). The trouble is that the second half depends on the *answer* to the first: it cannot search for "defenses against LLM01" until it knows LLM01 is the top risk. The single-round graph has no way back from `tools` to the model, so it answers with whatever the first search returned. What it needs is an edge from `tools` back to the model — which is Chapter 7's opening move.
+Usually, no. The model makes one search for the combined question (or two parallel searches for "highest risk" and "defenses"). The trouble is that the second half depends on the *answer* to the first: it cannot search for "defenses against LLM01" until it knows LLM01 is the top risk. The single-round graph has no way back from `tools` to the model, so it answers with whatever the first search returned. What it needs is an edge from `tools` back to the model, which is Chapter 7's opening move.
 
 ---
 
@@ -691,7 +691,7 @@ AI:     tool_calls=[add(a=3, b=4)]
 Tool:   7
 ```
 
-The run ends on a `ToolMessage`. The model asked for `add`, the tool ran, and nobody called the model again, so `multiply` was never requested and there is no answer. You have rebuilt Chapter 6's single round of tools — minus even the `answer` node.
+The run ends on a `ToolMessage`. The model asked for `add`, the tool ran, and nobody called the model again, so `multiply` was never requested and there is no answer. You have rebuilt Chapter 6's single round of tools, minus even the `answer` node.
 
 ### Exercise 7.2 — Cap the loop gracefully
 
@@ -719,7 +719,7 @@ builder.add_conditional_edges("llm", should_use_tools, ["tools", "give_up", END]
 builder.add_edge("give_up", END)
 ```
 
-Two details matter. `give_up` uses a model *without* tools bound, so it cannot ask for yet another tool call. And one subtlety: the last message before `give_up` is an `AIMessage` with unanswered `tool_calls`. If you later send this history back to the model (Exercise 7.4, Chapter 9), OpenAI rejects a tool call with no matching `ToolMessage` — so in production, either strip that dangling request or answer it with a stub `ToolMessage("skipped: step limit")` inside `give_up`.
+Two details matter. `give_up` uses a model *without* tools bound, so it cannot ask for yet another tool call. And one subtlety: the last message before `give_up` is an `AIMessage` with unanswered `tool_calls`. If you later send this history back to the model (Exercise 7.4, Chapter 9), OpenAI rejects a tool call with no matching `ToolMessage`, so in production, either strip that dangling request or answer it with a stub `ToolMessage("skipped: step limit")` inside `give_up`.
 
 ### Exercise 7.3 — One agent, two styles
 
@@ -731,7 +731,7 @@ agent = create_agent(model="openai:gpt-4o-mini",
                      system_prompt=SYSTEM_PROMPT)
 ```
 
-Four lines instead of fifteen, and the same behavior on Q1–Q3. What you lose is the place to attach `RetryPolicy`: `create_agent` builds the `tools` node for you, so there is no `add_node(..., retry_policy=...)` call to edit. You would move retries *inside* the tool (catch `ConnectionError` and retry there) or use tool-wrapping middleware. The hand-built version earns its lines whenever you need something custom **on a node of the loop** — a retry policy, an extra guard node, an approval pause, a counter in state.
+Four lines instead of fifteen, and the same behavior on Q1–Q3. What you lose is the place to attach `RetryPolicy`: `create_agent` builds the `tools` node for you, so there is no `add_node(..., retry_policy=...)` call to edit. You would move retries *inside* the tool (catch `ConnectionError` and retry there) or use tool-wrapping middleware. The hand-built version earns its lines whenever you need something custom **on a node of the loop**: a retry policy, an extra guard node, an approval pause, a counter in state.
 
 ### Exercise 7.4 — Multi-turn by hand
 
@@ -827,7 +827,7 @@ builder.add_edge("writer", "reviewer")                      # was: writer -> END
 # no edge out of reviewer: its Command decides
 ```
 
-The analyst → writer handoff stays a fixed edge; the writer ⇄ reviewer handoff is decided by an agent, so it is a `Command`. The `revisions` counter is the same guarantee as Listing 7.7. And the pattern you rebuilt is Chapter 5's **evaluator–optimizer** — with an agent as the generator and another agent as the evaluator.
+The analyst → writer handoff stays a fixed edge; the writer ⇄ reviewer handoff is decided by an agent, so it is a `Command`. The `revisions` counter is the same guarantee as Listing 7.7. And the pattern you rebuilt is Chapter 5's **evaluator–optimizer**, with an agent as the generator and another agent as the evaluator.
 
 ### Exercise 8.3 — Two agents, one box
 
@@ -998,7 +998,7 @@ for s in graph.get_state_history(config):          # newest first
 -1 ('__start__',) 0
 ```
 
-Six snapshots, three per `invoke`, listed newest first. Each turn writes one for its input (`next=('__start__',)`, before your new message is merged), one before the node runs (`next=('chat',)`), and one at the end (`next=()`, the graph reached `END`). The message count grows by one when your question is merged and by one more when `chat` replies. Exact step numbers depend on your LangGraph version; the shape — a snapshot per super-step, `next` naming what would run from there — is what Figure 9.3 draws.
+Six snapshots, three per `invoke`, listed newest first. Each turn writes one for its input (`next=('__start__',)`, before your new message is merged), one before the node runs (`next=('chat',)`), and one at the end (`next=()`, the graph reached `END`). The message count grows by one when your question is merged and by one more when `chat` replies. Exact step numbers depend on your LangGraph version; the shape (a snapshot per super-step, `next` naming what would run from there) is what Figure 9.3 draws.
 
 ### Exercise 9.3 — Break memory on purpose
 
@@ -1011,7 +1011,7 @@ Run 2: count = 1      (was 2)
 Run 3: count = 1      (was 3)
 ```
 
-The checkpoint *is* restored — and then your input is applied as an update on top of it, like any node's return. `count` has no reducer, so the default rule applies: the new value overwrites. You reset it to 0, and `increment` makes it 1 every time. That is §9.5's seam: **the checkpointer restores the state; your input is then merged into it with the same reducers as any node's write.** For `messages` (with `add_messages`) the new message appends, which is why the chatbot seemed to "just remember".
+The checkpoint *is* restored, and then your input is applied as an update on top of it, like any node's return. `count` has no reducer, so the default rule applies: the new value overwrites. You reset it to 0, and `increment` makes it 1 every time. That is §9.5's seam: **the checkpointer restores the state; your input is then merged into it with the same reducers as any node's write.** For `messages` (with `add_messages`) the new message appends, which is why the chatbot seemed to "just remember".
 
 ### Exercise 9.4 — Survive a restart
 
@@ -1168,7 +1168,7 @@ with PostgresStore.from_conn_string(DB_URI) as store:
     graph = builder.compile(checkpointer=checkpointer, store=store)
 ```
 
-Save a profile, stop the script, run again with a *new* `thread_id` and the same `user_id`: the profile is read back. It survives because the Store now writes to a file or a database instead of process memory. And of PostgreSQL's two LangGraph roles — **checkpointer** (per-thread snapshots) and **store** (cross-thread memory) — this exercise uses the **store**.
+Save a profile, stop the script, run again with a *new* `thread_id` and the same `user_id`: the profile is read back. It survives because the Store now writes to a file or a database instead of process memory. PostgreSQL plays two LangGraph roles, **checkpointer** (per-thread snapshots) and **store** (cross-thread memory), and this exercise uses the **store**.
 
 ---
 
@@ -1190,7 +1190,7 @@ for item in store.search(namespace, query="deadline"):
 0.31  {'content': 'Maya prefers short answers with one example'}
 ```
 
-Both facts about her timeline come back with similar scores, so "How long do I have to prepare?" may be answered from either — or a confused blend. Semantic search ranks by *similarity to the query*, not by recency or truth. The fix is on the write side: have the memory tool update the existing timeline memory rather than creating a second one (LangMem's manage tool can update by id), or store a date with each fact and prefer the newest.
+Both facts about her timeline come back with similar scores, so "How long do I have to prepare?" may be answered from either, or a confused blend. Semantic search ranks by *similarity to the query*, not by recency or truth. The fix is on the write side: have the memory tool update the existing timeline memory rather than creating a second one (LangMem's manage tool can update by id), or store a date with each fact and prefer the newest.
 
 ### Exercise 11.2 — A counter-example
 
@@ -1201,11 +1201,11 @@ save_episode(user_id, request="Compare lists and tuples",
              approved_answer="| Lists | Tuples |\n|---|---|\n| mutable | immutable | ...")
 ```
 
-Ask "Compare sets and dictionaries." The retrieved episode is usually the lists-and-tuples one, because the *question* is the closest match — and the answer comes back as a two-column table about sets and dictionaries. That is the instruction "write new content, follow the structure" working: the episode supplies the *form*, the model supplies the new facts. If the analogy episode is retrieved instead, look at the similarity scores — that is the retrieval step, not the model, deciding.
+Ask "Compare sets and dictionaries." The retrieved episode is usually the lists-and-tuples one, because the *question* is the closest match, and the answer comes back as a two-column table about sets and dictionaries. That is the instruction "write new content, follow the structure" working: the episode supplies the *form*, the model supplies the new facts. If the analogy episode is retrieved instead, look at the similarity scores: that is the retrieval step, not the model, deciding.
 
 ### Exercise 11.3 — Examples versus rules
 
-The episodic change (an approved short answer) mostly carries over to questions *similar* to the stored one; ask about an unrelated topic and it may not be retrieved at all. The procedural change (feedback that updates the `answer-format` instruction) carries over *everywhere*, because the instruction is part of every prompt. That also answers the second question: a wrong procedural change is the one you most want to undo quickly, because it affects every answer — which is why Exercise 11.4 adds a review step to it.
+The episodic change (an approved short answer) mostly carries over to questions *similar* to the stored one; ask about an unrelated topic and it may not be retrieved at all. The procedural change (feedback that updates the `answer-format` instruction) carries over *everywhere*, because the instruction is part of every prompt. That also answers the second question: a wrong procedural change is the one you most want to undo quickly, because it affects every answer, which is why Exercise 11.4 adds a review step to it.
 
 ### Exercise 11.4 — Approve before saving
 
@@ -1583,7 +1583,7 @@ The LangSmith trace for the same run shows the same ranking, within a few millis
 
 ### Exercise 13.2 — Predict, then check, an agent's tool choice
 
-There is no single right answer: the solution is the habit. Write a three-column table — *question, predicted tools, actual tools (from the trace)* — before you look. Where you were wrong, read the model's tool-call arguments in the trace and the tools' docstrings side by side: almost every surprise traces back to a description that is vaguer, or broader, than you thought. Keep the table: those rows are the first test cases of the evaluation harness in Chapter 14.
+There is no single right answer: the solution is the habit. Write a three-column table: *question, predicted tools, actual tools (from the trace)*, before you look. Where you were wrong, read the model's tool-call arguments in the trace and the tools' docstrings side by side: almost every surprise traces back to a description that is vaguer, or broader, than you thought. Keep the table: those rows are the first test cases of the evaluation harness in Chapter 14.
 
 ### Exercise 13.3 — Break it on purpose: remove a decorator
 

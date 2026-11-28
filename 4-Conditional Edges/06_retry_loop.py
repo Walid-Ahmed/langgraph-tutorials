@@ -52,8 +52,9 @@ graph.add_node("retry_node", retry_node)
 graph.add_node("pass_node", pass_node)
 
 graph.add_edge(START, "grade_node")
-graph.add_conditional_edges("grade_node", route_after_grade,
-    {"pass_node": "pass_node", "retry_node": "retry_node", "give_up": END})
+# The mapping: "give_up" is a key with no node of its own; it leads straight to END.
+mapping = {"pass_node": "pass_node", "retry_node": "retry_node", "give_up": END}
+graph.add_conditional_edges("grade_node", route_after_grade, mapping)
 graph.add_edge("retry_node", "grade_node")         # the backward edge: this makes the loop
 graph.add_edge("pass_node", END)
 app = graph.compile()

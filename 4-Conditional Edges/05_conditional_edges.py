@@ -28,7 +28,8 @@ def retry_node(state: AgentState) -> dict:
 
 
 def route_after_grade(state: AgentState) -> str:
-    # A router reads the state and returns the NAME of the next node.
+    # A router reads the state and returns a string, a key.
+    # The mapping in add_conditional_edges below turns that key into the next node.
     if state["score"] >= 70:
         return "pass_node"
     return "retry_node"

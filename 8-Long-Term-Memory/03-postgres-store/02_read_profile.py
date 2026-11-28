@@ -17,7 +17,7 @@ load_dotenv(REPO_ROOT / ".env")
 
 DB_URI = os.getenv("DB_URI")
 USER_ID = "user-1"
-NAMESPACE = ("memory", USER_ID)
+NAMESPACE = (USER_ID, "memories")
 KEY = "user_details"
 
 

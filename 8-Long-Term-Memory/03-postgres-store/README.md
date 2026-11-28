@@ -29,7 +29,7 @@ PostgresSaver
     └── this conversation's checkpoints
 
 PostgresStore
-└── namespace = ("memory", "user-1")
+└── namespace = ("user-1", "memories")
     └── key = "user_details"
         └── {"name": "Walid", "role": "..."}
 ```
@@ -116,7 +116,7 @@ chmod +x "8-Long-Term-Memory/03-postgres-store/run_demo.sh"
 The save script uses:
 
 ```python
-namespace = ("memory", "user-1")
+namespace = ("user-1", "memories")
 key = "user_details"
 value = {
     "name": "Walid",
@@ -130,7 +130,7 @@ store.put(namespace, key, value)
 The read script reconnects and uses the same address:
 
 ```python
-item = store.get(("memory", "user-1"), "user_details")
+item = store.get(("user-1", "memories"), "user_details")
 print(item.value)
 ```
 

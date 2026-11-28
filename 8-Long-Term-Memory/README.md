@@ -246,7 +246,7 @@ The simplest version. The whole profile is one block of LLM-written text in one
 Store entry:
 
 ```python
-namespace = ("memory", runtime.context.user_id)
+namespace = (runtime.context.user_id, "memories")
 runtime.store.put(namespace, "user_details", {"memory": updated_profile.content})
 ```
 
@@ -259,9 +259,9 @@ walid-chat-2, user walid → no walid-chat-1 messages, but the profile is loaded
                          → "I am now an engineering manager" → profile updated
 ```
 
-This file uses `("memory", user_id)` / `"user_details"`, while 00 and 02 use
-`(user_id, "memories")` / `"profile"`. Both work: any namespace that contains
-the `user_id` keeps users apart.
+Every example in this folder files memories under `(user_id, "memories")`.
+This one keeps its plain-text profile under the key `"user_details"`; the
+structured version in 02 uses the key `"profile"`.
 
 ### Walkthrough 3 — Structured profile (`02_structured_cross_thread_memory.py`)
 

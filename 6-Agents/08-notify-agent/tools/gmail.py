@@ -9,8 +9,9 @@ from email.message import EmailMessage
 from langchain_core.tools import tool
 
 
-def _allowed_recipients() -> set[str]:
+def _allowed_recipients() -> set[str]:     # the leading _ marks a helper, not a tool
     configured = os.getenv("ALLOWED_EMAIL_RECIPIENTS") or os.getenv("GMAIL_ADDRESS", "")
+    # A set of cleaned-up addresses, one per comma-separated entry, skipping empty ones.
     return {address.strip().lower() for address in configured.split(",") if address.strip()}
 
 
@@ -33,7 +34,7 @@ def send_email(to: str, subject: str, body: str) -> str:
         return "Gmail is not configured (GMAIL_ADDRESS / GMAIL_APP_PASSWORD missing)."
 
     message = EmailMessage()
-    message["From"], message["To"], message["Subject"] = sender, to, subject
+    message["From"], message["To"], message["Subject"] = sender, to, subject   # three assignments in one line
     message.set_content(body)
     try:
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as smtp:

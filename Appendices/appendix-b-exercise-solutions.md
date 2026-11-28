@@ -902,7 +902,7 @@ for message in result["messages"]:
     message.pretty_print()
 ```
 
-**What `messages` holds, summarized** (which subagents the model calls and its wording will vary): <!-- VERIFY: run with OPENAI_API_KEY. The message sequence below was confirmed with a scripted model; the model's choice of subagents was not. -->
+**What `messages` holds, summarized** (which subagents the model calls and its wording will vary):
 ```text
 Human:  Should I visit Montreal this weekend? I would take the train from Toronto and stay one night.
 AI:     tool calls: ask_weather_agent, ask_budget_agent
@@ -911,7 +911,7 @@ Tool:   ask_budget_agent -> (the budget agent's final answer)
 AI:     (one recommendation)
 ```
 
-For the Montreal question you would expect both subagents to be called; for the Ottawa hotel question, only `ask_budget_agent`. That's the gain over Listing 8.7: the graph ran both agents every time, and the main agent calls only what the question needs.
+In our run with `gpt-4o-mini`, the Montreal question called both subagents and the Ottawa hotel question called only `ask_budget_agent`. That's the gain over Listing 8.7: the graph ran both agents every time, and the main agent calls only what the question needs.
 
 The main agent's `messages` hold its own two tool calls and two `ToolMessage`s, each carrying a subagent's final answer. `get_weekend_forecast`, `get_train_price` and the rest are not there: they happened inside the subagents' own `messages`. It's the same boundary as Figure 8.3, crossed inside a tool instead of a node, and it keeps the main agent's context short.
 

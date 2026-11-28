@@ -351,8 +351,8 @@ def route_after_grade(state: AgentState) -> str:
 
 
 graph.add_node("review_node", review_node)
-graph.add_conditional_edges("grade_node", route_after_grade,
-    {"pass_node": "pass_node", "review_node": "review_node", "retry_node": "retry_node"})
+mapping = {"pass_node": "pass_node", "review_node": "review_node", "retry_node": "retry_node"}
+graph.add_conditional_edges("grade_node", route_after_grade, mapping)
 graph.add_edge("review_node", END)                  # the new branch needs an exit too
 ```
 
@@ -376,9 +376,9 @@ def escalate_node(state: AgentState) -> dict:          # NEW: the hand-off
 
 graph.add_node("escalate_node", escalate_node)          # NEW
 
-graph.add_conditional_edges("grade_node", route_after_grade,
-    {"pass_node": "pass_node", "retry_node": "retry_node",
-     "give_up": "escalate_node"})                       # CHANGED: was END
+mapping = {"pass_node": "pass_node", "retry_node": "retry_node",
+           "give_up": "escalate_node"}                  # CHANGED: was END
+graph.add_conditional_edges("grade_node", route_after_grade, mapping)
 graph.add_edge("escalate_node", END)                    # NEW
 ```
 

@@ -42,13 +42,16 @@ graph.add_node("retry_node", retry_node)
 
 graph.add_edge(START, "grade_node")            # always run grade_node first
 
+# The mapping: each key the router can return, and the node it leads to.
+mapping = {
+    "pass_node": "pass_node",
+    "retry_node": "retry_node",
+}
+
 graph.add_conditional_edges(
     "grade_node",          # after THIS node runs...
     route_after_grade,     # ...call this router with the state...
-    {                      # ...and map its return value to a real destination
-        "pass_node": "pass_node",
-        "retry_node": "retry_node",
-    },
+    mapping,               # ...and look its key up here to find the next node
 )
 
 graph.add_edge("pass_node", END)               # every branch must reach END

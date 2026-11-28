@@ -71,8 +71,8 @@ def main() -> None:
     graph.add_node("retry_node", retry_node)
 
     graph.add_edge(START, "grade_node")
-    graph.add_conditional_edges("grade_node", route_after_grade,
-        {"pass_node": "pass_node", "review_node": "review_node", "retry_node": "retry_node"})
+    mapping = {"pass_node": "pass_node", "review_node": "review_node", "retry_node": "retry_node"}
+    graph.add_conditional_edges("grade_node", route_after_grade, mapping)
     graph.add_edge("pass_node", END)
     graph.add_edge("review_node", END)                  # the new branch needs an exit too
     graph.add_edge("retry_node", END)

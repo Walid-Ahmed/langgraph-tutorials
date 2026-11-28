@@ -55,6 +55,7 @@ def ensure_dataset() -> None:
     dataset = client.create_dataset(DATASET, description="Company knowledge-base chatbot golden set")
     client.create_examples(dataset_id=dataset.id, examples=[{
         "inputs": {"query": case["query"]},
+        # A dict comprehension: copy just these four fields from the case.
         "outputs": {k: case[k] for k in ("expected_answer", "expected_keywords",
                                          "expected_tool", "expected_sources")},
         "metadata": {"id": case["id"], "category": case["category"]},

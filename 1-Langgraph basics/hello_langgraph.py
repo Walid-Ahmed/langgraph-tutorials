@@ -11,8 +11,9 @@
 #   - node: a plain function that returns only the field it changed
 #   - edges: START -> classify -> END
 #   - compile() then invoke(): the map becomes a program you can run
-#   Chapter 2 explains each line (00_simple_graph.py), then adds a second
-#   node (01_two_node_graph.py).
+#   Chapter 2 explains each line (00_simple_graph.py), then puts two
+#   nodes in a row (01_two_node_graph.py). Exercise 2.1 adds the draft node
+#   to finish Figure 1.4.
 #
 # Prerequisites:
 #   pip install -r requirements.txt   (no model, no API key, no network)
@@ -31,10 +32,10 @@ def classify(state: State) -> dict:      # the one runner: label the email
     kind = "meeting" if "lunch" in state["email"].lower() else "other"
     return {"kind": kind}                # only the field it changed
 
-builder = StateGraph(State)              # the track
-builder.add_node("classify", classify)
-builder.add_edge(START, "classify")
-builder.add_edge("classify", END)
+graph = StateGraph(State)                # the track
+graph.add_node("classify", classify)
+graph.add_edge(START, "classify")
+graph.add_edge("classify", END)
 
-graph = builder.compile()                # check the map, get a runnable graph
-print(graph.invoke({"email": "Lunch Tue?"}))
+app = graph.compile()                    # check the map, get a runnable app
+print(app.invoke({"email": "Lunch Tue?"}))

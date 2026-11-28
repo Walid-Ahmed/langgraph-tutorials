@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 def handle_ping(state: State) -> State:
     """Increment this thread's counter and clear any previous reply."""
     count = state.get("ping_count", 0) + 1
-    logger.info("PING handled; ping_count=%s", count)
+    logger.info("PING handled; ping_count=%s", count)   # %s is filled with count
     return {"ping_count": count, "response": None}
 
 

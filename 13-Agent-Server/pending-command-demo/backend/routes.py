@@ -53,6 +53,7 @@ async def run_command(request: Request, user_id: str, command_type: str) -> dict
 
 
 @api_router.post("/ping", status_code=status.HTTP_204_NO_CONTENT)
+# Depends(current_user): FastAPI calls current_user first and passes its result in as user_id.
 async def ping(request: Request, user_id: str = Depends(current_user)) -> None:
     await run_command(request, user_id, "PING")
 
@@ -60,4 +61,4 @@ async def ping(request: Request, user_id: str = Depends(current_user)) -> None:
 @api_router.get("/status", response_model=StatusOut)
 async def get_status(request: Request, user_id: str = Depends(current_user)) -> StatusOut:
     state = await run_command(request, user_id, "GET_STATUS")
-    return StatusOut(**state["response"])
+    return StatusOut(**state["response"])   # ** passes each key of the dict as a named argument

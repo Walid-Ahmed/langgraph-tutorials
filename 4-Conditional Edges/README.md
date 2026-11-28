@@ -6,7 +6,7 @@
 
 **Also:** [`05a_label_mapping.py`](05a_label_mapping.py) — the router returns the keys `good` / `bad`, and the mapping decides which node each key means; the same router is wired two ways (no API key; book Chapter 4)
 
-**And:** [`06_retry_loop.py`](06_retry_loop.py) — a complete retry loop: `retry_node` points back at `grade_node`, the router exits on a pass or after three attempts, and `recursion_limit` is set on the run as a backstop; a model revises each weak draft (needs OPENAI_API_KEY; book Chapter 4, Listing 4.4)
+**And:** [`06_retry_loop.py`](06_retry_loop.py) — a complete retry loop: `retry_node` points back at `grade_node`, the router exits on a pass or after three attempts, and `recursion_limit` is set on the run as a backstop; a model revises each weak draft (needs OPENAI_API_KEY; book Chapter 4, Listing 4.3)
 No API key needed — the "grading" is deliberately fake so you can focus entirely on control flow.
 
 Every graph so far has been a straight line: the path was fully determined before `invoke()` ran. This tutorial introduces the piece that makes graphs *interesting* — an edge whose destination is decided at runtime by looking at the state.
@@ -83,7 +83,7 @@ graph.add_conditional_edges(
 )
 ```
 
-The third argument maps *router return values* to *node names*. Here the labels equal the node names, so the mapping looks redundant — but the indirection is the feature. The router could return abstract labels like `"good"` / `"bad"`, mapped to whatever nodes implement those outcomes; the routing *logic* and the graph *topology* stay independently changeable. The mapping also tells `compile()` (and the diagram renderer) the complete set of possible destinations — which is how a drawing of the graph can show both dotted branches without executing anything.
+The third argument maps *router return values* to *node names*. In Listing 4.2 the router returns its own keys — but the indirection is the feature. The router could return abstract labels like `"good"` / `"bad"`, mapped to whatever nodes implement those outcomes; the routing *logic* and the graph *topology* stay independently changeable. The mapping also tells `compile()` (and the diagram renderer) the complete set of possible destinations — which is how a drawing of the graph can show both dotted branches without executing anything.
 
 ### Every branch must reach END
 

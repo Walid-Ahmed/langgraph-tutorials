@@ -4,7 +4,7 @@
 
 **Example file:** [`05_conditional_edges.py`](05_conditional_edges.py)
 
-**Also:** [`05a_label_mapping.py`](05a_label_mapping.py) — the router returns the labels `good` / `bad`, and the mapping decides which node each one means; the same router is wired two ways (no API key; book Chapter 4)
+**Also:** [`05a_label_mapping.py`](05a_label_mapping.py) — the router returns the keys `good` / `bad`, and the mapping decides which node each key means; the same router is wired two ways (no API key; book Chapter 4)
 
 **And:** [`06_retry_loop.py`](06_retry_loop.py) — a complete retry loop: `retry_node` points back at `grade_node`, the router exits on a pass or after three attempts, and `recursion_limit` is set on the run as a backstop (no API key; book Chapter 4, Listing 4.3)
 No API key needed — the "grading" is deliberately fake so you can focus entirely on control flow.
@@ -172,7 +172,7 @@ Solutions live in [`Exercise-Solutions/4-conditional-edges/`](../Exercise-Soluti
 
 ## Key Takeaways
 
-1. A conditional edge = source node + **router function** + a mapping of router labels to destinations.
+1. A conditional edge = source node + **router function** + a mapping from the keys the router returns to destinations.
 2. Routers **read state and return a name**; nodes **return state updates**. Keeping the two roles separate keeps decisions inspectable and testable.
 3. Write decision evidence (scores, classifications) into state first, then route on it — don't bury routing inside worker nodes.
 4. The mapping dict declares every possible destination, which is what makes the graph statically drawable and validated at compile time.

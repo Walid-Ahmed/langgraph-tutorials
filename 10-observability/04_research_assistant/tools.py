@@ -16,8 +16,9 @@ def search_local_docs(query: str, top_k: int = 3) -> str:
     """Search the local LLM production guide by keyword overlap and return the best paragraphs."""
     text = open(DOC_PATH, encoding="utf-8").read()
     paragraphs = [p.strip() for p in text.split("\n\n") if len(p.strip()) > 80]
-    keywords = set(re.findall(r"\b\w{4,}\b", query.lower()))
+    keywords = set(re.findall(r"\b\w{4,}\b", query.lower()))   # every word of 4+ letters, once
 
+    # key=lambda p: ... scores each paragraph by how many keywords it contains; highest first.
     ranked = sorted(paragraphs, key=lambda p: sum(kw in p.lower() for kw in keywords), reverse=True)
     return "\n\n".join(ranked[:top_k]) if ranked else "No relevant local sections found."
 

@@ -20,12 +20,13 @@ class ScriptedModel(BaseChatModel):
     replies: list[str]
     seen: list[str] = []
 
+    # **kwargs collects any extra named arguments LangChain passes; we don't need them.
     def _generate(self, messages, stop=None, run_manager=None, **kwargs) -> ChatResult:
         self.seen.append(str(messages[0].content))
         reply = self.replies[min(len(self.seen) - 1, len(self.replies) - 1)]
         return ChatResult(generations=[ChatGeneration(message=AIMessage(content=reply))])
 
-    @property
+    @property                      # read as model._llm_type, without parentheses
     def _llm_type(self) -> str:
         return "scripted"
 

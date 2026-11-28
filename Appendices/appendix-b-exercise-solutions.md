@@ -26,7 +26,7 @@ Three conventions keep this appendix short:
 
 There's no single right drawing, so check yours against the four marks. A **decision** is any box with more than one arrow leaving it. A **loop** is any arrow that points back to an earlier box. A **tool call** is any step that needs something outside the model, such as a calendar, a database, or a search. **Memory** is anything written in one run and read in a later one.
 
-Most real jobs show at least a decision and a tool call. If yours has none of the four, it's a straight line, and §1.5's advice applies: write a function. If it has all four, you've drawn the email assistant's cousin, and every chapter from here adds one of those marks to your toolbox.
+Most real jobs show at least a decision and a tool call. If yours has none of the four, it's a straight line, and §1.4's advice applies: write a function. If it has all four, you've drawn a full agent, and every chapter from here adds one of those marks to your toolbox.
 
 ### Exercise 1.2 — Workflow or agent?
 
@@ -40,9 +40,9 @@ The test is the hint's: for (a) and (b) you can list every path before the reque
 
 ### Exercise 1.3 — Apply the node contract by hand
 
-After the merge the state is `{"question": "pricing", "draft": "Thanks!", "score": 0.8}`. The node returned one key, so one field changed and the other two passed through untouched.
+After the merge the state is `{"email": "Lunch Tue?", "kind": "meeting", "reply": "Sure, Tue!"}`. The node returned one key, so one field was added and the other two passed through untouched.
 
-The second node breaks the contract twice. It **mutates** the incoming state, which a node should treat as read-only, and it **returns the whole state**, so it claims to have written `question` and `draft` when it only changed `score`. With one node that goes unnoticed. With two nodes running in the same step (Chapter 5), both would "write" every field, and the run fails or one node's real update is lost. Return only what you changed.
+The second node breaks the contract twice. It **mutates** the incoming state, which a node should treat as read-only, and it **returns the whole state**, so it claims to have written `email` and `kind` when it only wrote `reply`. With one node that goes unnoticed. With two nodes running in the same step (Chapter 5), both would "write" every field, and the run fails or one node's real update is lost. Return only what you changed.
 
 ---
 
@@ -50,83 +50,98 @@ The second node breaks the contract twice. It **mutates** the incoming state, wh
 
 *Repository folder: `Exercise-Solutions/1-basics/`.*
 
-### Exercise 2.1 — Add a second node
+### Exercise 2.1 — Finish Figure 1.4
 
-Two builder calls: register the new runner, and move the finish line one step further down the track.
+One new field and one new node, and `END` moves one step further along, exactly as in Listing 2.2.
 
-**Listing B.1** — *A `reverse` node after `process`. (Repo: `Exercise-Solutions/1-basics/ex1_second_node.py`.)*
+**Listing B.1** — *A `draft` node after `classify`. (Repo: `Exercise-Solutions/1-basics/ex1_second_node.py`.)*
 ```python
-def reverse_node(state: SimpleState) -> dict:
-    return {"output": state["output"][::-1], "step": state["step"] + 1}
+class State(TypedDict):
+    email: str
+    kind: str       # written by classify, read by draft
+    reply: str      # new field: written by draft
 
 
-graph.add_node("process", process)
-graph.add_node("reverse", reverse_node)
-graph.add_edge(START, "process")
-graph.add_edge("process", "reverse")      # was: process -> END
-graph.add_edge("reverse", END)
+def draft(state: State) -> dict:
+    if state["kind"] == "meeting":
+        return {"reply": "Sure, Tue!"}
+    return {"reply": "Thanks, noted."}
+
+
+graph.add_node("classify", classify)
+graph.add_node("draft", draft)
+graph.add_edge(START, "classify")
+graph.add_edge("classify", "draft")     # was: classify -> END
+graph.add_edge("draft", END)
 ```
 
 **Output:**
 ```text
-{'input': 'hello', 'output': 'OLLEH', 'step': 2}
+{'email': 'Lunch Tue?', 'kind': 'meeting', 'reply': 'Sure, Tue!'}
 ```
 
-`reverse_node` reads `output` — the field `process` just wrote — and returns a *partial* update. It never touches `input`, so `input` rides along unchanged in the baton. `step` reaches 2 because each runner adds one.
+`draft` reads `kind`, the field `classify` just wrote, and returns a *partial* update. It never touches `email` or `kind`, so both ride along unchanged in the state. That's Figure 1.4, running.
 
 ### Exercise 2.2 — Track the nodes visited
 
 The surprise is the point. With `visited: list` and no reducer, each node's return *replaces* the list:
 
 ```python
-def process(state):  return {"output": state["input"].upper(), "visited": ["process"]}
-def reverse_node(state): return {"output": state["output"][::-1], "visited": ["reverse"]}
+def scale(state):  return {"scaled": state["celsius"] * 9 / 5, "visited": ["scale"]}
+def shift(state):  return {"fahrenheit": state["scaled"] + 32, "visited": ["shift"]}
 ```
 
 **Output:**
 ```text
-{'input': 'hello', 'output': 'OLLEH', 'visited': ['reverse']}
+{'celsius': 25, 'scaled': 45.0, 'fahrenheit': 77.0, 'visited': ['shift']}
 ```
 
 With only Chapter 2's tools, the workaround is to read the old list and return a new, longer one:
 
 ```python
-def reverse_node(state):
-    return {"output": state["output"][::-1],
-            "visited": state["visited"] + ["reverse"]}      # copy the old list forward
+def shift(state):
+    return {"fahrenheit": state["scaled"] + 32,
+            "visited": state["visited"] + ["shift"]}      # copy the old list forward
 ```
 
-That works — `['process', 'reverse']` — but it is awkward for two reasons. Every node has to remember to do it, and one node that forgets silently wipes the history. And if two nodes ever run *in the same step* (Chapter 5's fan-out), both copy the same old list and one write is lost. The fix is to move the "how to combine" rule out of the nodes and into the state schema, which is exactly what a reducer does (Exercise 3.1).
+That works — `['scale', 'shift']` — but it is awkward for two reasons. Every node has to remember to do it, and one node that forgets silently wipes the history. And if two nodes ever run *in the same step* (Chapter 5's fan-out), both copy the same old list and one write is lost. The fix is to move the "how to combine" rule out of the nodes and into the state schema, which is exactly what a reducer does (Exercise 3.1).
 
 ### Exercise 2.3 — Validate the input
 
-The node writes the verdict; a router reads it and names the next runner.
+The node writes the verdict; a router reads it and names the next node.
 
 **Listing B.2** — *Validate, then branch. (Repo: `Exercise-Solutions/1-basics/ex3_input_validation.py`.)*
 ```python
-def validate_node(state: SimpleState) -> dict:
-    if not state["input"].strip():
-        return {"output": "error: empty input"}
+class TempState(TypedDict):
+    celsius: float
+    fahrenheit: float
+    error: str          # new field: written only by validate
+
+
+def validate(state: TempState) -> dict:
+    if state["celsius"] < -273.15:
+        return {"error": "below absolute zero"}
     return {}                                           # nothing to change
 
 
-def route_after_validate(state: SimpleState) -> str:
-    return END if state["output"].startswith("error") else "process"
+def route_after_validate(state: TempState) -> str:
+    return END if "error" in state else "convert"
 
 
-graph.add_node("validate", validate_node)
+graph.add_node("validate", validate)
+graph.add_node("convert", convert)
 graph.add_edge(START, "validate")
-graph.add_conditional_edges("validate", route_after_validate, {END: END, "process": "process"})
-graph.add_edge("process", END)
+graph.add_conditional_edges("validate", route_after_validate, {"convert": "convert", END: END})
+graph.add_edge("convert", END)
 ```
 
 **Output:**
 ```text
-input='hello' -> {'input': 'hello', 'output': 'HELLO', 'step': 1}
-input=''      -> {'input': '', 'output': 'error: empty input', 'step': 0}
+celsius=25   -> {'celsius': 25, 'fahrenheit': 77.0}
+celsius=-300 -> {'celsius': -300, 'error': 'below absolute zero'}
 ```
 
-Notice that `validate_node` returns `{}` on the happy path. An empty dict is a perfectly valid partial update: "I looked, and nothing needs to change."
+Notice that `validate` returns `{}` on the happy path. An empty dict is a perfectly valid partial update: "I looked, and nothing needs to change." The router can test `"error" in state` because a field nobody has written yet isn't in the state at all.
 
 ---
 
@@ -142,23 +157,23 @@ from operator import add
 from typing import Annotated
 
 
-class SimpleState(TypedDict):
-    input: str
-    output: str
-    step: int
+class TempState(TypedDict):
+    celsius: float
+    scaled: float
+    fahrenheit: float
     visited: Annotated[list, add]      # combine old + new by concatenation
 
 
-def process(state):      return {"output": state["input"].upper(), "visited": ["process"]}
-def reverse_node(state): return {"output": state["output"][::-1], "visited": ["reverse"]}
+def scale(state):  return {"scaled": state["celsius"] * 9 / 5, "visited": ["scale"]}
+def shift(state):  return {"fahrenheit": state["scaled"] + 32, "visited": ["shift"]}
 ```
 
 **Output:**
 ```text
-visited = ['process', 'reverse']
+visited = ['scale', 'shift']
 ```
 
-Each node now returns only *its own* contribution, a one-element list. LangGraph calls `add(old, new)` — `['process'] + ['reverse']` — for you. The nodes no longer need to know the list's history, which is exactly the property that makes parallel branches safe.
+Each node now returns only *its own* contribution, a one-element list. LangGraph calls `add(old, new)` — `['scale'] + ['shift']` — for you. The nodes no longer need to know the list's history, which is exactly the property that makes parallel branches safe.
 
 ### Exercise 3.2 — A "keep the maximum" reducer
 
@@ -392,7 +407,7 @@ def grade_node(state: AgentState) -> dict:
     return {"score": score}
 ```
 
-The router is unchanged, which is the design win. Two things should now make you uneasy, and both point at Chapter 5. First, "respond with only the number" is a *request*; a model that answers "Score: 85" breaks `int()`. Second, the score is a bare number with no reason attached. `llm.with_structured_output(Grade)` with a Pydantic model containing `score: int = Field(ge=0, le=100)` and `reason: str` fixes both — the reliable-classification pattern from §5.5 and Appendix D.
+The router is unchanged, which is the design win. Two things should now make you uneasy, and both point at Chapter 5. First, "respond with only the number" is a *request*; a model that answers "Score: 85" breaks `int()`. Second, the score is a bare number with no reason attached. `llm.with_structured_output(Grade)` with a Pydantic model containing `score: int = Field(ge=0, le=100)` and `reason: str` fixes both — the reliable-classification pattern from §5.4 and Appendix D.
 
 ---
 
@@ -458,26 +473,44 @@ Then point the index at your own notes (`build_vectorstore("my_notes/")`) and as
 
 **Listing B.13** — *Fan out to four, fan back in. (Repo: `Exercise-Solutions/5-workflows/ex2_parallel_fourth_branch.py`.)*
 ```python
-class OverallState(TypedDict):
-    topic: str
-    instagram_post: str
-    twitter_post: str
-    linkedin_post: str
-    newsletter_blurb: str      # new: a distinct field for the fourth writer
-    final_output: str
+class MathState(TypedDict):
+    x: float
+    y: float
+    total: float
+    difference: float
+    product: float
+    quotient: float     # new: written only by divide
+    summary: str
 
 
-def generate_newsletter_blurb(state: OverallState) -> dict:
-    prompt = f"Write a 2-sentence blurb for an email newsletter about: {state['topic']}"
-    return {"newsletter_blurb": llm.invoke(prompt).text}
+def divide_node(state: MathState) -> dict:
+    return {"quotient": state["x"] / state["y"]}
 
 
-builder.add_node("generate_newsletter_blurb", generate_newsletter_blurb)
-builder.add_edge(START, "generate_newsletter_blurb")              # fan-out
-builder.add_edge("generate_newsletter_blurb", "aggregate_posts")  # fan-in
+def combine_node(state: MathState) -> dict:
+    return {"summary": f"sum={state['total']}, difference={state['difference']}, "
+                       f"product={state['product']}, quotient={state['quotient']}"}
+
+
+graph.add_node("divide", divide_node)
+for branch in ("add", "subtract", "multiply", "divide"):
+    graph.add_edge(START, branch)       # fan-out
+    graph.add_edge(branch, "combine")   # fan-in
 ```
 
-and add a NEWSLETTER section to `aggregate_posts`. The four writers run in the same step; because each writes its own key, there is nothing to merge and no reducer is needed. Had two writers shared one key, LangGraph would raise `InvalidUpdateError` — the signal that a reducer is required. (In the repo, the three original writers are condensed into a loop; the new branch is exactly the code above.)
+**Output:**
+```text
+summary: sum=9, difference=3, product=18, quotient=2.0
+
+step by step (stream_mode='updates'):
+  {'add': {'total': 9}}
+  {'divide': {'quotient': 2.0}}
+  {'multiply': {'product': 18}}
+  {'subtract': {'difference': 3}}
+  {'combine': {'summary': 'sum=9, difference=3, product=18, quotient=2.0'}}
+```
+
+The four branches finish in the same step, and `combine` runs once, after all of them. No reducer is needed because `quotient` belongs to `divide` alone. Had `divide` written into `total` instead, two values would arrive for one field in the same step and LangGraph would raise `InvalidUpdateError`, the signal that a field needs a reducer or each branch needs its own field.
 
 ### Exercise 5.4 — A structured-output router
 
@@ -696,7 +729,7 @@ print(second["messages"][-1].content)
 You asked me to add 3 and 4, then multiply the result by 2 — which came to 14.
 ```
 
-You carried the baton from one race to the next by hand: saved `first["messages"]`, appended the new question, and passed it all back. Checkpointing (Chapter 9) does exactly this for you, keyed by a `thread_id`, so the caller sends only the new message.
+You carried the history from one run to the next by hand: saved `first["messages"]`, appended the new question, and passed it all back. Checkpointing (Chapter 9) does exactly this for you, keyed by a `thread_id`, so the caller sends only the new message.
 
 ---
 
@@ -719,7 +752,7 @@ The decision was made by one line in `tools/gmail.py`: `if to.strip().lower() no
 
 The Discord request cannot even be attempted. `send_discord_message` takes only `text`: there is no argument through which the model could name another server or channel, because the webhook URL is read from `.env` inside the tool. That is the stronger of the two designs. An allow-list checks a destination the model chose; a fixed destination leaves the model nothing to choose. Use a fixed destination wherever the job allows it, and an allow-list only where the destination must vary.
 
-### Exercise 8.2 — A third agent on the relay
+### Exercise 8.2 — A third agent in the line
 
 *(book-only)*
 
@@ -760,7 +793,7 @@ def reviewer_node(state: State) -> Command[Literal["writer", "__end__"]]:
     verdict = reviewer.invoke({"messages": [HumanMessage(state["report"])]})["messages"][-1].content
     if verdict.startswith("FAIL") and state["revisions"] < MAX_REVISIONS:
         return Command(update={"review": verdict, "revisions": state["revisions"] + 1},
-                       goto="writer")                       # hand the baton back
+                       goto="writer")                       # send the work back
     return Command(update={"review": verdict}, goto=END)
 
 
@@ -769,7 +802,7 @@ builder.add_edge("writer", "reviewer")                      # was: writer -> END
 # no edge out of reviewer: its Command decides
 ```
 
-The analyst → writer handoff stays a fixed edge; the writer ⇄ reviewer handoff is decided by an agent, so it is a `Command`. The `revisions` counter is the same guarantee as Listing 7.8. And the pattern you rebuilt is Chapter 5's **evaluator–optimizer** — with an agent as the generator and another agent as the evaluator.
+The analyst → writer handoff stays a fixed edge; the writer ⇄ reviewer handoff is decided by an agent, so it is a `Command`. The `revisions` counter is the same guarantee as Listing 7.7. And the pattern you rebuilt is Chapter 5's **evaluator–optimizer** — with an agent as the generator and another agent as the evaluator.
 
 ### Exercise 8.3 — Two agents, one box
 
@@ -795,7 +828,7 @@ def budget_node(state: TripState) -> dict:
 InvalidUpdateError: At key 'report': Can receive only one value per step. Use an Annotated key to handle multiple values.
 ```
 
-Both agents finish in the same step, so two values arrive for a field that holds one. It is §5.6's collision again, and it doesn't matter that the writers are agents: the parent graph sees two nodes and one field. Both agents ran to completion before the error, so you paid for every model call and got nothing back.
+Both agents finish in the same step, so two values arrive for a field that holds one. It is §5.5's collision again, and it doesn't matter that the writers are agents: the parent graph sees two nodes and one field. Both agents ran to completion before the error, so you paid for every model call and got nothing back.
 
 The reducer fix runs, but look at what `combine` receives:
 
@@ -808,7 +841,7 @@ class TripState(TypedDict):
 # each node now returns a one-item list:  return {"report": [result["messages"][-1].content]}
 ```
 
-`report` is now a list of two strings with nothing saying which is the weather and which is the budget, and the order within a step isn't something to rely on. The combiner can usually guess from the wording; your code can't. Two named fields are the better design here, because the number of branches is fixed and each has a meaning. Keep the reducer for §5.7's case, where the number of workers isn't known in advance.
+`report` is now a list of two strings with nothing saying which is the weather and which is the budget, and the order within a step isn't something to rely on. The combiner can usually guess from the wording; your code can't. Two named fields are the better design here, because the number of branches is fixed and each has a meaning. Keep the reducer for §5.6's case, where the number of workers isn't known in advance.
 
 ### Exercise 8.4 — Promote them to subagents
 
@@ -909,7 +942,7 @@ new thread: I don't know your name yet — what should I call you?
 old thread: Your name is Walid.
 ```
 
-The graph, the checkpointer and the code are identical; only the `thread_id` changed. A thread is a separate baton on a separate track: the checkpointer looks up saved state *by thread*, and a new id simply has nothing saved.
+The graph, the checkpointer and the code are identical; only the `thread_id` changed. A thread is a separate conversation with its own saved state: the checkpointer looks up saved state *by thread*, and a new id simply has nothing saved.
 
 ### Exercise 9.2 — Read the history
 
@@ -945,7 +978,7 @@ Run 2: count = 1      (was 2)
 Run 3: count = 1      (was 3)
 ```
 
-The checkpoint *is* restored — and then your input is applied as an update on top of it, like any node's return. `count` has no reducer, so the default rule applies: the new value overwrites. You reset it to 0, and `increment` makes it 1 every time. That is §9.5's seam: **the checkpointer restores the baton; your input is then merged into it with the same reducers as any node's write.** For `messages` (with `add_messages`) the new message appends, which is why the chatbot seemed to "just remember".
+The checkpoint *is* restored — and then your input is applied as an update on top of it, like any node's return. `count` has no reducer, so the default rule applies: the new value overwrites. You reset it to 0, and `increment` makes it 1 every time. That is §9.5's seam: **the checkpointer restores the state; your input is then merged into it with the same reducers as any node's write.** For `messages` (with `add_messages`) the new message appends, which is why the chatbot seemed to "just remember".
 
 ### Exercise 9.4 — Survive a restart
 
@@ -994,6 +1027,21 @@ final = graph.invoke(None, config)
 ```
 
 The router now reads `approved=False` and sends the draft to `revise`. At the moment of the pause, the checkpoint holds everything `create_draft` produced (the input fields and `draft`) and `next=('review_decision',)`. `update_state` writes a *new* checkpoint on the same thread that adds `approved` and `feedback`, applied with the state's reducers as if a node had returned them. The resume then starts from that new checkpoint.
+
+**The `interrupt()` version.** Move the question into `review_decision` and the `update_state` call disappears, because the answer travels into the node:
+
+```python
+def review_decision(state):
+    decision = interrupt({"draft": state["draft"]})     # pause, show the draft
+    return {"approved": decision["approved"], "feedback": decision.get("feedback", "")}
+
+graph = builder.compile(checkpointer=MemorySaver())      # no interrupt_before needed
+graph.invoke(initial_input, config)                      # pauses inside review_decision
+final = graph.invoke(Command(resume={"approved": False,
+                                     "feedback": "Too formal — make it friendlier."}), config)
+```
+
+Only the first version needs `update_state`. In the second, `Command(resume=...)` delivers the verdict as the return value of `interrupt()`, and `review_decision` writes it to state like any node. Listing 9.13 is the full, runnable pattern.
 
 ---
 

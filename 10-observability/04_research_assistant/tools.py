@@ -1,22 +1,7 @@
-# Research Assistant tools - the two tools used by graph.py in this folder.
-#
-# This module defines search_local_docs (keyword search over the local LLM
-# production guide) and web_search (a live Google search through Serper). It is
-# imported by graph.py and is not meant to be run on its own.
-#
-# Why this matters:
-# - Both functions are LangChain @tool objects, and a @tool is a Runnable. When
-#   a node calls one with .invoke(), LangSmith records it as a tool run nested
-#   under that node, with no tracing code here.
-# - There is deliberately NO @traceable and no LangSmith import in this file.
-#
-# Before you use this:
-# 1. Install this folder's dependencies (from the 10-observability folder):
-#    pip install -r requirements.txt
-# 2. SERPER_API_KEY must already be in the environment when this module is
-#    imported, because GoogleSerperAPIWrapper() reads it on construction.
-#    run_traced.py calls load_dotenv() before importing graph.py for this reason.
-# 3. DOC_PATH is relative to the 10-observability folder, so run from there.
+# tools.py: the Research Assistant's two tools, a local keyword search and a live web search (Chapter 13, Listing 13.8).
+# Plain @tool objects with no tracing code; each call still shows up in LangSmith as a tool run.
+# Needs SERPER_API_KEY in the environment before import. Not run directly; run_traced.py uses it. From 10-observability/:
+#   python 04_research_assistant/run_traced.py
 
 import re
 from langchain_community.utilities import GoogleSerperAPIWrapper

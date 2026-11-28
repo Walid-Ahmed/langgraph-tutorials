@@ -19,7 +19,8 @@ OBS_FOLDER = PACKAGE.parent
 REPO_ROOT = OBS_FOLDER.parent
 sys.path.append(str(REPO_ROOT))
 
-load_dotenv(PACKAGE / ".env")
+load_dotenv(PACKAGE / ".env")      # this package's settings first
+load_dotenv(REPO_ROOT / ".env")    # then the repo's keys; the shell still wins
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.graph import MessagesState

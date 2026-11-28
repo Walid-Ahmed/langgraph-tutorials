@@ -27,15 +27,15 @@
 from typing_extensions import TypedDict
 from langgraph.graph import StateGraph, START, END
 
-class State(TypedDict):                  # the baton: two fields
+class State(TypedDict):                  # the state: two fields
     email: str
     kind: str
 
-def classify(state: State) -> dict:      # the one runner: label the email
+def classify(state: State) -> dict:      # the one node: label the email
     kind = "meeting" if "lunch" in state["email"].lower() else "other"
     return {"kind": kind}                # only the field it changed
 
-graph = StateGraph(State)                # the track
+graph = StateGraph(State)                # the graph builder
 graph.add_node("classify", classify)
 graph.add_edge(START, "classify")
 graph.add_edge("classify", END)

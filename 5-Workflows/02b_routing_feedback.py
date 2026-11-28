@@ -45,7 +45,7 @@ class FeedbackCategory(BaseModel):
     )
 
 
-# 2. The baton: the feedback coming in, the label, and the reply going out.
+# 2. The state.
 class State(TypedDict):
     feedback: str
     category: str       # written by classify_feedback, read by route

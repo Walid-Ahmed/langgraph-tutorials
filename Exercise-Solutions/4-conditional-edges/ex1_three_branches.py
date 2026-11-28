@@ -82,7 +82,8 @@ def main() -> None:
 
     answers = ["RAG combines retrieval and generation", "It uses retrieval", "It is a database"]
     for answer in answers:
-        result = app.invoke({"answer": answer, "score": 0, "result": ""})
+        initial_state = {"answer": answer, "score": 0, "result": ""}
+        result = app.invoke(initial_state)
         print(f"{repr(answer):<39} -> {result['score']} -> {result['result']}")
 
 

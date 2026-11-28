@@ -48,7 +48,8 @@ def main() -> None:
     app = graph.compile()
     plot_graph(app, print_mermaid=False)
 
-    result = app.invoke({"messages": [HumanMessage("Hello!")], "turn_count": 0})
+    initial_state = {"messages": [HumanMessage("Hello!")], "turn_count": 0}
+    result = app.invoke(initial_state)
     print(len(result["messages"]), result["turn_count"])
 
 

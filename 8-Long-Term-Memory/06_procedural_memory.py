@@ -92,7 +92,8 @@ def learn_from_feedback(user_id: str, question: str, answer: str, feedback: str)
                 "when_to_update": spec["when_to_update"]}
                for name, spec in SECTION_SPECS.items()]
     trajectory = [HumanMessage(question), AIMessage(answer)]
-    proposed = optimizer.invoke({"trajectories": [(trajectory, feedback)], "prompts": prompts})
+    optimizer_input = {"trajectories": [(trajectory, feedback)], "prompts": prompts}
+    proposed = optimizer.invoke(optimizer_input)
 
     updated = []
     for old, new in zip(prompts, proposed):

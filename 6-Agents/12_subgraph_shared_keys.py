@@ -66,10 +66,12 @@ parent_graph = parent_builder.compile()
 
 
 def main() -> None:
-    question = {"question": "Montreal this weekend?"}
-    print("parent result:", parent_graph.invoke(question))
+    initial_state = {"question": "Montreal this weekend?"}
+    parent_result = parent_graph.invoke(initial_state)
+    print("parent result:", parent_result)
     # Run the subgraph by itself to see the private key the parent never got.
-    print("subgraph alone:", weather_subgraph.invoke(question))
+    subgraph_result = weather_subgraph.invoke(initial_state)
+    print("subgraph alone:", subgraph_result)
 
 
 if __name__ == "__main__":

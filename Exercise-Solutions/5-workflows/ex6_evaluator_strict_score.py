@@ -96,8 +96,9 @@ builder.add_conditional_edges("review_reply", route_after_review,
 graph = builder.compile()
 
 if __name__ == "__main__":
-    result = graph.invoke({"complaint": "I was charged twice for March, and nobody has answered "  # type: ignore[arg-type]
-                                        "my email for a week. I want my money back today.",
-                           "scores": [], "rounds": 0})
+    complaint = ("I was charged twice for March, and nobody has answered "
+                 "my email for a week. I want my money back today.")
+    initial_state = {"complaint": complaint, "scores": [], "rounds": 0}
+    result = graph.invoke(initial_state)  # type: ignore[arg-type]
     outcome = "approved" if result["score"] >= PASS_SCORE else "out of rounds"
     print(f"\nScores by round: {result['scores']} -> {outcome}\n\n{result['draft']}")

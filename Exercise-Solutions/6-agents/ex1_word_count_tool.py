@@ -63,8 +63,9 @@ def main() -> None:
     app = builder.compile()
     plot_graph(app, print_mermaid=False)
 
-    result = app.invoke({"messages": [HumanMessage(
-        "How many words are in the phrase 'the quick brown fox'?")]})
+    question = "How many words are in the phrase 'the quick brown fox'?"
+    initial_state = {"messages": [HumanMessage(question)]}
+    result = app.invoke(initial_state)
     for msg in result["messages"]:
         if isinstance(msg, AIMessage) and msg.tool_calls:
             calls = ", ".join(f"{c['name']}({', '.join(f'{k}={v!r}' for k, v in c['args'].items())})"

@@ -33,7 +33,7 @@ def divide(a: int, b: int) -> float:
 tools = [add, multiply, divide]
 llm = ChatOpenAI(model="gpt-4o", temperature=0)
 llm_with_tools = llm.bind_tools(tools)          # advertise the tools to the model
-tools_by_name = {t.name: t for t in tools}
+tools_by_name = {t.name: t for t in tools}     # {"add": add, "multiply": multiply, ...}
 
 
 def llm_call(state: MessagesState):
@@ -49,6 +49,7 @@ def tool_node(state: MessagesState):
     """Run every tool the model requested; wrap each result in a ToolMessage."""
     result = []
     last_message = state["messages"][-1]
+    # getattr(..., []) gives an empty list if the message has no tool_calls attribute
     for tool_call in getattr(last_message, "tool_calls", []):
         t = tools_by_name[tool_call["name"]]
         observation = t.invoke(tool_call["args"])

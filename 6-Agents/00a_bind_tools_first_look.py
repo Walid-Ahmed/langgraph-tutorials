@@ -51,7 +51,7 @@ REQUESTS = ["Turn on the kitchen light",
 
 for number, request in enumerate(REQUESTS, start=1):
     response = llm_with_tools.invoke(request)       # one model call, nothing else
-    print(f"\nRequest {number}: {request!r}")
+    print(f"\nRequest {number}: {request!r}")          # !r prints the text with its quotes
     print("  text:      ", repr(response.content))
     print("  tool_calls:", response.tool_calls)     # printed only, never executed
 

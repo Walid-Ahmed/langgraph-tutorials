@@ -81,7 +81,7 @@ def draft_reply(state: State) -> dict:
     """Write the first draft, or revise the last one using the reviewer's critique."""
     prompt = ("You are a friendly customer-support agent. Write a reply to this complaint.\n\n"
               f"Complaint: {state['complaint']}")
-    if state.get("critique"):
+    if state.get("critique"):                 # .get() returns None, not an error, if critique isn't set yet
         # Revise, don't restart: the writer sees its own draft next to the critique.
         prompt += (f"\n\nYour previous draft:\n{state['draft']}\n\n"
                    f"A reviewer asked for these changes:\n{state['critique']}\n\n"
@@ -100,6 +100,7 @@ def review_reply(state: State) -> dict:
         # A rule code can check exactly: don't pay a model to count words.
         verdict, critique = "revise", f"The reply is {words} words. Cut it to under {WORD_LIMIT}."
     else:
+        # cast() changes nothing at run time; it only tells your editor the result is a Review.
         review = cast(Review, reviewer.invoke(
             f"You review customer-support replies against this policy:\n{REPLY_POLICY}\n\n"
             f"Complaint: {state['complaint']}\n\nReply to review:\n{state['draft']}"))

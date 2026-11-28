@@ -33,6 +33,7 @@ model = ChatOpenAI(model="gpt-4o-mini", temperature=0).bind_tools(tools)
 
 
 def call_model(state: MessagesState) -> Command[Literal["tools", "__end__"]]:
+    # *state["messages"] unpacks the list, so the model gets one flat list: system prompt, then history.
     response = model.invoke([SystemMessage("You are an arithmetic assistant. "
                                            "Use the provided tools for calculations."),
                              *state["messages"]])

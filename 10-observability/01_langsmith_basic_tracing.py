@@ -1,37 +1,7 @@
-# LangSmith basic tracing - the first observability example in the sequence.
-#
-# This script builds the smallest possible LangGraph (one node that asks an LLM
-# for a brief overview of a topic) and runs it once. It shows that LangSmith
-# tracing happens automatically: with the three LANGSMITH_* environment
-# variables set, the graph run and its nested LLM call are recorded in the
-# LangSmith dashboard without a single line of tracing code.
-#
-# Why this matters:
-# - Tracing is "free": you turn it on with env vars, not by instrumenting code.
-# - One graph.invoke() shows up in LangSmith as ONE trace; run_name gives that
-#   trace a readable title instead of the default "LangGraph".
-# - It deliberately does NOT use @traceable, tags, or metadata yet - those come
-#   in the later files. This is the bare minimum that produces a trace.
-#
-# Before you run this:
-# 1. Install this folder's dependencies:
-#    pip install -r requirements.txt
-# 2. Create a .env file in THIS folder (copy .env.example) containing:
-#    OPENAI_API_KEY=your_openai_key
-#    LANGSMITH_TRACING=true
-#    LANGSMITH_API_KEY=your_langsmith_key      # from smith.langchain.com
-#    LANGSMITH_PROJECT=10-observability
-#
-# Run it with (from the 10-observability folder, so load_dotenv finds .env):
-#    python 01_langsmith_basic_tracing.py
-#
-# Expected result: it prints a short overview paragraph of the team, and a trace
-# named "Zamalek Facts" appears at smith.langchain.com under the
-# "10-observability" project. The exact text varies (it is an LLM); what must
-# hold is that it describes the team you passed in.
-#
-# Then run the next file in the sequence:
-#    python 02_langsmith_traces_and_runs.py
+# 01_langsmith_basic_tracing.py: the smallest traced graph, one node and one model call (Chapter 13, Listing 13.1).
+# No tracing code: with the LANGSMITH_* variables set, the run appears in LangSmith as a trace named "Zamalek Facts".
+# Needs OPENAI_API_KEY, LANGSMITH_TRACING=true, LANGSMITH_API_KEY and LANGSMITH_PROJECT in .env. Run from 10-observability/:
+#   python 01_langsmith_basic_tracing.py
 
 from dotenv import load_dotenv
 from typing import TypedDict
@@ -84,9 +54,8 @@ graph = builder.compile()
 # records the graph execution and its nested operations.
 #
 # run_name names the top-level trace in LangSmith.
-result = graph.invoke(
-    {"team": "Zamalek SC in Egypt"},
-    config={"run_name": "Zamalek Facts"},
-)
+initial_state = {"team": "Zamalek SC in Egypt"}
+run_config = {"run_name": "Zamalek Facts"}
+result = graph.invoke(initial_state, config=run_config)
 
 print(result["answer"])

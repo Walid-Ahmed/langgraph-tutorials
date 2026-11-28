@@ -27,7 +27,7 @@ It is worth being precise about *why* the database is there, because LangGraph u
 | **What it stores** | checkpoints — the state after every step, including the message history and where execution stopped | facts and memories that belong to a *person*, not a conversation |
 | **Keyed by** | `thread_id` | a namespace, e.g. `(user_id, "memories")` |
 | **Question it answers** | "what was happening in *this* conversation?" | "what do I know about *this user*, across all their conversations?" |
-| **Analogy** | the baton, saved at each handoff | the team's notebook, kept between races |
+| **Analogy** | the conversation, saved after every step | notes about the person, kept between conversations |
 
 They are separate objects with separate tables, and a real agent usually runs both. Critically, **they can share one database and one connection string** — which is what Figure F.1 shows, and what this appendix sets you up for.
 
@@ -35,7 +35,7 @@ They are separate objects with separate tables, and a real agent usually runs bo
 
 **Figure F.1** — *Two adapters, one database. `PostgresSaver` and `PostgresStore` do different jobs and own different tables, but they connect through the same URI and each creates its own tables with a one-time `.setup()`. Setting up "a database for LangGraph" once covers both.*
 
-> **Intuition — the relay race, kept overnight.** Everything so far has assumed the race and the notebook live in your Python process's memory: stop the process and both vanish. PostgreSQL is the locker room. The baton handoffs get written down as they happen, and the team notebook goes on a shelf that is still there tomorrow. Nothing about how the race is *run* changes — only where the paperwork lives.
+> **Intuition — kept overnight.** Everything so far has kept the checkpoints and the Store in your Python process's memory: stop the process and both vanish. PostgreSQL writes them down as they happen, so they're still there tomorrow. Nothing about how the graph *runs* changes, only where the records live.
 
 ---
 
@@ -280,7 +280,7 @@ A few things in that output repay attention:
 
 - `INSERT 0 1` and `INSERT 0 2` — the second number is the row count. The first is a legacy OID field that is always `0` now; ignore it.
 - `UPDATE 1` and `DELETE 1` are **row counts, not confirmations of intent.** A `WHERE` clause that matches nothing reports `UPDATE 0` and succeeds. A `WHERE` clause you forgot entirely reports `UPDATE 3` and also succeeds. PostgreSQL will not save you from a correct statement that says the wrong thing.
-- `GENERATED ALWAYS AS IDENTITY` is the modern spelling of an auto-incrementing key. You will still meet `SERIAL` in older code and it works fine; identity columns are the SQL-standard form and behave better under `GRANT`.
+- `GENERATED ALWAYS AS IDENTITY` makes an auto-incrementing key. It's the SQL-standard form and behaves well under `GRANT`.
 - `TIMESTAMPTZ` stores an instant, not a wall-clock reading. For anything an agent records — when a memory was written, when a checkpoint was taken — you want the version that survives a server changing time zones.
 
 Confirm the table is where you think it is:
@@ -326,7 +326,7 @@ Putting F.5's choices together gives the string this book uses:
 postgresql://langgraph:change-me@localhost:5432/langgraph_stm?sslmode=disable
 ```
 
-PostgreSQL also accepts the older keyword form, which some tools prefer and which is easier to read when a value contains awkward characters:
+PostgreSQL also accepts a keyword form, which some tools prefer and which is easier to read when a value contains awkward characters:
 
 ```
 host=localhost port=5432 dbname=langgraph_stm user=langgraph password=change-me

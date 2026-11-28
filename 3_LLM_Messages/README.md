@@ -72,13 +72,11 @@ Two things matter here, and they're asymmetric:
 1. **Input is everything.** `llm.invoke(state["messages"])` sends the complete history. Send only the last message and the model forgets everything before it — statelessness is unforgiving.
 2. **Output is only the delta.** The node returns just the new `AIMessage`, wrapped in a list. It does *not* concatenate `state["messages"] + [response]` — that's the reducer's job. If the node concatenated manually *and* the reducer appended, you'd duplicate the entire history every turn.
 
-The node also prints each incoming message before calling the model — a small debugging habit worth copying: you see *exactly* the context the LLM receives.
-
 ## Execution Walkthrough
 
 ```text
 1. invoke() starts with messages = [HumanMessage("What is RAG?")].
-2. START → chatbot: the node prints the current history.
+2. START → chatbot.
 3. llm.invoke() sends the one-message conversation to OpenAI.
 4. The API returns an AIMessage explaining RAG.
 5. The node returns {"messages": [that AIMessage]}.
@@ -131,7 +129,6 @@ python "3_LLM_Messages/04_simple_chatbot.py"
 Expected shape of the output (exact wording of the reply will vary):
 
 ```text
-===== Final Conversation =====
 HumanMessage: What is RAG?
 AIMessage: RAG stands for Retrieval-Augmented Generation. ...
 ```

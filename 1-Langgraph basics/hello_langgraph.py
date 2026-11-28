@@ -11,6 +11,8 @@
 #   - node: a plain function that returns only the field it changed
 #   - edges: START -> classify -> END
 #   - compile() then invoke(): the map becomes a program you can run
+#   - get_graph().draw_mermaid(): the graph draws itself as Mermaid text
+#     (paste it into mermaid.live to see Figure 1.5); no install, no network
 #   Chapter 2 explains each line (00_simple_graph.py), then puts two
 #   nodes in a row (01_two_node_graph.py). Exercise 2.1 adds the draft node
 #   to finish Figure 1.4.
@@ -20,6 +22,7 @@
 #
 # Expected output:
 #   {'email': 'Lunch Tue?', 'kind': 'meeting'}
+#   then the Mermaid text: __start__ --> classify; classify --> __end__; ...
 
 from typing_extensions import TypedDict
 from langgraph.graph import StateGraph, START, END
@@ -39,3 +42,5 @@ graph.add_edge("classify", END)
 
 app = graph.compile()                    # check the map, get a runnable app
 print(app.invoke({"email": "Lunch Tue?"}))
+
+print(app.get_graph().draw_mermaid())    # the graph draws itself (Figure 1.5)

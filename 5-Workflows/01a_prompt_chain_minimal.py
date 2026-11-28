@@ -36,7 +36,7 @@ def fact_check(state: ContentState) -> dict:
 
 
 def improve_content(state: ContentState) -> dict:
-    prompt = ("Rewrite the paragraph to fix these issues. Keep it under 60 words. "
+    prompt = ("Rewrite the paragraph to fix these issues without inventing new facts. Keep it under 60 words. "
               "Reply with the paragraph only.\n\n"
               f"Paragraph:\n{state['draft']}\n\nIssues:\n{state['fact_check_results']}")
     return {"improved_content": llm.invoke(prompt).content}
@@ -61,7 +61,7 @@ builder.add_edge("improve_content", "format_output")
 builder.add_edge("format_output", END)
 app = builder.compile()
 
-initial_state = {"topic": "what a checkpointer does in LangGraph, the Python library for agent graphs"}   # the other fields are not set yet
+initial_state = {"topic": "what a Python list comprehension does"}   # the other fields are not set yet
 result = app.invoke(initial_state)
 
 print("DRAFT:\n" + result["draft"] + "\n")

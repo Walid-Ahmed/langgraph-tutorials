@@ -45,7 +45,8 @@ def router(state: State) -> State:
     if handler is None:
         raise ValueError("Unknown command type")
     update = handler(state)
-    # The clear comes after the handler's keys, so a handler cannot keep the command.
+    # **update copies the handler's keys into a new dict. The clear comes after them,
+    # so a handler cannot keep the command.
     return {**update, "pending_command": None}
 
 

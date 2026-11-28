@@ -365,45 +365,32 @@ graph.add_edge("review_node", END)                  # the new branch needs an ex
 
 Three edits, and each is in a different place: the evidence (node), the decision (router), and the topology (mapping + exit edge). That separation is why the change was easy.
 
-### Exercise 4.2 — Turn it into a retry loop
+### Exercise 4.2 — Hand off instead of giving up
 
-**Listing B.9** — *Loop back, with a guaranteed exit. (Repo: `Exercise-Solutions/4-conditional-edges/ex2_retry_loop.py`.)*
+**Listing B.9** — *The give-up exit goes to a node that says what happened. (Repo: `Exercise-Solutions/4-conditional-edges/ex2_escalate.py`.)*
 ```python
-class AgentState(TypedDict):
-    answer: str
-    score: int
-    result: str
-    attempts: int
+def escalate_node(state: AgentState) -> dict:          # NEW: the hand-off
+    return {"result": f"Needs a human (score {state['score']} "
+                      f"after {state['attempts']} attempts)"}
 
 
-def grade_node(state):
-    score = 90 if "rag" in state["answer"].lower() else 50
-    return {"score": score, "attempts": state["attempts"] + 1}
-
-
-def retry_node(state):
-    return {"result": f"Retry needed 🔁 (attempt {state['attempts']})"}
-
-
-def route_after_grade(state):
-    if state["score"] >= 70:
-        return "pass_node"
-    if state["attempts"] >= 3:
-        return "give_up"                       # the guarantee
-    return "retry_node"
-
+graph.add_node("escalate_node", escalate_node)          # NEW
 
 graph.add_conditional_edges("grade_node", route_after_grade,
-    {"pass_node": "pass_node", "retry_node": "retry_node", "give_up": END})
-graph.add_edge("retry_node", "grade_node")     # the back edge
+    {"pass_node": "pass_node", "retry_node": "retry_node",
+     "give_up": "escalate_node"})                       # CHANGED: was END
+graph.add_edge("escalate_node", END)                    # NEW
 ```
 
-**Output** (for an answer that never passes):
+**Output** (for the answer that never passes):
 ```text
-{'answer': 'It is a database', 'score': 50, 'result': 'Retry needed 🔁 (attempt 2)', 'attempts': 3}
+  attempt 1: score 0  ('I am not sure.')
+  attempt 2: score 30  ('I am not sure. retrieval')
+  attempt 3: score 60  ('I am not sure. retrieval augmented')
+Final State: {'answer': 'I am not sure. retrieval augmented', 'score': 60, 'attempts': 3, 'result': 'Needs a human (score 60 after 3 attempts)'}
 ```
 
-The run ends after the third grading, not by crashing into the recursion limit. The score here never improves because nothing rewrites the answer; in Chapter 5's evaluator–optimizer a generator node sits in the loop and uses the feedback. The skeleton is identical: *a counter in state, and a router with two exits.*
+The router didn't change at all: it still returns the label `"give_up"`. Only the mapping decides what that label means, which is the payoff of labels from §4.4. The run now ends with a result a caller can act on, instead of a stale `"Retry needed"` that looks like the loop is still going.
 
 ### Exercise 4.3 — A real LLM grader
 

@@ -29,8 +29,9 @@ def generate_draft(state: ContentState) -> dict:
 
 
 def fact_check(state: ContentState) -> dict:
-    prompt = ("List at most two claims in this paragraph that are wrong or vague, "
-              f"one short line each. If none, say 'No issues.'\n\n{state['draft']}")
+    prompt = ("You are a strict technical editor. List at most two claims in this paragraph "
+              "that are wrong, vague or missing a key detail, one short line each.\n\n"
+              f"{state['draft']}")
     return {"fact_check_results": llm.invoke(prompt).content}
 
 
@@ -42,8 +43,9 @@ def improve_content(state: ContentState) -> dict:
 
 
 def format_output(state: ContentState) -> dict:
-    prompt = ("Wrap this paragraph in an HTML <h2> title and a <p>. "
-              f"Reply with the HTML only, no code fences.\n\n{state['improved_content']}")
+    prompt = ("Format this paragraph as HTML: a short <h2> title of at most six words, "
+              "then the paragraph in a <p>. Reply with the HTML only, no code fences.\n\n"
+              f"{state['improved_content']}")
     return {"final_draft": llm.invoke(prompt).content}
 
 
@@ -59,9 +61,10 @@ builder.add_edge("improve_content", "format_output")
 builder.add_edge("format_output", END)
 app = builder.compile()
 
-initial_state = {"topic": "what a LangGraph checkpointer does"}   # the other fields are not set yet
+initial_state = {"topic": "what a checkpointer does in LangGraph, the Python library for agent graphs"}   # the other fields are not set yet
 result = app.invoke(initial_state)
 
 print("DRAFT:\n" + result["draft"] + "\n")
 print("FACT CHECK:\n" + result["fact_check_results"] + "\n")
+print("IMPROVED:\n" + result["improved_content"] + "\n")
 print("FINAL HTML:\n" + result["final_draft"])

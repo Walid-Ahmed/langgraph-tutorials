@@ -48,7 +48,8 @@ def main() -> None:
     app = graph.compile()
     plot_graph(app)
 
-    result = app.invoke({"count": 0})
+    initial_state = {"count": 0}
+    result = app.invoke(initial_state)
     print(f"Final count: {result['count']}")
     assert result["count"] == 10, f"Expected 10, got {result['count']}"
 

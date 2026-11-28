@@ -82,7 +82,8 @@ def main() -> None:
         "I think RAG is something to do with computers.",
         "I don't know.",
     ]:
-        result = app.invoke({"answer": answer, "score": 0, "result": ""})
+        initial_state = {"answer": answer, "score": 0, "result": ""}
+        result = app.invoke(initial_state)
         print(f"-> {result['result']}")
 
 

@@ -66,7 +66,8 @@ def main() -> None:
     app = builder.compile()
     plot_graph(app, print_mermaid=False)
 
-    result = app.invoke({"topic": "The benefits of morning exercise"})
+    initial_state = {"topic": "The benefits of morning exercise"}
+    result = app.invoke(initial_state)
 
     print("=== Improved content ===")
     print(result["improved_content"])

@@ -5,7 +5,7 @@
 #
 # What it shows: adding an outcome takes three edits in three places:
 # the evidence (grade_node), the decision (route_after_grade), and the
-# topology (the path map plus an exit edge for the new node).
+# topology (the router's Literal return type plus an exit edge for the new node).
 #   score >= 70 -> pass_node    ("Passed ✅")
 #   60-69       -> review_node  ("Needs human review 👀")
 #   < 60        -> retry_node   ("Retry needed 🔁")
@@ -18,7 +18,7 @@
 
 import sys
 from pathlib import Path
-from typing import TypedDict
+from typing import Literal, TypedDict
 
 from langgraph.graph import StateGraph, START, END
 
@@ -55,7 +55,7 @@ def retry_node(state: AgentState) -> dict:
     return {"result": "Retry needed 🔁"}
 
 
-def route_after_grade(state: AgentState) -> str:
+def route_after_grade(state: AgentState) -> Literal["pass_node", "review_node", "retry_node"]:
     if state["score"] >= 70:
         return "pass_node"
     elif state["score"] >= 60:
@@ -71,8 +71,7 @@ def main() -> None:
     graph.add_node("retry_node", retry_node)
 
     graph.add_edge(START, "grade_node")
-    mapping = {"pass_node": "pass_node", "review_node": "review_node", "retry_node": "retry_node"}
-    graph.add_conditional_edges("grade_node", route_after_grade, mapping)
+    graph.add_conditional_edges("grade_node", route_after_grade)
     graph.add_edge("pass_node", END)
     graph.add_edge("review_node", END)                  # the new branch needs an exit too
     graph.add_edge("retry_node", END)

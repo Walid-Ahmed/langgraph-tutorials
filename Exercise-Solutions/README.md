@@ -36,9 +36,9 @@ OPENAI_API_KEY=your_key_here
 ### 1. Basics
 | File | Exercise |
 |------|----------|
-| `1-basics/ex1_second_node.py` | Add a `reverse_node` after `process` |
-| `1-basics/ex2_visited_nodes.py` | Track visited nodes with a list reducer |
-| `1-basics/ex3_input_validation.py` | Validate input before processing |
+| `1-basics/ex1_second_node.py` | 2.1: add `draft` after `classify` to finish Figure 1.4 |
+| `1-basics/ex2_visited_nodes.py` | 2.2 / 3.1: track visited nodes in the Celsius graph with a list reducer |
+| `1-basics/ex3_input_validation.py` | 2.3: reject temperatures below absolute zero before converting |
 
 ### 2. Reducers
 | File | Exercise |
@@ -102,7 +102,7 @@ These use LangSmith (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING=true`) and work on 
 
 ## Graph Gallery
 
-Each solution script calls `plot_graph(...)` when it runs. The diagrams below show the graph shape for each exercise before you open the code.
+The diagrams below show the graph shape for each exercise before you open the code.
 
 ### 1. Basics
 
@@ -110,14 +110,14 @@ Each solution script calls `plot_graph(...)` when it runs. The diagrams below sh
 
 ```mermaid
 flowchart LR
-    START([START]) --> PROCESS["process"] --> REVERSE["reverse"] --> END([END])
+    START([START]) --> CLASSIFY["classify"] --> DRAFT["draft"] --> END([END])
 ```
 
 `1-basics/ex2_visited_nodes.py`
 
 ```mermaid
 flowchart LR
-    START([START]) --> PROCESS["process"] --> REVERSE["reverse"] --> END([END])
+    START([START]) --> SCALE["scale"] --> SHIFT["shift"] --> END([END])
 ```
 
 `1-basics/ex3_input_validation.py`
@@ -125,8 +125,8 @@ flowchart LR
 ```mermaid
 flowchart TD
     START([START]) --> VALIDATE["validate"]
-    VALIDATE --> ROUTE{"valid input?"}
-    ROUTE -->|yes| PROCESS["process"] --> END([END])
+    VALIDATE --> ROUTE{"above absolute zero?"}
+    ROUTE -->|yes| CONVERT["convert"] --> END([END])
     ROUTE -->|no| END
 ```
 

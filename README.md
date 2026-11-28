@@ -47,7 +47,7 @@ The folder numbers follow the order the tutorials were written, not the book's c
 |---|---|---|
 | 1. Why LangGraph? | [`1-Langgraph basics/hello_langgraph.py`](1-Langgraph%20basics/hello_langgraph.py) (Listing 1.1) | pencil and paper, Appendix B |
 | 2. Your First Graph | [`1-Langgraph basics/`](1-Langgraph%20basics/) | [`Exercise-Solutions/1-basics/`](Exercise-Solutions/1-basics/) |
-| 3. Reducers and Chat History | [`2-Reducer/`](2-Reducer/) and [`3_LLM_Messages/`](3_LLM_Messages/) | [`2-reducers/`](Exercise-Solutions/2-reducers/), [`3-llm-messages/`](Exercise-Solutions/3-llm-messages/) |
+| 3. State That Grows: Reducers and Chat History | [`2-Reducer/`](2-Reducer/) and [`3_LLM_Messages/`](3_LLM_Messages/) | [`2-reducers/`](Exercise-Solutions/2-reducers/), [`3-llm-messages/`](Exercise-Solutions/3-llm-messages/) |
 | 4. Conditional Edges | [`4-Conditional Edges/`](4-Conditional%20Edges/) | [`4-conditional-edges/`](Exercise-Solutions/4-conditional-edges/) |
 | 5. Workflow Patterns | [`5-Workflows/`](5-Workflows/) | [`5-workflows/`](Exercise-Solutions/5-workflows/) |
 | 6. Tools | [`6-Agents/`](6-Agents/) (`00a`, `00b`, `05`, `05a`, `doc_tools.py`) | [`6-agents/`](Exercise-Solutions/6-agents/) |

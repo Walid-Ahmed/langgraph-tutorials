@@ -1,6 +1,6 @@
 # 3. LLM Messages — Chat History as Graph State
 
-**Book mapping:** Chapter 3 — Reducers and Chat History (the chat-history half; the reducer half is [`2-Reducer/`](../2-Reducer/)). Exercise solutions: [`Exercise-Solutions/3-llm-messages/`](../Exercise-Solutions/3-llm-messages/).
+**Book mapping:** Chapter 3 — State That Grows: Reducers and Chat History (the chat-history half; the reducer half is [`2-Reducer/`](../2-Reducer/)). Exercise solutions: [`Exercise-Solutions/3-llm-messages/`](../Exercise-Solutions/3-llm-messages/).
 
 **Example files:** [`04_simple_chatbot.py`](04_simple_chatbot.py) (hand-written `ChatState`, Listing 3.4) and [`05_chatbot_messages_state.py`](05_chatbot_messages_state.py) (the same chatbot on the built-in `MessagesState`, run for two turns, Listing 3.5)
 **Requires:** an `OPENAI_API_KEY` in a `.env` file at the repo root (see [Setup](#running-it)).

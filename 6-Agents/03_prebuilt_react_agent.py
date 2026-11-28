@@ -1,19 +1,14 @@
-# Run from the repository root:
+# 03_prebuilt_react_agent.py: the whole agent loop in one create_agent call (Chapter 7).
+# Runs the arithmetic agent, prints the messages it returns, then the graph create_agent built.
+# Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "6-Agents/03_prebuilt_react_agent.py"
-#
-# A high-level ReAct-style tool agent. LangChain's create_agent builds and
-# returns a compiled LangGraph, hiding the model/tool nodes and routing code.
-
-import os
-from pathlib import Path
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage
 from langchain_core.tools import tool
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-load_dotenv(REPO_ROOT / ".env")
+load_dotenv()
 
 
 @tool
@@ -28,66 +23,21 @@ def multiply(a: int, b: int) -> int:
     return a * b
 
 
-def build_agent():
-    """Create a standard model-tools loop backed by LangGraph."""
-    return create_agent(
-        model="openai:gpt-4o-mini",
-        tools=[add, multiply],
-        system_prompt=(
-            "You are an arithmetic assistant. Always use the provided tools "
-            "for calculations."
-        ),
-    )
+agent = create_agent(
+    model="openai:gpt-4o-mini",
+    tools=[add, multiply],
+    system_prompt="You are an arithmetic assistant. "
+                  "Always use the provided tools for calculations.",
+)
 
+initial_state = {"messages": [HumanMessage("Add 3 and 4, then multiply the result by 2.")]}
+result = agent.invoke(initial_state)
 
-def render_graph(agent) -> None:
-    """Expose and save the LangGraph created by the high-level helper."""
-    graph_view = agent.get_graph(xray=True)
-    print("\nMERMAID GRAPH")
-    print(graph_view.draw_mermaid())
+print(type(result).__name__, list(result.keys()))
+for i, msg in enumerate(result["messages"]):
+    names = [c["name"] for c in getattr(msg, "tool_calls", [])]
+    print(f"[{i}] {type(msg).__name__:12} content={msg.content!r:32} tool_calls={names}")
 
-    output_path = REPO_ROOT / "6-Agents/diagrams/03_prebuilt_react_agent.png"
-    try:
-        output_path.write_bytes(graph_view.draw_mermaid_png())
-        print(f"\nGraph saved to: {output_path}")
-    except Exception as exc:
-        print(f"\nPNG rendering skipped: {exc}")
-
-
-def save_message_trace(messages: list) -> Path:
-    """Save the complete interaction trace and return its log-file path."""
-    log_path = REPO_ROOT / "6-Agents/logs/03_prebuilt_agent_messages.log"
-    log_path.parent.mkdir(exist_ok=True)
-    trace = "\n\n".join(message.pretty_repr() for message in messages)
-    log_path.write_text(f"{trace}\n", encoding="utf-8")
-    return log_path
-
-
-def main() -> None:
-    if not os.getenv("OPENAI_API_KEY"):
-        raise SystemExit(
-            "Missing OPENAI_API_KEY. Add it to the repository-root .env file."
-        )
-
-    agent = build_agent()
-    render_graph(agent)
-    result = agent.invoke(
-        {
-            "messages": [
-                HumanMessage(
-                    content="Add 3 and 4, then multiply the result by 2."
-                )
-            ]
-        }
-    )
-
-    print("\nMESSAGE TRACE")
-    for message in result["messages"]:
-        message.pretty_print()
-
-    log_path = save_message_trace(result["messages"])
-    print(f"\nInteraction log saved to: {log_path}")
-
-
-if __name__ == "__main__":
-    main()
+graph_view = agent.get_graph()             # the loop create_agent built for you
+print(list(graph_view.nodes))
+print([(e.source, e.target) for e in graph_view.edges])

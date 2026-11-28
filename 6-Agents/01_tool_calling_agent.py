@@ -1,10 +1,7 @@
-# Run from the repository root:
+# 01_tool_calling_agent.py: the agent loop from prebuilt parts (Chapter 7, Listing 7.2).
+# ToolNode runs the tools and tools_condition routes; a weather tool, a tip calculator, and web search with a Tavily key.
+# Needs OPENAI_API_KEY in .env (TAVILY_API_KEY optional). Run from the repository root:
 #   python "6-Agents/01_tool_calling_agent.py"
-#
-# A more complete tool-calling agent built from prebuilt parts (book Listing 7.3:
-# ToolNode runs the tools, tools_condition routes, MessagesState holds history):
-# the LLM can call a live weather tool, a tip calculator, and (if a Tavily
-# key is set) a web search tool, looping until it has a final answer.
 
 import os
 import sys
@@ -114,7 +111,7 @@ def call_llm(state: MessagesState) -> dict:
 
 
 # ---------------------------------------------------------
-# 4. Build The Agent Graph (book Listing 7.3)
+# 4. Build The Agent Graph
 #
 # Agent loop:
 # llm -> tools_condition -> tools -> llm -> ... -> END
@@ -157,7 +154,8 @@ def main() -> None:
         print(f"Prompt: {prompt}")
         print("=" * 60)
 
-        result = agent.invoke({"messages": [HumanMessage(content=prompt)]})
+        initial_state = {"messages": [HumanMessage(prompt)]}
+        result = agent.invoke(initial_state)
         final_message = result["messages"][-1]
 
         print("Final answer:", final_message.content)

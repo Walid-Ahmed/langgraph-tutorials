@@ -43,7 +43,7 @@ class Grade(BaseModel):
     score: int = Field(ge=0, le=10)
 
 
-# Create the judge model once, on first use.
+# Create the judge model once, on first use (@cache keeps the first result for every later call).
 @cache
 def _judge():
     return ChatOpenAI(model=config.JUDGE_MODEL, temperature=0).with_structured_output(Grade)
@@ -52,7 +52,7 @@ def _judge():
 # Ask the judge for one grade, and scale it from 0-10 to 0-1.
 def _grade(name: str, steps: str, prompt: str) -> MetricResult:
     grade = _judge().invoke([("system", steps), ("human", prompt)])
-    assert isinstance(grade, Grade)
+    assert isinstance(grade, Grade)   # stop loudly if the reply isn't a Grade
     return MetricResult(name, grade.score / 10, grade.reason)
 
 

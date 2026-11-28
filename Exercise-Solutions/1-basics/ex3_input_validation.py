@@ -27,8 +27,8 @@ def validate(state: TempState) -> dict:
 
 
 def route_after_validate(state: TempState) -> str:
-    # A router reads the state and returns the name of the next node.
-    return END if "error" in state else "convert"
+    # A router reads the state and returns a key; the mapping below turns it into a node.
+    return "error" if "error" in state else "ok"
 
 
 def convert(state: TempState) -> dict:
@@ -40,7 +40,8 @@ def main() -> None:
     graph.add_node("validate", validate)
     graph.add_node("convert", convert)
     graph.add_edge(START, "validate")
-    graph.add_conditional_edges("validate", route_after_validate, {"convert": "convert", END: END})
+    mapping = {"ok": "convert", "error": END}      # key from the router -> next node
+    graph.add_conditional_edges("validate", route_after_validate, mapping)
     graph.add_edge("convert", END)
     app = graph.compile()
 

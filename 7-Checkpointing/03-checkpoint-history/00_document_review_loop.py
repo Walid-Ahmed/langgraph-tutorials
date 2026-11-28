@@ -209,11 +209,7 @@ builder.add_node("finalize", finalize_document)
 
 builder.add_edge(START, "intake")
 builder.add_edge("intake", "analyze")
-builder.add_conditional_edges(
-    "analyze",
-    route_after_analysis,
-    {"revise": "revise", "finalize": "finalize"},
-)
+builder.add_conditional_edges("analyze", route_after_analysis)   # Literal names the two nodes
 builder.add_edge("revise", "analyze")  # loop back for re-analysis
 builder.add_edge("finalize", END)
 
@@ -234,6 +230,7 @@ plot_graph(
 #    actually executes at least one revise/analyze cycle.
 # ---------------------------------------------------------
 
+# RunnableConfig is just the type of a config dict.
 config: RunnableConfig = {"configurable": {"thread_id": "doc_review_001"}}
 
 initial_input: DocumentState = {

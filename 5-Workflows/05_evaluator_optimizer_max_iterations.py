@@ -108,7 +108,7 @@ def route_after_review(state: State) -> str:
     return "revise"
 
 
-def approve(state: State) -> dict:
+def send_reply(state: State) -> dict:
     return {"status": "approved"}
 
 
@@ -120,13 +120,13 @@ def escalate(state: State) -> dict:
 builder = StateGraph(State)
 builder.add_node("draft_reply", draft_reply)
 builder.add_node("review_reply", review_reply)
-builder.add_node("approve", approve)
+builder.add_node("send_reply", send_reply)
 builder.add_node("escalate", escalate)
 builder.add_edge(START, "draft_reply")
 builder.add_edge("draft_reply", "review_reply")
-mapping = {"approve": "approve", "revise": "draft_reply", "out_of_rounds": "escalate"}
+mapping = {"approve": "send_reply", "revise": "draft_reply", "out_of_rounds": "escalate"}
 builder.add_conditional_edges("review_reply", route_after_review, mapping)
-builder.add_edge("approve", END)
+builder.add_edge("send_reply", END)
 builder.add_edge("escalate", END)
 graph = builder.compile()
 

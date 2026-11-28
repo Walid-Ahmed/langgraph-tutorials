@@ -124,9 +124,8 @@ builder.add_node("approve", approve)
 builder.add_node("escalate", escalate)
 builder.add_edge(START, "draft_reply")
 builder.add_edge("draft_reply", "review_reply")
-builder.add_conditional_edges("review_reply", route_after_review,
-                              {"approve": "approve", "revise": "draft_reply",
-                               "out_of_rounds": "escalate"})
+mapping = {"approve": "approve", "revise": "draft_reply", "out_of_rounds": "escalate"}
+builder.add_conditional_edges("review_reply", route_after_review, mapping)
 builder.add_edge("approve", END)
 builder.add_edge("escalate", END)
 graph = builder.compile()

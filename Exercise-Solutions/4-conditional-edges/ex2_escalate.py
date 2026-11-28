@@ -53,9 +53,9 @@ graph.add_node("pass_node", pass_node)
 graph.add_node("escalate_node", escalate_node)          # NEW
 
 graph.add_edge(START, "grade_node")
-graph.add_conditional_edges("grade_node", route_after_grade,
-    {"pass_node": "pass_node", "retry_node": "retry_node",
-     "give_up": "escalate_node"})                       # CHANGED: was END
+mapping = {"pass_node": "pass_node", "retry_node": "retry_node",
+           "give_up": "escalate_node"}                  # CHANGED: was END
+graph.add_conditional_edges("grade_node", route_after_grade, mapping)
 graph.add_edge("retry_node", "grade_node")
 graph.add_edge("pass_node", END)
 graph.add_edge("escalate_node", END)                    # NEW

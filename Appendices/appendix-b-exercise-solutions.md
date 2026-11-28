@@ -390,7 +390,7 @@ graph.add_edge("escalate_node", END)                    # NEW
 Final State: {'answer': 'I am not sure. retrieval augmented', 'score': 60, 'attempts': 3, 'result': 'Needs a human (score 60 after 3 attempts)'}
 ```
 
-The router didn't change at all: it still returns the label `"give_up"`. Only the mapping decides what that label means, which is the payoff of labels from §4.4. The run now ends with a result a caller can act on, instead of a stale `"Retry needed"` that looks like the loop is still going.
+The router didn't change at all: it still returns the label `"give_up"`. Only the mapping decides what that label means, which is the payoff of keys from §4.3. The run now ends with a result a caller can act on, instead of a stale `"Retry needed"` that looks like the loop is still going.
 
 ### Exercise 4.3 — A real LLM grader
 

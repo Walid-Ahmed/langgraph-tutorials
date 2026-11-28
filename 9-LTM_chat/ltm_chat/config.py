@@ -1,8 +1,9 @@
 """Settings, and the chat models built from them.
 
 Everything configurable lives here, so there is exactly one file that knows
-which environment variables exist. Read them from a ``.env`` file in the
-project root (copy ``.env.example`` to get started).
+which environment variables exist. Read them from a ``.env`` file in this
+project folder (copy ``.env.example`` to get started) or, failing that, the
+companion repository's top-level ``.env``, the one every other chapter uses.
 
     settings = load_settings()
     model = get_chat_model(settings)
@@ -17,8 +18,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 from langchain_core.language_models import BaseChatModel
 
-# ltm_chat/config.py -> ltm_chat/ -> project root
+# ltm_chat/config.py -> ltm_chat/ -> project root (9-LTM_chat/) -> repository root
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = PROJECT_ROOT.parent
 
 
 class MissingAPIKeyError(RuntimeError):
@@ -49,8 +51,11 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    """Read the .env file and the environment into one Settings object."""
+    """Read the .env files and the environment into one Settings object."""
+    # override=False everywhere: a variable already set in the shell wins,
+    # then this project's .env, then the repository's top-level .env.
     load_dotenv(PROJECT_ROOT / ".env", override=False)
+    load_dotenv(REPO_ROOT / ".env", override=False)
 
     backend = os.getenv("LTM_BACKEND", "sqlite").strip().lower()
     if backend not in ("sqlite", "memory"):

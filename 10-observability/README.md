@@ -9,7 +9,7 @@
 - [`langsmith_basics.ipynb`](langsmith_basics.ipynb) — **the chapter's experiments** (book Listings 13.4–13.9): an auto-traced call, `@traceable`, tags and metadata, traced RAG, and a two-tool agent. Open it from this folder so `load_dotenv()` finds `10-observability/.env`; Jupyter is not in `requirements.txt` (`pip install notebook`)
 - [`04_research_assistant/`](04_research_assistant/) — the five-node Research Assistant from Chapter 13 (Listings 13.10–13.13), built with no tracing code: `tools.py`, `graph.py`, `run_traced.py`. Run `python 04_research_assistant/run_traced.py` from this folder; it uses this folder's `.env` plus `SERPER_API_KEY`.
 
-**Requires:** `OPENAI_API_KEY`, `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, and `LANGSMITH_PROJECT` in `10-observability/.env` for files 01–02 (copy [`.env.example`](.env.example)). File 03 uses a **complete** [`03_multi_tool_agent/.env`](03_multi_tool_agent/.env.example) only. The optional document pipeline uses a complete [`document_workflow/.env`](document_workflow/.env.example) (`LANGSMITH_PROJECT=document-workflow`). File 03 also uses OpenAI embeddings and optional `SERPER_API_KEY`. Install this folder's extras with `pip install -r requirements.txt`.
+**Requires:** `OPENAI_API_KEY`, `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, and `LANGSMITH_PROJECT` in `10-observability/.env` for files 01–02 (copy [`.env.example`](.env.example)). File 03 reads [`03_multi_tool_agent/.env`](03_multi_tool_agent/.env.example) first and the repository's top-level `.env` for anything missing. The optional document pipeline does the same with [`document_workflow/.env`](document_workflow/.env.example) (`LANGSMITH_PROJECT=document-workflow`). File 03 also uses OpenAI embeddings and optional `SERPER_API_KEY`. Install this folder's extras with `pip install -r requirements.txt`.
 
 Tutorials 1–9 taught you to *build* graphs. This one teaches you to *see* them run. With three environment variables, LangSmith records every graph invoke and nested LLM call — prompts, responses, tokens, latency — without adding tracing code to the nodes.
 
@@ -193,7 +193,7 @@ Without `SERPER_API_KEY`, `google_search` returns an error string instead of cra
 
 ## Optional: longer sequential pipeline (`document_workflow/`)
 
-[`document_workflow/graph.py`](document_workflow/graph.py) is a five-node document chain (`planner → document_reader → web_enricher → synthesizer → report_writer`). It is still a **workflow** you wired at build time, not `create_agent`. Tracing is env vars in **this package only**: copy [`document_workflow/.env.example`](document_workflow/.env.example) to `document_workflow/.env` and fill keys plus `LANGSMITH_PROJECT`. `graph.py` loads that one file.
+[`document_workflow/graph.py`](document_workflow/graph.py) is a five-node document chain (`planner → document_reader → web_enricher → synthesizer → report_writer`). It is still a **workflow** you wired at build time, not `create_agent`. Tracing is env vars in **this package only**: copy [`document_workflow/.env.example`](document_workflow/.env.example) to `document_workflow/.env` and fill keys plus `LANGSMITH_PROJECT`. `graph.py` loads that file, then the repository's top-level `.env` for any key it leaves out.
 
 Run from `10-observability/`:
 
@@ -207,7 +207,7 @@ That writes [`document_workflow/diagrams/document_workflow.png`](document_workfl
 
 ## Running It
 
-This folder loads `.env` from **here**, not the repo root. From `10-observability/`:
+These scripts load the nearest `.env`: this folder's if you made one, otherwise the repository's top-level `.env`. From `10-observability/`:
 
 ```bash
 pip install -r requirements.txt

@@ -1,4 +1,4 @@
-# 00_resume_after_failure.py: a crashed run resumes from its last checkpoint (Chapter 9, section 9.8).
+# 00_resume_after_failure.py: a crashed run resumes from its last checkpoint (Chapter 9, section 9.7).
 # step_two fails on its first call; invoke(None, config) picks up at step_two without re-running step_one.
 # No API key needed. Run from the repository root:
 #   python "7-Checkpointing/04-resume-after-failure/00_resume_after_failure.py"

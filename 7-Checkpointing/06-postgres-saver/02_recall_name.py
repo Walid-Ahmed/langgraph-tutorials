@@ -1,5 +1,5 @@
-# 02_recall_name.py: a new process recalls the saved thread (Chapter 9, section 9.10).
-# Section 9.4's chatbot with a PostgresSaver; the thread_id is the only link between the two scripts.
+# 02_recall_name.py: a new process recalls the saved thread (Chapter 9, section 9.9).
+# Section 9.3's chatbot with a PostgresSaver; the thread_id is the only link between the two scripts.
 # Needs OPENAI_API_KEY and DB_URI in .env, and the tables from 00_setup_tables.py. Run from the repository root:
 #   python "7-Checkpointing/06-postgres-saver/02_recall_name.py"
 

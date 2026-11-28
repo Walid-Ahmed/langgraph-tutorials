@@ -1,4 +1,4 @@
-# 02_memory_saver.py: the same chatbot with a MemorySaver and a thread_id remembers (Chapter 9, section 9.4).
+# 02_memory_saver.py: the same chatbot with a MemorySaver and a thread_id remembers (Chapter 9, section 9.3).
 # Three lines differ from 01_no_memory.py: the saver, compile(checkpointer=...), and the config.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "7-Checkpointing/02-memory-saver/02_memory_saver.py"

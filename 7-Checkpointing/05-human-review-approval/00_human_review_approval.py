@@ -1,4 +1,4 @@
-# 00_human_review_approval.py: a human approval gate with interrupt_before and update_state (Chapter 9, section 9.9).
+# 00_human_review_approval.py: a human approval gate with interrupt_before and update_state (Chapter 9, section 9.8).
 # An LLM drafts, the graph pauses before review_decision, you approve or reject in the terminal, and the run resumes.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "7-Checkpointing/05-human-review-approval/00_human_review_approval.py"

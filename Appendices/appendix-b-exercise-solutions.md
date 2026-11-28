@@ -998,7 +998,7 @@ Run 2: count = 1      (was 2)
 Run 3: count = 1      (was 3)
 ```
 
-The checkpoint *is* restored, and then your input is applied as an update on top of it, like any node's return. `count` has no reducer, so the default rule applies: the new value overwrites. You reset it to 0, and `increment` makes it 1 every time. That is §9.5's seam: **the checkpointer restores the state; your input is then merged into it with the same reducers as any node's write.** For `messages` (with `add_messages`) the new message appends, which is why the chatbot seemed to "just remember".
+The checkpoint *is* restored, and then your input is applied as an update on top of it, like any node's return. `count` has no reducer, so the default rule applies: the new value overwrites. You reset it to 0, and `increment` makes it 1 every time. That is §9.4's seam: **the checkpointer restores the state; your input is then merged into it with the same reducers as any node's write.** For `messages` (with `add_messages`) the new message appends, which is why the chatbot seemed to "just remember".
 
 ### Exercise 9.4 — Survive a restart
 

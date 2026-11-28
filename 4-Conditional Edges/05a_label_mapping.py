@@ -1,23 +1,7 @@
-# Step 5a in 4-Conditional Edges: a router that returns labels, not node names.
-#
-# This script grades an answer with a keyword check, and its router returns
-# the abstract labels "good" or "bad". The mapping passed to
-# add_conditional_edges decides which node each label means. The graph is
-# built twice with two different mappings and the SAME router.
-#
-# Why this matters:
-# - In 05_conditional_edges.py the router returned node names, so the mapping
-#   looked redundant. Here it does real work: the decision ("is it good?")
-#   and the wiring ("where does good go?") live in different places.
-# - Repointing "bad" from retry_node to review_node changes one dictionary
-#   entry. The router is not touched.
-# - It does NOT call a model, so no API key is needed.
-#
-# Before you run this:
-# 1. pip install -r requirements.txt   (only langgraph is used; no API key)
-#
-# Run it from the repository root with:
-#    python "4-Conditional Edges/05a_label_mapping.py"
+# 05a_label_mapping.py: a router that returns labels, not node names (Chapter 4, Listing 4.2).
+# The same router is wired twice; only the mapping decides where "bad" goes.
+# No API key needed. Run from the repository root:
+#   python "4-Conditional Edges/05a_label_mapping.py"
 
 from typing_extensions import TypedDict
 
@@ -67,8 +51,10 @@ if __name__ == "__main__":
     weak_answer = {"answer": "I am not sure.", "score": 0, "result": ""}
 
     first = build({"good": "pass_node", "bad": "retry_node"})
-    print("bad -> retry_node :", first.invoke(weak_answer)["result"])
+    first_result = first.invoke(weak_answer)
+    print("bad -> retry_node :", first_result["result"])
 
     # Same router, one dictionary entry changed.
     second = build({"good": "pass_node", "bad": "review_node"})
-    print("bad -> review_node:", second.invoke(weak_answer)["result"])
+    second_result = second.invoke(weak_answer)
+    print("bad -> review_node:", second_result["result"])

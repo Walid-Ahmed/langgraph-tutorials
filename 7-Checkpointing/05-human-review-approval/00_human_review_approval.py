@@ -1,18 +1,6 @@
-# Demonstrates human-in-the-loop checkpointing with approval routing:
-# an LLM creates a draft, the graph pauses before a review_decision node,
-# the user reviews the actual draft outside the graph in the terminal,
-# then update_state() saves that decision before invoke(None, config) resumes.
-#
-# Learning sequence:
-#   1. invoke(input, config) runs until the interrupt and saves a checkpoint.
-#   2. Plain Python shows the saved draft and asks the human what to do.
-#   3. update_state(config, decision) writes that decision into the checkpoint.
-#   4. invoke(None, config) reloads the same thread and continues from the pause.
-#
-# The human input is intentionally collected OUTSIDE the graph. The graph is
-# paused while the person reviews the draft; no graph node is waiting on input().
-#
-# Run from the repository root (requires OPENAI_API_KEY in .env or the shell):
+# 00_human_review_approval.py: a human approval gate with interrupt_before and update_state (Chapter 9, section 9.9).
+# An LLM drafts, the graph pauses before review_decision, you approve or reject in the terminal, and the run resumes.
+# Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "7-Checkpointing/05-human-review-approval/00_human_review_approval.py"
 
 import sys
@@ -189,43 +177,23 @@ def main() -> None:
     user_request = ask_for_request()
 
     phase_banner(2, "INVOKE #1 — RUN UNTIL INTERRUPT")
-    # INVOKE #1:
-    # Start the graph normally. It runs create_draft, saves the generated
-    # draft in the checkpoint, then pauses BEFORE review_decision because
-    # we compiled with interrupt_before=["review_decision"].
-    result = graph.invoke(
-        {
-            "request": user_request,
-            "draft": "",
-            "approved": False,
-            "feedback": "",
-            "final": "",
-        },
-        config,
-    )
-
+    # 1. Run until the interrupt. create_draft runs; the graph freezes and checkpoints.
+    initial_state = {"request": user_request, "draft": "", "approved": False,
+                     "feedback": "", "final": ""}
+    result = graph.invoke(initial_state, config)
     step_print("⏸️", "PAUSED", "Graph frozen before the review decision node.")
 
     phase_banner(3, "OUTSIDE THE GRAPH — USER REVIEWS THE ACTUAL DRAFT")
-    # OUTSIDE THE GRAPH:
-    # LangGraph is not running here. The saved checkpoint contains the draft,
-    # and regular Python code shows it to the user and collects a decision.
-    # This is the human-in-the-loop part: the human reacts to the actual
-    # generated draft, not to a guessed draft before the graph starts.
+    # 2. OUTSIDE the graph, ordinary Python shows the ACTUAL draft and asks the human.
     decision_update = ask_for_review_decision(result["draft"])
 
-    # update_state() edits the saved checkpoint for this thread. It adds the
-    # user's approval/feedback so the graph can use those values when resumed.
+    # 3. Write the human's decision into the saved checkpoint.
     graph.update_state(config, decision_update)
     print(f"   Saved approved: {decision_update['approved']}")
     print(f"   Saved feedback: {decision_update['feedback']!r}")
 
     phase_banner(4, "INVOKE #2 — RESUME FROM CHECKPOINT")
-    print("   Resuming graph with invoke(None, config)...")
-    # INVOKE #2:
-    # input=None means "do not start from START with new input."
-    # The same thread_id in config tells LangGraph to load the paused
-    # checkpoint and continue at review_decision.
+    # 4. Resume. review_decision reads `approved`; the router sends it to finalize or revise.
     final_state = graph.invoke(None, config)
 
     routed_to = "finalize" if decision_update["approved"] else "revise"

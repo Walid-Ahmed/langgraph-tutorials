@@ -9,7 +9,15 @@ def plot_graph(app, output_path="graph.png", *, print_mermaid=True):
         print("\n--- Mermaid Graph ---")
         print(app.get_graph().draw_mermaid())
 
-    png_bytes = app.get_graph().draw_mermaid_png()
+    # Rendering the PNG calls the public mermaid.ink service. Offline, or behind
+    # a firewall, that call fails; the diagram is a convenience, so warn and let
+    # the tutorial keep running instead of crashing before its real output.
+    try:
+        png_bytes = app.get_graph().draw_mermaid_png()
+    except Exception as error:  # network errors surface as several exception types
+        print(f"(Graph image skipped: could not render PNG - {type(error).__name__})")
+        return
+
     with open(output_path, "wb") as f:
         f.write(png_bytes)
 

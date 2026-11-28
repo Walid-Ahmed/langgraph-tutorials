@@ -9,7 +9,7 @@ from langgraph.graph import StateGraph, START, END
 
 class StateWithoutReducer(TypedDict):
     count: int
-    animals: list[str]
+    animals: list[str]                # a list whose items are all strings (str)
 
 
 def node_to_update(state: StateWithoutReducer) -> dict:

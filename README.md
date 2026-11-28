@@ -31,11 +31,13 @@ TAVILY_API_KEY=your_tavily_key_here
 
 Tutorial 10 reads its LangSmith keys from `10-observability/.env` (see its README). Tutorials 7 and 8 have optional PostgreSQL examples; set up the database once with [`13-Postgres-Setup/`](13-Postgres-Setup/README.md) and add its `DB_URI` to the root `.env`.
 
-Then run the first example, always from the repo root:
+Then run the first example (the book's Listing 1.1), always from the repo root:
 
 ```bash
-python "1-Langgraph basics/00_simple_graph.py"
+python "1-Langgraph basics/hello_langgraph.py"
 ```
+
+It prints `{'email': 'Lunch Tue?', 'kind': 'meeting'}`.
 
 ## Reading Along With the Book
 
@@ -43,7 +45,7 @@ The folder numbers follow the order the tutorials were written, not the book's c
 
 | Book chapter | Repo folder | Exercise solutions |
 |---|---|---|
-| 1. Why LangGraph? | none (concepts only) | pencil and paper, Appendix B |
+| 1. Why LangGraph? | [`1-Langgraph basics/hello_langgraph.py`](1-Langgraph%20basics/hello_langgraph.py) (Listing 1.1) | pencil and paper, Appendix B |
 | 2. Your First Graph | [`1-Langgraph basics/`](1-Langgraph%20basics/) | [`Exercise-Solutions/1-basics/`](Exercise-Solutions/1-basics/) |
 | 3. Reducers and Chat History | [`2-Reducer/`](2-Reducer/) and [`3_LLM_Messages/`](3_LLM_Messages/) | [`2-reducers/`](Exercise-Solutions/2-reducers/), [`3-llm-messages/`](Exercise-Solutions/3-llm-messages/) |
 | 4. Conditional Edges | [`4-Conditional Edges/`](4-Conditional%20Edges/) | [`4-conditional-edges/`](Exercise-Solutions/4-conditional-edges/) |
@@ -104,7 +106,7 @@ flowchart TD
 
 | # | Folder | What you learn | Needs |
 |---|---|---|---|
-| 1 | [`1-Langgraph basics/`](1-Langgraph%20basics/) | The smallest graph: state, node, edge, compile, invoke | — |
+| 1 | [`1-Langgraph basics/`](1-Langgraph%20basics/) | The smallest graph (book Chapters 1-2): state, node, edge, compile, invoke | — |
 | 2 | [`2-Reducer/`](2-Reducer/) | How reducers preserve or combine state updates | — |
 | 3 | [`3_LLM_Messages/`](3_LLM_Messages/) | Chat history in graph state | OpenAI |
 | 4 | [`4-Conditional Edges/`](4-Conditional%20Edges/) | Routing to different nodes | — |

@@ -37,7 +37,7 @@ Then run the first example (the book's Listing 1.1), always from the repo root:
 python "1-Langgraph basics/hello_langgraph.py"
 ```
 
-It prints `{'email': 'Lunch Tue?', 'kind': 'meeting'}`, then the graph as Mermaid text.
+It prints `{'email': 'Lunch Tue?', 'kind': 'meeting'}`.
 
 ## Reading Along With the Book
 

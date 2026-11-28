@@ -17,14 +17,16 @@ load_dotenv()
 model = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
 
-@dataclass
+@dataclass                # a small class that only holds fields; Python writes __init__ for us
 class Context:
     user_id: str          # identifies a PERSON, not a conversation
 
 
+# Runtime[Context]: the runtime LangGraph passes in, carrying our Context and the Store.
 def chat(state: MessagesState, runtime: Runtime[Context]) -> dict:
     namespace = (runtime.context.user_id, "memories")    # this user's folder
     saved = runtime.store.get(namespace, "user_details")
+    # One-line if/else: the saved text if there is an item, otherwise a placeholder.
     profile = saved.value["memory"] if saved else "No existing user details found."
 
     system = SystemMessage(
@@ -40,6 +42,7 @@ def update_memory(state: MessagesState, runtime: Runtime[Context]) -> dict:
     saved = runtime.store.get(namespace, "user_details")
     profile = saved.value["memory"] if saved else "No existing user details found."
 
+    # The newest HumanMessage: walk the list backwards and take the first match.
     latest = next(m for m in reversed(state["messages"]) if isinstance(m, HumanMessage))
     prompt = SystemMessage(
         f"Maintain a concise bulleted user profile.\n\nCURRENT PROFILE:\n{profile}\n\n"

@@ -1,33 +1,7 @@
-# Run from the repository root:
+# 00_interrupt_inside_node.py: pause inside a node with interrupt(), resume with Command(resume=...) (Chapter 9, section 9.9).
+# A draft is rejected once with feedback, revised, then approved. No model call.
+# No API key needed. Run from the repository root:
 #   python "7-Checkpointing/05-dynamic-interrupt/00_interrupt_inside_node.py"
-#
-# What it does:
-#   Drafts a short email, then pauses INSIDE the human_review node with
-#   interrupt(). The caller sees the draft, answers with Command(resume=...),
-#   and the graph continues from the same node: the first answer rejects the
-#   draft with feedback, the second approves the revised one.
-#
-# What it demonstrates (Chapter 9 — human-in-the-loop, the dynamic pause):
-#   - interrupt(payload) pauses a run from inside a node and hands payload to the caller
-#   - Command(resume=value) continues the run; interrupt() returns that value
-#   - on resume the paused node runs again FROM ITS FIRST LINE, so code before
-#     interrupt() runs twice (the print below shows it)
-#   - interrupt() needs a checkpointer and a thread_id, like interrupt_before
-#
-# Prerequisites:
-#   None beyond requirements.txt. No model call, no API key.
-#
-# Expected output:
-#   create_draft ran
-#   human_review started
-#   Paused with: {'question': 'Approve this draft?', 'draft': 'Hi Sam, the Q3 report is attached.'}
-#   human_review started
-#   revise ran
-#   human_review started
-#   Paused with: {'question': 'Approve this draft?', 'draft': 'Hi Sam, the Q3 report is attached. Comments are due Friday.'}
-#   human_review started
-#   finalize ran
-#   Final draft: Hi Sam, the Q3 report is attached. Comments are due Friday.
 
 from typing import TypedDict
 
@@ -60,8 +34,7 @@ def route_after_review(state: State) -> str:
 
 
 def revise(state: State) -> dict:
-    print("revise ran")
-    # A real graph would ask a model to rewrite; appending the note keeps the demo key-free.
+    print("revise ran")                     # a real graph would ask a model to rewrite
     return {"draft": f"{state['draft']} {state['feedback']}"}
 
 
@@ -86,15 +59,17 @@ graph = builder.compile(checkpointer=MemorySaver())   # interrupt() needs a chec
 config = {"configurable": {"thread_id": "dynamic-interrupt-demo"}}
 
 # 1. Run until the node calls interrupt().
-result = graph.invoke({"draft": "", "approved": False, "feedback": ""}, config)
+initial_state = {"draft": "", "approved": False, "feedback": ""}
+result = graph.invoke(initial_state, config)
 print("Paused with:", result["__interrupt__"][0].value)
 
 # 2. Reject with feedback. The run resumes inside human_review, routes to revise,
 #    and pauses again when the revised draft comes back for review.
-result = graph.invoke(Command(resume={"approved": False,
-                                      "feedback": "Comments are due Friday."}), config)
+rejection = Command(resume={"approved": False, "feedback": "Comments are due Friday."})
+result = graph.invoke(rejection, config)
 print("Paused with:", result["__interrupt__"][0].value)
 
 # 3. Approve. This time the router sends the run to finalize and END.
-result = graph.invoke(Command(resume={"approved": True}), config)
+approval = Command(resume={"approved": True})
+result = graph.invoke(approval, config)
 print("Final draft:", result["draft"])

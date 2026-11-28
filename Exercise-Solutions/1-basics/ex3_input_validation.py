@@ -44,8 +44,13 @@ def main() -> None:
     graph.add_edge("convert", END)
     app = graph.compile()
 
-    print("celsius=25   ->", app.invoke({"celsius": 25}))
-    print("celsius=-300 ->", app.invoke({"celsius": -300}))
+    valid_state = {"celsius": 25}
+    valid_result = app.invoke(valid_state)
+    print("celsius=25   ->", valid_result)
+
+    invalid_state = {"celsius": -300}
+    invalid_result = app.invoke(invalid_state)
+    print("celsius=-300 ->", invalid_result)
 
 
 if __name__ == "__main__":

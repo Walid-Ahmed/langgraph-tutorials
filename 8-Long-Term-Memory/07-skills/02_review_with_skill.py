@@ -12,8 +12,8 @@ from langchain.chat_models import init_chat_model
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 
-HERE = Path(__file__).resolve().parent
-load_dotenv(HERE.parents[1] / ".env")
+HERE = Path(__file__).resolve().parent             # the folder this script lives in
+load_dotenv(HERE.parents[1] / ".env")               # two folders up: the repository root
 
 model = init_chat_model("openai:gpt-4o-mini", temperature=0)
 

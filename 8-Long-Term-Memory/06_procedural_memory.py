@@ -96,7 +96,7 @@ def learn_from_feedback(user_id: str, question: str, answer: str, feedback: str)
     proposed = optimizer.invoke(optimizer_input)
 
     updated = []
-    for old, new in zip(prompts, proposed):
+    for old, new in zip(prompts, proposed):  # zip pairs each current section with its proposal
         if new["prompt"] != old["prompt"]:
             key = SECTION_SPECS[old["name"]]["key"]
             store.put(instructions_namespace(user_id), key,

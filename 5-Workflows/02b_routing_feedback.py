@@ -1,29 +1,7 @@
-# Run from the repository root:
+# 02b_routing_feedback.py: classify customer feedback with structured output, then route (Chapter 5, section 5.4).
+# One classifier, three specialist nodes, and a router that reads the category from state.
+# Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "5-Workflows/02b_routing_feedback.py"
-#
-# What it does:
-#   Triages customer feedback. A classifier node asks the LLM to label each
-#   piece of feedback "positive", "negative", or "neutral" (structured output),
-#   and a conditional edge dispatches it to the matching reply node.
-#
-# What it demonstrates (Chapter 5, §5.4 — Routing):
-#   - with_structured_output + a Literal schema, so the label is guaranteed
-#     to be one of three values and never free text
-#   - the node/router split: the LLM call lives in a node and writes its
-#     label into state; a plain-Python router reads that label
-#   - a complete routing graph: START -> classify -> one of three -> END
-#
-# Prerequisites:
-#   - pip install -r requirements.txt   (langgraph, langchain-openai, python-dotenv)
-#   - OPENAI_API_KEY in the repo-root .env file (Appendix A)
-#
-# Expected output (labels are stable at temperature=0; see the book for a full run):
-#   Great service, the order arrived a day early!
-#     -> positive: Thank you for the kind words! ...
-#   The app keeps crashing when I try to pay.
-#     -> negative: We're sorry to hear that. ...
-#   I changed my delivery address last week.
-#     -> neutral: Thanks for your feedback. ...
 
 from typing import Literal
 
@@ -38,7 +16,6 @@ load_dotenv()
 
 
 # 1. The structured-output schema: the "form" the classifier must fill in.
-#    Literal makes any label outside these three impossible.
 class FeedbackCategory(BaseModel):
     category: Literal["positive", "negative", "neutral"] = Field(
         description="The category of the customer feedback"
@@ -52,13 +29,12 @@ class State(TypedDict):
     response: str       # written by exactly one specialist node
 
 
-# 3. temperature=0 so the same feedback gets the same label run after run.
+# 3. temperature=0: a classification is a decision, not creative writing.
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 structured_llm = llm.with_structured_output(FeedbackCategory)
 
 
-# 4. The classifier NODE: the only LLM call in the graph. Its judgment is
-#    written into state, so it can be logged, inspected, and tested.
+# 4. The classifier NODE: the only LLM call in the graph.
 def classify_feedback(state: State) -> dict:
     result = structured_llm.invoke([
         HumanMessage(content=f"Classify this customer feedback: {state['feedback']}")
@@ -66,7 +42,7 @@ def classify_feedback(state: State) -> dict:
     return {"category": result.category}
 
 
-# 5. The specialist nodes: one per category. Each returns only its own field.
+# 5. The specialist nodes: one per category, each writing only `response`.
 def positive_node(state: State) -> dict:
     return {"response": "Thank you for the kind words! We're happy you had a good experience. 😊"}
 
@@ -79,8 +55,7 @@ def neutral_node(state: State) -> dict:
     return {"response": "Thanks for your feedback. We'll take it into consideration."}
 
 
-# 6. The ROUTER: pure Python, no LLM. It reads the label and names the next node.
-#    The Literal return type also tells LangGraph every possible destination.
+# 6. The ROUTER: pure Python, no LLM. Reads the label, names the next node.
 def route(state: State) -> Literal["positive_node", "negative_node", "neutral_node"]:
     if state["category"] == "positive":
         return "positive_node"
@@ -109,21 +84,20 @@ builder.add_conditional_edges(
     },
 )
 
-# Every branch needs its own exit (Chapter 4's classic wiring bug).
-builder.add_edge("positive_node", END)
+builder.add_edge("positive_node", END)      # every branch needs its own exit
 builder.add_edge("negative_node", END)
 builder.add_edge("neutral_node", END)
 
 graph = builder.compile()
 
 
-if __name__ == "__main__":
-    samples = [
-        "Great service, the order arrived a day early!",
-        "The app keeps crashing when I try to pay.",
-        "I changed my delivery address last week.",
-    ]
-    for text in samples:
-        result = graph.invoke({"feedback": text})
-        print(text)
-        print(f"  -> {result['category']}: {result['response']}")
+samples = [
+    "Great service, the order arrived a day early!",
+    "The app keeps crashing when I try to pay.",
+    "I changed my delivery address last week.",
+]
+for text in samples:
+    initial_state = {"feedback": text}
+    result = graph.invoke(initial_state)
+    print(text)
+    print(f"  -> {result['category']}: {result['response']}")

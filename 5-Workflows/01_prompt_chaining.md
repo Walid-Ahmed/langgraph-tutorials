@@ -223,9 +223,9 @@ def format_output(state: ContentState) -> dict:
 The final node formats the improved content as HTML.
 
 ```python
-graph_builder.add_edge("generate_draft", "fact_check")
-graph_builder.add_edge("fact_check", "improve_content")
-graph_builder.add_edge("improve_content", "format_output")
+builder.add_edge("generate_draft", "fact_check")
+builder.add_edge("fact_check", "improve_content")
+builder.add_edge("improve_content", "format_output")
 ```
 
 These normal edges create the chain. There is no branching here: every step always runs in order.

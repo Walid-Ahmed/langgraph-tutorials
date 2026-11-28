@@ -87,6 +87,7 @@ def draft_reply(state: State) -> dict:
                    f"A reviewer asked for these changes:\n{state['critique']}\n\n"
                    "Rewrite the reply, keeping what was fine and fixing what was asked.")
     reply = llm.invoke(prompt)
+    # reply.text is the reply as a plain string (reply.content works too here).
     print(f"[round {state.get('rounds', 0) + 1}] draft: {len(reply.text.split())} words")
     return {"draft": reply.text}
 
@@ -128,5 +129,6 @@ COMPLAINT = ("I was charged twice for my March subscription, and nobody has answ
 if __name__ == "__main__":
     plot_graph(graph, output_path=str(Path(__file__).parent / "diagrams" / "05_evaluator_optimizer_graph.png"),
                print_mermaid=False)
-    result = graph.invoke({"complaint": COMPLAINT, "rounds": 0})  # type: ignore[arg-type]
+    initial_state = {"complaint": COMPLAINT, "rounds": 0}
+    result = graph.invoke(initial_state)  # type: ignore[arg-type]
     print(f"\nApproved after {result['rounds']} round(s):\n\n{result['draft']}")

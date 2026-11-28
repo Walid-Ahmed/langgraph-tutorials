@@ -1,4 +1,4 @@
-# 05a_label_mapping.py: a router that returns labels, not node names (Chapter 4, Listing 4.2).
+# 05a_label_mapping.py: a router that returns keys, not node names (Chapter 4, Listing 4.2).
 # The same router is wired twice; only the mapping decides where "bad" goes.
 # No API key needed. Run from the repository root:
 #   python "4-Conditional Edges/05a_label_mapping.py"
@@ -42,7 +42,7 @@ def build(mapping: dict[str, str]):          # a dict whose keys and values are 
         graph.add_node(node.__name__, node)        # __name__ is the function's own name, e.g. "pass_node"
         graph.add_edge(node.__name__, END)
     graph.add_edge(START, "grade_node")
-    # The mapping is the only place a label meets a node name.
+    # The mapping is the only place a key meets a node name.
     graph.add_conditional_edges("grade_node", route_after_grade, mapping)
     return graph.compile()
 

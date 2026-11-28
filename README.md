@@ -96,7 +96,7 @@ flowchart TD
     F --> G["7. Checkpointing"]
     G --> H["8. Long-Term Memory"]
     H --> R["9. Agentic RAG"]
-    R --> I["9. Email Assistant"]
+    R --> I["9. LTM Chat (Capstone)"]
     I --> K["10. Observability"]
     K --> L["11. Guardrails"]
     L --> M["12. Evaluation"]

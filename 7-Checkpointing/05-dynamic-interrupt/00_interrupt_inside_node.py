@@ -3,7 +3,7 @@
 # No API key needed. Run from the repository root:
 #   python "7-Checkpointing/05-dynamic-interrupt/00_interrupt_inside_node.py"
 
-from typing import TypedDict
+from typing import Literal, TypedDict
 
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
@@ -29,7 +29,7 @@ def human_review(state: State) -> dict:
     return {"approved": decision["approved"], "feedback": decision.get("feedback", "")}
 
 
-def route_after_review(state: State) -> str:
+def route_after_review(state: State) -> Literal["finalize", "revise"]:
     return "finalize" if state["approved"] else "revise"
 
 
@@ -50,8 +50,7 @@ builder.add_node("revise", revise)
 builder.add_node("finalize", finalize)
 builder.add_edge(START, "create_draft")
 builder.add_edge("create_draft", "human_review")
-mapping = {"finalize": "finalize", "revise": "revise"}   # key from the router -> next node
-builder.add_conditional_edges("human_review", route_after_review, mapping)
+builder.add_conditional_edges("human_review", route_after_review)   # returns node names
 builder.add_edge("revise", "human_review")        # every revision goes back for review
 builder.add_edge("finalize", END)
 

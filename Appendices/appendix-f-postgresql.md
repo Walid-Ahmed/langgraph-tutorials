@@ -373,7 +373,7 @@ import psycopg
 from dotenv import load_dotenv
 
 load_dotenv()
-DB_URI = os.environ["DB_URI"]
+DB_URI = os.environ["DB_URI"]   # KeyError naming the variable if it is missing
 
 with psycopg.connect(DB_URI) as conn:
     with conn.cursor() as cur:

@@ -26,9 +26,9 @@ class Context:
 
 class MemoryUpdate(BaseModel):
     """New facts explicitly stated by the user in the latest message."""
-    name: str | None = None
+    name: str | None = None                             # a string, or None when not mentioned
     role: str | None = None
-    preferences: list[str] = Field(default_factory=list)
+    preferences: list[str] = Field(default_factory=list)  # a fresh empty list for each update
     goals: list[str] = Field(default_factory=list)
 
 
@@ -58,6 +58,8 @@ def update_memory(state: MessagesState, runtime: Runtime[Context]) -> dict:
     if update.name: merged["name"] = update.name
     if update.role: merged["role"] = update.role
     for field in ("preferences", "goals"):        # union, de-duplicated, order-preserving
+        # getattr(update, field) reads update.preferences or update.goals by name;
+        # dict.fromkeys(...) drops repeats but keeps the first-seen order.
         combined = list(dict.fromkeys([*merged.get(field, []), *getattr(update, field)]))
         if combined: merged[field] = combined
 

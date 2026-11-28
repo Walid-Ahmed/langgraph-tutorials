@@ -68,9 +68,11 @@ def recall_facts(request: ModelRequest) -> str:
     user_id = get_config()["configurable"]["langgraph_user_id"]
     # Search with what the user just asked; on a tool lap the last message is a
     # ToolMessage, so look back for the most recent human turn.
+    # next(..., "") returns "" instead of raising an error when no human message is found.
     question = next((m.content for m in reversed(request.messages) if m.type == "human"), "")
     found = store.search(facts_namespace(user_id), query=question, limit=5)
     print(f"  [memory] recalled {len(found)} fact(s) for {user_id}")
+    # One "- fact" line per item; `or` supplies a placeholder when the joined text is empty.
     facts = "\n".join(f"- {item.value['content']}" for item in found) or "- (nothing saved yet)"
     return f"{SYSTEM_PROMPT}\n\nWhat you know about this user:\n{facts}"
 

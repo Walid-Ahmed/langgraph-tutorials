@@ -2,7 +2,7 @@
 
 > **In this appendix**
 > - Why an agent needs a database at all, and the *two* different jobs PostgreSQL does for LangGraph
-> - Installing the server on macOS, Windows, and Linux — and confirming it actually runs
+> - Installing the server on macOS, Windows, and Linux, and confirming it actually runs
 > - Installing pgAdmin and pointing it at your server
 > - The mental model that makes every later error message readable: **server → database → role**
 > - Creating a database and a login role, then a table of your own with `INSERT` / `SELECT` / `UPDATE` / `DELETE`
@@ -10,9 +10,9 @@
 > - Proving the connection from Python with `psycopg`, and the one-time `.setup()` call
 > - The four failures that account for most wasted evenings: port conflicts, authentication, "database does not exist", and connection exhaustion
 
-Chapter 9 ended with a one-line swap: change `MemorySaver` for `PostgresSaver` and your agent's memory survives a restart. Chapter 10 made the same swap for the Store. Both chapters deliberately waved a hand at the part that is not one line — *there has to be a PostgreSQL server, with a database and a role and tables, before either swap does anything but raise an exception.*
+Chapter 9 ended with a one-line swap: change `MemorySaver` for `PostgresSaver` and your agent's memory survives a restart. Chapter 10 made the same swap for the Store. Both chapters deliberately waved a hand at the part that is not one line: *there has to be a PostgreSQL server, with a database and a role and tables, before either swap does anything but raise an exception.*
 
-This appendix is that part. It is operational rather than conceptual, which is exactly why it lives back here instead of interrupting the ideas. Work through it once, on the machine you actually develop on, and every Postgres-backed example in the book — Chapter 9's durable checkpointer, Chapter 10's durable Store, and the deployed capstone of Chapter 17 — will run. You do not need to read it in order; if you already have a server, skip to F.5.
+This appendix is that part. It is operational rather than conceptual, which is exactly why it lives back here instead of interrupting the ideas. Work through it once, on the machine you actually develop on, and every Postgres-backed example in the book (Chapter 9's durable checkpointer, Chapter 10's durable Store, and the deployed capstone of Chapter 17) will run. You do not need to read it in order; if you already have a server, skip to F.5.
 
 One reassurance before we start. PostgreSQL has a reputation for being heavy, and it is a genuinely large piece of software. But nothing in this book uses more than a fraction of it: you need a server that stays running, one database, one role that may log in, and the ability to read a connection string. That is a couple of hours of setup once, and then it is invisible.
 
@@ -29,7 +29,7 @@ It is worth being precise about *why* the database is there, because LangGraph u
 | **Question it answers** | "what was happening in *this* conversation?" | "what do I know about *this user*, across all their conversations?" |
 | **Analogy** | the conversation, saved after every step | notes about the person, kept between conversations |
 
-They are separate objects with separate tables, and a real agent usually runs both. Critically, **they can share one database and one connection string** — which is what Figure F.1 shows, and what this appendix sets you up for.
+They are separate objects with separate tables, and a real agent usually runs both. Critically, **they can share one database and one connection string**, which is what Figure F.1 shows, and what this appendix sets you up for.
 
 ![A compiled graph reaching one PostgreSQL database through two adapters: PostgresSaver writing checkpoint tables and PostgresStore writing store tables, both using the same connection string.](figures/appendix-f/fig-f-1-two-adapters.png)
 
@@ -43,7 +43,7 @@ They are separate objects with separate tables, and a real agent usually runs bo
 
 You are installing three things at once, whichever route you take, and it helps to know their names because error messages use them:
 
-- **The server** (also called the *cluster* or *postmaster*) — the long-running process that owns your data and listens on a port.
+- **The server** (also called the *cluster* or *postmaster*): the long-running process that owns your data and listens on a port.
 - **`psql`** — the command-line client. Small, unglamorous, and the fastest way to find out what is actually true.
 - **Client libraries** that `psycopg` may build against.
 
@@ -83,7 +83,7 @@ source ~/.zshrc
 psql --version
 ```
 
-Homebrew creates a superuser role named after your macOS username and a database of the same name. That is why `psql` with no arguments often "just works" on a Mac and fails on Linux — a difference worth remembering when you hit F.9.
+Homebrew creates a superuser role named after your macOS username and a database of the same name. That is why `psql` with no arguments often "just works" on a Mac and fails on Linux, a difference worth remembering when you hit F.9.
 
 ### Windows
 
@@ -135,7 +135,7 @@ psql (PostgreSQL) 17.4
 psql -h localhost -p 5432 -U postgres -d postgres -c "SELECT version();"
 ```
 
-If that prints a version banner, you have a running server and the rest of this appendix is bookkeeping. If it does not, jump to F.9 — the error text will name your problem.
+If that prints a version banner, you have a running server and the rest of this appendix is bookkeeping. If it does not, jump to F.9: the error text will name your problem.
 
 ---
 
@@ -150,7 +150,7 @@ Almost every confusing PostgreSQL message becomes obvious once you hold three ne
 - A **server** is one installation listening on one port. Everything else lives inside it.
 - A **database** is an isolated collection of tables. A connection names exactly one, and you cannot query across two of them in a single connection. This is the unit `langgraph_stm` in our connection string refers to.
 - A **schema** is a namespace for tables inside a database. Every database gets one called `public`, and unless you say otherwise your tables land there.
-- A **role** is a user or a group — PostgreSQL makes no distinction. Roles live on the *server*, shared by every database on it.
+- A **role** is a user or a group; PostgreSQL makes no distinction. Roles live on the *server*, shared by every database on it.
 
 That last point is the one that catches people. Creating a role does not grant it access to anything; letting it into a database is a separate `GRANT`. "Role does not exist" and "permission denied for database" are therefore two different failures with two different fixes.
 
@@ -164,7 +164,7 @@ Install it from `pgadmin.org` (macOS and Linux), then connect it to your server:
 
 1. On first launch pgAdmin asks you to set a **master password**. This protects pgAdmin's own saved-credentials file. It is *not* your PostgreSQL password and does not have to match it.
 2. In the browser tree on the left, right-click **Servers → Register → Server…**
-3. On the **General** tab, give it any name you like — `local` is fine.
+3. On the **General** tab, give it any name you like: `local` is fine.
 4. On the **Connection** tab, fill in the same five facts a connection string carries: **Host** `localhost`, **Port** `5432`, **Maintenance database** `postgres`, **Username** `postgres` (or your macOS username, on Postgres.app and Homebrew), and the password. Tick **Save password** so you are not retyping it.
 5. **Save.** The server appears in the tree, and you can expand *Databases → langgraph_stm → Schemas → public → Tables* once F.5 has run.
 
@@ -176,7 +176,7 @@ Install it from `pgadmin.org` (macOS and Linux), then connect it to your server:
 
 ## F.5 Creating the database and the role
 
-Now make the two things your connection string will name. Connect as a superuser first — `sudo -u postgres psql` on Linux, `psql -U postgres -h localhost` on Windows, or plain `psql` on macOS.
+Now make the two things your connection string will name. Connect as a superuser first: `sudo -u postgres psql` on Linux, `psql -U postgres -h localhost` on Windows, or plain `psql` on macOS.
 
 **Listing F.5** — *Creating a login role and a database it owns.* *(Repo: `13-Postgres-Setup/01-create-database.sql`)*
 ```sql
@@ -195,9 +195,9 @@ CREATE DATABASE
 
 Two deliberate choices are worth explaining, because copying them blindly is how the next section's permission errors happen.
 
-**Why a separate role rather than `postgres`?** The superuser can drop any database on the server. Your agent needs to write to exactly one. Using a dedicated role means a bug — or a leaked connection string — cannot reach beyond `langgraph_stm`. It costs one extra line.
+**Why a separate role rather than `postgres`?** The superuser can drop any database on the server. Your agent needs to write to exactly one. Using a dedicated role means a bug, or a leaked connection string, cannot reach beyond `langgraph_stm`. It costs one extra line.
 
-**Why `OWNER langgraph` rather than a `GRANT` afterwards?** Since PostgreSQL 15, the `public` schema is no longer writable by everyone; a new role can connect to a database and still be unable to create a table in it. Making the role the database's owner sidesteps this cleanly, because the owner inherits full rights over `public`. If you inherit a database you do not own, grant the schema rights explicitly — note that this must be run *inside* the target database, which is what `\c` does:
+**Why `OWNER langgraph` rather than a `GRANT` afterwards?** Since PostgreSQL 15, the `public` schema is no longer writable by everyone; a new role can connect to a database and still be unable to create a table in it. Making the role the database's owner sidesteps this cleanly, because the owner inherits full rights over `public`. If you inherit a database you do not own, grant the schema rights explicitly; note that this must be run *inside* the target database, which is what `\c` does:
 
 **Listing F.6** — *The fallback when the role does not own the database.* *(Repo: `13-Postgres-Setup/01-create-database.sql`)*
 ```sql
@@ -212,7 +212,7 @@ Confirm the database exists and then leave the superuser session:
 \q
 ```
 
-`\l` lists databases; `\q` quits. Both are **psql meta-commands**, not SQL — they start with a backslash, take no semicolon, and mean nothing to `psycopg` or pgAdmin's query tool.
+`\l` lists databases; `\q` quits. Both are **psql meta-commands**, not SQL: they start with a backslash, take no semicolon, and mean nothing to `psycopg` or pgAdmin's query tool.
 
 ---
 
@@ -220,7 +220,7 @@ Confirm the database exists and then leave the superuser session:
 
 Before trusting LangGraph to create tables for you, create one by hand. Ten minutes here makes every later "relation does not exist" message legible, and gives you a table you can safely experiment on next to LangGraph's.
 
-Reconnect as the new role — this is also the first real test of the credentials you just made:
+Reconnect as the new role: this is also the first real test of the credentials you just made:
 
 ```bash
 psql -h localhost -p 5432 -U langgraph -d langgraph_stm
@@ -278,10 +278,10 @@ DELETE 1
 
 A few things in that output repay attention:
 
-- `INSERT 0 1` and `INSERT 0 2` — the second number is the row count. The first is a legacy OID field that is always `0` now; ignore it.
+- `INSERT 0 1` and `INSERT 0 2`: the second number is the row count. The first is a legacy OID field that is always `0` now; ignore it.
 - `UPDATE 1` and `DELETE 1` are **row counts, not confirmations of intent.** A `WHERE` clause that matches nothing reports `UPDATE 0` and succeeds. A `WHERE` clause you forgot entirely reports `UPDATE 3` and also succeeds. PostgreSQL will not save you from a correct statement that says the wrong thing.
 - `GENERATED ALWAYS AS IDENTITY` makes an auto-incrementing key. It's the SQL-standard form and behaves well under `GRANT`.
-- `TIMESTAMPTZ` stores an instant, not a wall-clock reading. For anything an agent records — when a memory was written, when a checkpoint was taken — you want the version that survives a server changing time zones.
+- `TIMESTAMPTZ` stores an instant, not a wall-clock reading. For anything an agent records (when a memory was written, when a checkpoint was taken), you want the version that survives a server changing time zones.
 
 Confirm the table is where you think it is:
 
@@ -297,7 +297,7 @@ Confirm the table is where you think it is:
 (1 row)
 ```
 
-Schema `public`, owner `langgraph` — exactly the two facts Figure F.2 said to keep straight. Drop it when you are done experimenting: `DROP TABLE notes;`.
+Schema `public`, owner `langgraph`: exactly the two facts Figure F.2 said to keep straight. Drop it when you are done experimenting: `DROP TABLE notes;`.
 
 ---
 
@@ -318,7 +318,7 @@ Everything so far exists to make one string true. A **connection string** (or co
 | port | `5432` | which server on it | chosen at install |
 | database | `langgraph_stm` | which database | `CREATE DATABASE` in F.5 |
 
-Options follow a `?`. The one you will see constantly in LangGraph examples is `?sslmode=disable`, which is appropriate for a local server and **wrong for a hosted one** — a managed provider will want `?sslmode=require`.
+Options follow a `?`. The one you will see constantly in LangGraph examples is `?sslmode=disable`, which is appropriate for a local server and **wrong for a hosted one**: a managed provider will want `?sslmode=require`.
 
 Putting F.5's choices together gives the string this book uses:
 
@@ -356,13 +356,13 @@ Using `os.environ["DB_URI"]` rather than `os.getenv("DB_URI")` is a small delibe
 
 ## F.8 Proving it from Python
 
-LangGraph reaches PostgreSQL through **psycopg** (version 3 — the import is `psycopg`, not `psycopg2`). Install the pieces LangGraph's Postgres backends need:
+LangGraph reaches PostgreSQL through **psycopg** (version 3: the import is `psycopg`, not `psycopg2`). Install the pieces LangGraph's Postgres backends need:
 
 ```bash
 pip install -U "psycopg[binary,pool]" langgraph langgraph-checkpoint-postgres
 ```
 
-`[binary]` pulls in a precompiled libpq so you do not need PostgreSQL's development headers; `[pool]` adds the connection pool used in F.9. `langgraph-checkpoint-postgres` is the separate package that provides both `PostgresSaver` and `PostgresStore` — installing `langgraph` alone is not enough, and forgetting it produces an `ImportError` that looks like a typo.
+`[binary]` pulls in a precompiled libpq so you do not need PostgreSQL's development headers; `[pool]` adds the connection pool used in F.9. `langgraph-checkpoint-postgres` is the separate package that provides both `PostgresSaver` and `PostgresStore`; installing `langgraph` alone is not enough, and forgetting it produces an `ImportError` that looks like a typo.
 
 Now prove the string works *before* handing it to a graph. This is the single most useful debugging habit in this appendix: when a LangGraph program cannot reach the database, run this file first to find out whether the problem is your database or your graph.
 
@@ -393,11 +393,11 @@ as role      : langgraph
 server       : PostgreSQL 17.4 (Ubuntu 17.4-1.pgdg22.04+1) on x86_64-pc-linux-gnu
 ```
 
-Both `with` blocks matter, and they do different things. The outer one closes the connection *and commits* on a clean exit — leave it out and a script that writes will quietly discard its work. The inner one closes the cursor. Reaching for `conn.close()` by hand is how connections leak, which becomes the exhaustion problem in F.9.
+Both `with` blocks matter, and they do different things. The outer one closes the connection *and commits* on a clean exit; leave it out and a script that writes will quietly discard its work. The inner one closes the cursor. Reaching for `conn.close()` by hand is how connections leak, which becomes the exhaustion problem in F.9.
 
 ### The one-time `.setup()`
 
-LangGraph's Postgres backends do not create their tables on import; you ask for them once with `.setup()`. Run it as a deliberate, separate step — a setup script or a deploy hook — not on every application start.
+LangGraph's Postgres backends do not create their tables on import; you ask for them once with `.setup()`. Run it as a deliberate, separate step (a setup script or a deploy hook), not on every application start.
 
 **Listing F.10** — *Creating the checkpointer and Store tables, once.* *(Repo: `13-Postgres-Setup/04-setup_langgraph_tables.py`)*
 ```python
@@ -424,9 +424,9 @@ checkpointer tables ready
 store tables ready
 ```
 
-Look at what you just made, either with `\dt` in psql or by expanding *Tables* in pgAdmin. You will see LangGraph's tables sitting in `public` beside the `notes` table you made by hand — the same schema, the same owner, created by the same kind of `CREATE TABLE` you wrote in F.6. There is no magic layer; there is just SQL you did not have to type.
+Look at what you just made, either with `\dt` in psql or by expanding *Tables* in pgAdmin. You will see LangGraph's tables sitting in `public` beside the `notes` table you made by hand, the same schema, the same owner, created by the same kind of `CREATE TABLE` you wrote in F.6. There is no magic layer; there is just SQL you did not have to type.
 
-`.setup()` is safe to run again — it creates what is missing and migrates its own schema between LangGraph versions — but it is not free, and running it on every request is a real (if small) production smell. The async variants, for FastAPI in Chapter 16, are `AsyncPostgresSaver` and `AsyncPostgresStore` from `langgraph.checkpoint.postgres.aio` and `langgraph.store.postgres.aio`; they are used with `async with` and `await checkpointer.setup()`.
+`.setup()` is safe to run again: it creates what is missing and migrates its own schema between LangGraph versions, but it is not free, and running it on every request is a real (if small) production smell. The async variants, for FastAPI in Chapter 16, are `AsyncPostgresSaver` and `AsyncPostgresStore` from `langgraph.checkpoint.postgres.aio` and `langgraph.store.postgres.aio`; they are used with `async with` and `await checkpointer.setup()`.
 
 With the tables in place, Chapter 9's two-process demo (Listings 9.14–9.16) and Chapter 10's Listings 10.4 and 10.5 will run against your machine.
 
@@ -440,7 +440,7 @@ Almost every hour lost to PostgreSQL setup goes to one of four problems. Each ha
 
 **Symptoms.** `could not connect to server: Connection refused`; or, more confusingly, a *successful* connection to a server that does not have your database, so you get `database "langgraph_stm" does not exist` for a database you are certain you created.
 
-**Cause.** Port 5432 is the default for everything, so a second PostgreSQL — a Homebrew install alongside Postgres.app, an old major version left behind by an upgrade, a Docker container from another project — either fails to start or starts on a different port. On Debian and Ubuntu, a second major version installs itself on 5433 automatically.
+**Cause.** Port 5432 is the default for everything, so a second PostgreSQL (a Homebrew install alongside Postgres.app, an old major version left behind by an upgrade, a Docker container from another project) either fails to start or starts on a different port. On Debian and Ubuntu, a second major version installs itself on 5433 automatically.
 
 **Diagnosis.**
 
@@ -456,7 +456,7 @@ pg_lsclusters                  # Debian / Ubuntu: every cluster and its port
 
 **Symptoms.** `FATAL: Peer authentication failed for user "langgraph"`, or `FATAL: no pg_hba.conf entry for host "127.0.0.1", user "langgraph", database "langgraph_stm", no encryption`.
 
-**Cause.** Before checking any password, PostgreSQL consults `pg_hba.conf` — *host-based authentication* — which maps (connection type, database, user, source address) to a method. The first matching line wins. **Peer** authentication, the Linux default for local socket connections, ignores passwords entirely and requires the OS username and the role name to match. The second message means no line matched at all.
+**Cause.** Before checking any password, PostgreSQL consults `pg_hba.conf` (*host-based authentication*), which maps (connection type, database, user, source address) to a method. The first matching line wins. **Peer** authentication, the Linux default for local socket connections, ignores passwords entirely and requires the OS username and the role name to match. The second message means no line matched at all.
 
 **Diagnosis.**
 
@@ -466,7 +466,7 @@ SHOW hba_file;
 
 Typically `/etc/postgresql/17/main/pg_hba.conf` on Debian and Ubuntu, or inside the data directory elsewhere.
 
-**Fix.** Prefer the one that needs no root: connect over TCP with `-h localhost`, which matches the `host` lines (usually `scram-sha-256`) instead of the `local` peer line. This is exactly why every connection string in this book says `localhost` rather than omitting the host. If you must edit `pg_hba.conf`, change the local line's method to `scram-sha-256` and reload — a reload, not a restart, is enough:
+**Fix.** Prefer the one that needs no root: connect over TCP with `-h localhost`, which matches the `host` lines (usually `scram-sha-256`) instead of the `local` peer line. This is exactly why every connection string in this book says `localhost` rather than omitting the host. If you must edit `pg_hba.conf`, change the local line's method to `scram-sha-256` and reload: a reload, not a restart, is enough:
 
 ```bash
 sudo systemctl reload postgresql
@@ -476,7 +476,7 @@ sudo systemctl reload postgresql
 
 **Symptom.** `FATAL: database "langgraph_stm" does not exist`.
 
-**Cause.** In order of likelihood: you created it on a different server (see port conflicts); you are connected to a different server than you think; you typed it differently; or — the sneaky one — you never named a database at all, and PostgreSQL defaulted to one named after your role, which does not exist either.
+**Cause.** In order of likelihood: you created it on a different server (see port conflicts); you are connected to a different server than you think; you typed it differently; or (the sneaky one) you never named a database at all, and PostgreSQL defaulted to one named after your role, which does not exist either.
 
 **Diagnosis.** Ask the server it is connected to, rather than trusting your memory:
 
@@ -484,13 +484,13 @@ sudo systemctl reload postgresql
 psql -h localhost -p 5432 -U postgres -l
 ```
 
-**Fix.** Create it where you actually are, with the `OWNER` clause from Listing F.5. Note that `CREATE DATABASE` cannot run inside a transaction block, so tools that wrap statements in one will refuse it — run it from psql or with autocommit on.
+**Fix.** Create it where you actually are, with the `OWNER` clause from Listing F.5. Note that `CREATE DATABASE` cannot run inside a transaction block, so tools that wrap statements in one will refuse it: run it from psql or with autocommit on.
 
 ### Connection exhaustion in production
 
 **Symptom.** `FATAL: sorry, too many clients already`, appearing under load and never on your laptop.
 
-**Cause.** A PostgreSQL server accepts a fixed number of connections — `max_connections`, 100 by default, and some of those are reserved for superusers. Each `from_conn_string` opens one connection. A FastAPI service with four workers, each opening a saver and a store per request, exhausts that quickly. The single-connection pattern in Listing F.10 is right for a script and wrong for a server.
+**Cause.** A PostgreSQL server accepts a fixed number of connections: `max_connections`, 100 by default, and some of those are reserved for superusers. Each `from_conn_string` opens one connection. A FastAPI service with four workers, each opening a saver and a store per request, exhausts that quickly. The single-connection pattern in Listing F.10 is right for a script and wrong for a server.
 
 **Diagnosis.**
 
@@ -532,12 +532,12 @@ checkpointer = PostgresSaver(pool)
 
 You now have the thing Chapters 9 and 10 assumed: a running PostgreSQL server, a database, a role that may write to it, a connection string in an environment variable, and LangGraph's tables created. Concretely:
 
-- PostgreSQL does **two separate jobs** for an agent — durable checkpoints via `PostgresSaver`, durable cross-thread memory via `PostgresStore` — and one database and one connection string serve both.
+- PostgreSQL does **two separate jobs** for an agent: durable checkpoints via `PostgresSaver`, durable cross-thread memory via `PostgresStore`, and one database and one connection string serve both.
 - The model that decodes error messages is **server → database → schema → table**, with **roles beside the databases rather than inside them**. Creating a role and letting it into a database are two steps.
 - A **connection string is six answers**: scheme, user, password, host, port, database, plus options after `?`. Every connection failure is one of them being wrong.
 - Verify with **`psycopg` before LangGraph**, so you always know whether the problem is the database or the graph.
-- Call **`.setup()` once**, deliberately, not on every start — and use a **pool**, not a connection per request, the moment the graph is behind a server.
+- Call **`.setup()` once**, deliberately, not on every start, and use a **pool**, not a connection per request, the moment the graph is behind a server.
 
-For the exercises that ask you to make memory durable — Exercise 10.4 in particular — the only change to your code is the swap Chapters 9 and 10 described. The database is now the boring part, which is exactly what a database should be.
+For the exercises that ask you to make memory durable (Exercise 10.4 in particular), the only change to your code is the swap Chapters 9 and 10 described. The database is now the boring part, which is exactly what a database should be.
 
 **Appendix A** covers the rest of the environment: Python versions, virtual environments, API keys, and running the companion repository. **Chapter 16** takes the pooled configuration from Listing F.11 and puts it behind FastAPI, and **Chapter 17** deploys it for real.

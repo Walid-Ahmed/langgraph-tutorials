@@ -1,4 +1,4 @@
-# 04_messages_update_by_id.py: add_messages called directly (Chapter 3, Listing 3.4).
+# 04_messages_update_by_id.py: add_messages called directly (Chapter 3, Section 3.5; not printed in the book).
 # Three updates to one history: a new id appends, an existing id replaces, RemoveMessage deletes.
 # No graph, no model, no API key. Run from the repository root:
 #   python "2-Reducer/04_messages_update_by_id.py"

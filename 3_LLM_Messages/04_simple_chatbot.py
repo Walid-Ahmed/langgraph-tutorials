@@ -1,4 +1,4 @@
-# 04_simple_chatbot.py: a one-node chatbot (Chapter 3, Listing 3.5).
+# 04_simple_chatbot.py: a one-node chatbot (Chapter 3, Listing 3.4).
 # The node sends the whole message history to the model and returns only the reply.
 # Needs OPENAI_API_KEY in a .env file. Run from the repository root:
 #   python "3_LLM_Messages/04_simple_chatbot.py"

@@ -1,31 +1,7 @@
-# Run from the repository root:
+# 02_review_with_skill.py: the review method in a file (Chapter 11, Listing 11.9).
+# load_skill reads skills/paper_review/SKILL.md into the state; review_paper adds it to the model's messages.
+# Needs OPENAI_API_KEY in the repo-root .env. Run from the repository root:
 #   python "8-Long-Term-Memory/07-skills/02_review_with_skill.py"
-#
-# What it does:
-#   Produces the same paper review as 01_review_without_skill.py, but the review
-#   method now lives in a file, skills/paper_review/SKILL.md. A load_skill node
-#   reads the file into the state; the review_paper node puts it in front of the
-#   model next to a short, general system prompt.
-#
-# What it demonstrates (Chapter 11 — skills):
-#   - a skill is procedural memory kept in a file: written by people, versioned
-#     with the code, the same for every user
-#   - loading a skill is an ordinary node; LangGraph has no special primitive for it
-#   - putting text in the state does NOT put it in the model's context:
-#     review_paper has to add skill_instructions to the messages itself
-#   - this graph always loads the same skill; 03_agent_loads_skill.py lets the
-#     agent choose one from a catalog
-#
-# Prerequisites:
-#   OPENAI_API_KEY in the repo-root .env.
-#
-# Expected output (wording varies):
-#   [skill] loaded skills/paper_review/SKILL.md (about 190 words)
-#   A review with the same seven headed sections as 01, ending in a
-#   recommendation with a two-sentence justification.
-#
-# Then run:
-#   python "8-Long-Term-Memory/07-skills/03_agent_loads_skill.py"
 
 import os
 from pathlib import Path
@@ -91,7 +67,8 @@ def main() -> None:
     if not os.getenv("OPENAI_API_KEY"):
         raise SystemExit("Missing OPENAI_API_KEY. Add it to the repository-root .env file.")
 
-    result = graph.invoke({"paper": PAPER, "skill_instructions": "", "review": ""})
+    initial_state = {"paper": PAPER, "skill_instructions": "", "review": ""}
+    result = graph.invoke(initial_state)
     print(result["review"])
 
 

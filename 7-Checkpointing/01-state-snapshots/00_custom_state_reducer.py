@@ -35,18 +35,11 @@ graph = builder.compile(checkpointer=InMemorySaver())
 config = {"configurable": {"thread_id": "1"}}
 initial_state = {"foo": "", "bar": []}
 
-
-def print_history():
-    """Every checkpoint on the thread, oldest first."""
-    history = reversed(list(graph.get_state_history(config)))
-    for step, snapshot in enumerate(history):
-        print(f"  checkpoint {step} (next={snapshot.next or 'done'}): {snapshot.values}")
-
-
 first_result = graph.invoke(initial_state, config)
 print("after invoke #1:", first_result)
-print_history()
 
 second_result = graph.invoke(initial_state, config)       # same input, same thread
 print("after invoke #2:", second_result)
-print_history()
+
+latest = graph.get_state(config)                          # the thread's newest checkpoint
+print("latest next:", latest.next)                        # () because the run reached END

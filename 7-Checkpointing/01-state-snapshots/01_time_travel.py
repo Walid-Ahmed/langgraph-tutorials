@@ -1,4 +1,4 @@
-# 01_time_travel.py: replay and fork a run from an earlier checkpoint (Chapter 9, section 9.4).
+# 01_time_travel.py: replay and fork a run from an earlier checkpoint (Appendix G, Listing G.1).
 # Double a number, then add ten; continue twice from the checkpoint between the two nodes.
 # No API key needed. Run from the repository root:
 #   python "7-Checkpointing/01-state-snapshots/01_time_travel.py"

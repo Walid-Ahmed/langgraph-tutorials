@@ -174,7 +174,7 @@ def main() -> None:
     user_request = ask_for_request()
 
     phase_banner(2, "INVOKE #1 — RUN UNTIL INTERRUPT")
-    # 1. Run until the interrupt. create_draft runs; the graph freezes and checkpoints.
+    # 1. Run until the pause (interrupt_before). create_draft runs; the graph freezes and checkpoints.
     initial_state = {"request": user_request, "draft": "", "approved": False,
                      "feedback": "", "final": ""}
     result = graph.invoke(initial_state, config)

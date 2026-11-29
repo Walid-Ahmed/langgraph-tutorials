@@ -18,7 +18,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from dotenv import find_dotenv, load_dotenv
 from langsmith import Client
+
+load_dotenv(find_dotenv(usecwd=True))   # LANGSMITH_API_KEY, as in src/config.py
 
 PROJECT = "company-kb-chatbot"
 QUEUE = "company-kb-review"

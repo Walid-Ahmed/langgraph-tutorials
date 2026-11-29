@@ -32,7 +32,9 @@ def divide(a: int, b: int) -> float:
 
 tools = [add, multiply, divide]
 llm = ChatOpenAI(model="gpt-4o", temperature=0)
-llm_with_tools = llm.bind_tools(tools)          # advertise the tools to the model
+# parallel_tool_calls=False: one tool call per model turn, so the model sees
+# each result before it asks for the next one (see §7.3).
+llm_with_tools = llm.bind_tools(tools, parallel_tool_calls=False)
 tools_by_name = {t.name: t for t in tools}     # {"add": add, "multiply": multiply, ...}
 
 

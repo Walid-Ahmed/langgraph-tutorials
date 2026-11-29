@@ -13,7 +13,10 @@
 # Expected result: "added rep_performance (from run ...)"; the dataset now has 19
 # examples, and the next evaluation includes the case.
 
+from dotenv import find_dotenv, load_dotenv
 from langsmith import Client
+
+load_dotenv(find_dotenv(usecwd=True))   # LANGSMITH_API_KEY, as in src/config.py
 
 DATASET = "company-kb-golden"
 PROJECT = "company-kb-chatbot"

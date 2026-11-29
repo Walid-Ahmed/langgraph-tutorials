@@ -986,7 +986,7 @@ for s in graph.get_state_history(config):          # newest first
 -1 ('__start__',) 0
 ```
 
-Six snapshots, three per `invoke`, listed newest first. Each turn writes one for its input (`next=('__start__',)`, before your new message is merged), one before the node runs (`next=('chat',)`), and one at the end (`next=()`, the graph reached `END`). The message count grows by one when your question is merged and by one more when `chat` replies. Exact step numbers depend on your LangGraph version; the shape (a snapshot per super-step, `next` naming what would run from there) is what Figure 9.3 draws.
+Six snapshots, three per `invoke`, listed newest first. Each turn writes one for its input (`next=('__start__',)`, before your new message is merged), one before the node runs (`next=('chat',)`), and one at the end (`next=()`, the graph reached `END`). The message count grows by one when your question is merged and by one more when `chat` replies. Exact step numbers depend on your LangGraph version; the shape (a snapshot per super-step, `next` naming what would run from there) is what Figure 9.4 draws.
 
 ### Exercise 9.3 — Break memory on purpose
 

@@ -104,11 +104,11 @@ first_input = {
 }
 ```
 
-It must match the graph's state schema:
+It must match the graph's state schema, here LangGraph's built-in `MessagesState`
+(a `messages` list with the `add_messages` reducer, as in Chapter 3):
 
 ```python
-class State(TypedDict):
-    messages: Annotated[list, add_messages]
+builder = StateGraph(MessagesState)
 ```
 
 ### 2. `config` selects the saved thread
@@ -220,10 +220,10 @@ by the first call.
 
 The checkpointer restores the old state, but LangGraph still needs a rule for
 combining the restored `messages` list with the new input. That rule is the
-`add_messages` reducer:
+`add_messages` reducer, which `MessagesState` attaches to its `messages` field:
 
 ```python
-class State(TypedDict):
+class MessagesState(TypedDict):          # what LangGraph's built-in schema amounts to
     messages: Annotated[list, add_messages]
 ```
 
@@ -247,7 +247,8 @@ state disappears after `invoke()` returns.
 
 ## Step 5 — Inspect What Was Saved
 
-After invoking the graph, use the same config to fetch its latest checkpoint:
+After invoking the graph, you can add two lines to `02_memory_saver.py` that use the
+same config to fetch its latest checkpoint:
 
 ```python
 saved = graph.get_state(config)          # peek at the latest checkpoint

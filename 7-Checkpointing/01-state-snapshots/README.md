@@ -5,7 +5,7 @@ This mini-section shows what a checkpointer actually stores and how restored sta
 | File | What it proves |
 |---|---|
 | [`00_custom_state_reducer.py`](00_custom_state_reducer.py) | fields without reducers are overwritten; fields with reducers accumulate |
-| [`01_time_travel.py`](01_time_travel.py) | continue from an earlier checkpoint: unchanged (replay) or after editing the saved state (fork) |
+| [`01_time_travel.py`](01_time_travel.py) | continue from an earlier checkpoint: unchanged (replay) or after editing the saved state (fork); the book covers it in Appendix G |
 
 ## Why This Belongs in Checkpointing
 

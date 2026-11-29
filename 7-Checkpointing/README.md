@@ -82,7 +82,7 @@ By the end of this tutorial, you will be able to:
 
 | File | Demonstrates | LLM? |
 |---|---|---|
-| [`01-state-snapshots/00_custom_state_reducer.py`](01-state-snapshots/00_custom_state_reducer.py) | what a checkpointer stores; snapshot history | no |
+| [`01-state-snapshots/00_inside_a_checkpoint.py`](01-state-snapshots/00_inside_a_checkpoint.py) | what a checkpointer stores; snapshot history | no |
 | [`01-state-snapshots/01_time_travel.py`](01-state-snapshots/01_time_travel.py) | replay and fork a run from an earlier checkpoint | no |
 | [`02-memory-saver/00_simple_counter.py`](02-memory-saver/00_simple_counter.py) | the simplest comparison of repeated invokes with and without `MemorySaver` | no |
 | [`02-memory-saver/01_no_memory.py`](02-memory-saver/01_no_memory.py) | the default: total amnesia between runs | yes |
@@ -125,7 +125,7 @@ export OPENAI_API_KEY="your_key_here"
 Begin with these two free, deterministic examples:
 
 ```bash
-python "7-Checkpointing/01-state-snapshots/00_custom_state_reducer.py"
+python "7-Checkpointing/01-state-snapshots/00_inside_a_checkpoint.py"
 python "7-Checkpointing/04-resume-after-failure/00_resume_after_failure.py"
 ```
 
@@ -412,26 +412,25 @@ graph.invoke({"messages": [("user", "What did Walid report?")]}, sara)    # isol
 
 A database-backed checkpointer like `PostgresSaver` can store many thread_ids in PostgreSQL, but it still treats each one as a separate saved thread. It is durable because it survives restarts; it is not "long-term memory" by itself because it does not automatically share facts across those threads.
 
-## Walkthrough 1 — What Actually Gets Stored (`01-state-snapshots/00_custom_state_reducer.py`)
+## Walkthrough 1 — What Actually Gets Stored (`01-state-snapshots/00_inside_a_checkpoint.py`)
 
-Two plain nodes, no LLM. The state deliberately mixes both update semantics from tutorial 2:
+Two plain nodes, no LLM: a two-stop trip. The state mixes both update semantics from tutorial 2:
 
 ```python
 class State(TypedDict):
-    current_city: str                   # no reducer → overwritten
-    visited: Annotated[list[str], add]  # reducer → accumulates
+    current_city: str                     # no reducer: each stop overwrites it
+    visited: Annotated[list[str], add]    # add reducer: each stop is appended
 ```
 
-Invoke the same thread twice with `{"current_city": "", "visited": []}` and:
+The script runs the trip once, then reads back what the checkpointer saved.
 
-```text
-after invoke #1:  {'current_city': 'Paris', 'visited': ['Cairo', 'Paris']}
-after invoke #2:  {'current_city': 'Paris', 'visited': ['Cairo', 'Paris', 'Cairo', 'Paris']}
-```
+One warning before the history: on a thread that already has saved state, your
+`invoke` input is merged into the restored state through the reducers. Invoke this
+trip twice with `{"current_city": "", "visited": []}` and `visited` becomes
+`['Cairo', 'Paris', 'Cairo', 'Paris']`: the empty list is added to the restored one,
+then both stops append again. Resend only what is new.
 
-This is the subtlest point in the whole tutorial: **on a resumed thread, your `invoke` input is merged into the restored state through the reducers** — it does not reset the thread. `visited` doubles because the restored `['Cairo', 'Paris']` keeps accumulating; `current_city` looks the same only because it's overwritten anyway. Checkpointing and reducers are one system, not two.
-
-Reading the thread with `get_state_history(config)` shows one `StateSnapshot` per
+The script reads the thread with `get_state_history(config)`: one `StateSnapshot` per
 super-step, each recording both the values and what is scheduled to run next:
 
 ```text
@@ -630,7 +629,7 @@ Design points that make this example worth studying closely:
 From the repo root, in order:
 
 ```bash
-python "7-Checkpointing/01-state-snapshots/00_custom_state_reducer.py"
+python "7-Checkpointing/01-state-snapshots/00_inside_a_checkpoint.py"
 python "7-Checkpointing/02-memory-saver/00_simple_counter.py"
 python "7-Checkpointing/02-memory-saver/01_no_memory.py"
 python "7-Checkpointing/02-memory-saver/02_memory_saver.py"

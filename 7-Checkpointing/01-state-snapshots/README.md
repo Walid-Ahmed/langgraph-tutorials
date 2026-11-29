@@ -4,7 +4,7 @@ This mini-section shows what a checkpointer actually stores and how restored sta
 
 | File | What it proves |
 |---|---|
-| [`00_custom_state_reducer.py`](00_custom_state_reducer.py) | fields without reducers are overwritten; fields with reducers accumulate |
+| [`00_inside_a_checkpoint.py`](00_inside_a_checkpoint.py) | what a checkpoint holds: every snapshot's values and next, then the latest with `get_state` |
 | [`01_time_travel.py`](01_time_travel.py) | continue from an earlier checkpoint: unchanged (replay) or after editing the saved state (fork); the book covers it in Appendix G |
 
 ## Why This Belongs in Checkpointing
@@ -30,6 +30,6 @@ field with reducer    → accumulated/combined
 From the repo root:
 
 ```bash
-python "7-Checkpointing/01-state-snapshots/00_custom_state_reducer.py"
+python "7-Checkpointing/01-state-snapshots/00_inside_a_checkpoint.py"
 python "7-Checkpointing/01-state-snapshots/01_time_travel.py"
 ```

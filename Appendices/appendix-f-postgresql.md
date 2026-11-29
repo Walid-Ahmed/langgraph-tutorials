@@ -428,7 +428,7 @@ Look at what you just made, either with `\dt` in psql or by expanding *Tables* i
 
 `.setup()` is safe to run again: it creates what is missing and migrates its own schema between LangGraph versions, but it is not free, and running it on every request is a real (if small) production smell. The async variants, for FastAPI in Chapter 16, are `AsyncPostgresSaver` and `AsyncPostgresStore` from `langgraph.checkpoint.postgres.aio` and `langgraph.store.postgres.aio`; they are used with `async with` and `await checkpointer.setup()`.
 
-With the tables in place, Chapter 9's two-process demo (Listings 9.13–9.15) and Chapter 10's Listings 10.4 and 10.5 will run against your machine.
+With the tables in place, Chapter 9's two-process demo (Listings 9.12–9.14) and Chapter 10's Listings 10.4 and 10.5 will run against your machine.
 
 ---
 

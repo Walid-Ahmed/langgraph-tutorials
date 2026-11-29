@@ -25,7 +25,8 @@ def human_review(state: State) -> dict:
     print("human_review started")          # runs again on every resume
     # Pause here. The dict is what the caller sees under "__interrupt__".
     decision = interrupt({"question": "Approve this draft?", "draft": state["draft"]})
-    # On resume, interrupt() returns whatever the caller put in Command(resume=...).
+    # On resume, interrupt() returns the value passed in Command(resume=...):
+    # see steps 2 and 3 at the bottom of the file.
     return {"approved": decision["approved"], "feedback": decision.get("feedback", "")}
 
 

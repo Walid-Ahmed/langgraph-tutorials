@@ -283,13 +283,13 @@ one new checkpoint after each node:
 flowchart TB
     subgraph execution["Graph execution"]
         direction LR
-        S["START"] --> A["node_a"] --> B["node_b"] --> E["END"]
+        S["START"] --> A["go_to_cairo"] --> B["go_to_paris"] --> E["END"]
     end
     subgraph snapshots["Saved checkpoints"]
         direction LR
-        C0["Checkpoint 0<br/>values = input<br/>next = ('node_a',)"]
-        C1["Checkpoint 1<br/>values include node_a output<br/>next = ('node_b',)"]
-        C2["Checkpoint 2<br/>values include node_b output<br/>next = ()"]
+        C0["Checkpoint 0<br/>values = input<br/>next = ('go_to_cairo',)"]
+        C1["Checkpoint 1<br/>values include go_to_cairo output<br/>next = ('go_to_paris',)"]
+        C2["Checkpoint 2<br/>values include go_to_paris output<br/>next = ()"]
         C0 ~~~ C1 ~~~ C2
     end
     S -. "save" .-> C0
@@ -307,8 +307,8 @@ Read the diagram vertically as well as horizontally:
 
 That last field is easy to overlook. A checkpoint does not merely remember the
 conversation data; it also remembers the graph's position. If execution stops
-after `node_a`, LangGraph reloads Checkpoint 1, sees `next=('node_b',)`, and
-continues at `node_b` instead of starting over.
+after `go_to_cairo`, LangGraph reloads Checkpoint 1, sees `next=('go_to_paris',)`, and
+continues at `go_to_paris` instead of starting over.
 
 > **Sequential versus parallel graphs:** “one checkpoint after every node” is
 > accurate for a linear graph because each node occupies its own super-step. If
@@ -354,12 +354,12 @@ flowchart TB
 | `created_at` | When was the checkpoint created? |
 | `parent_config` | Which earlier checkpoint is its parent? |
 
-A simplified snapshot after `node_a` might look like:
+A simplified snapshot after `go_to_cairo` might look like:
 
 ```python
 StateSnapshot(
-    values={"foo": "a", "bar": ["a"]},
-    next=("node_b",),  # saved position: resume at node_b
+    values={"current_city": "Cairo", "visited": ["Cairo"]},
+    next=("go_to_paris",),  # saved position: resume at go_to_paris
     config={
         "configurable": {
             "thread_id": "walid-session",
@@ -369,7 +369,7 @@ StateSnapshot(
     },
     metadata={
         "source": "loop",
-        "writes": {"node_a": {"foo": "a", "bar": ["a"]}},
+        "writes": {"go_to_cairo": {"current_city": "Cairo", "visited": ["Cairo"]}},
         "step": 1
     },
     created_at="...",
@@ -418,27 +418,27 @@ Two plain nodes, no LLM. The state deliberately mixes both update semantics from
 
 ```python
 class State(TypedDict):
-    foo: str                            # no reducer → overwritten
-    bar: Annotated[list[str], add]      # reducer → accumulates
+    current_city: str                   # no reducer → overwritten
+    visited: Annotated[list[str], add]  # reducer → accumulates
 ```
 
-Invoke the same thread twice with `{"foo": "", "bar": []}` and:
+Invoke the same thread twice with `{"current_city": "", "visited": []}` and:
 
 ```text
-after invoke #1:  {'foo': 'b', 'bar': ['a', 'b']}
-after invoke #2:  {'foo': 'b', 'bar': ['a', 'b', 'a', 'b']}
+after invoke #1:  {'current_city': 'Paris', 'visited': ['Cairo', 'Paris']}
+after invoke #2:  {'current_city': 'Paris', 'visited': ['Cairo', 'Paris', 'Cairo', 'Paris']}
 ```
 
-This is the subtlest point in the whole tutorial: **on a resumed thread, your `invoke` input is merged into the restored state through the reducers** — it does not reset the thread. `bar` doubles because the restored `['a', 'b']` keeps accumulating; `foo` looks the same only because it's overwritten anyway. Checkpointing and reducers are one system, not two.
+This is the subtlest point in the whole tutorial: **on a resumed thread, your `invoke` input is merged into the restored state through the reducers** — it does not reset the thread. `visited` doubles because the restored `['Cairo', 'Paris']` keeps accumulating; `current_city` looks the same only because it's overwritten anyway. Checkpointing and reducers are one system, not two.
 
-The script also prints `get_state_history(config)`—one `StateSnapshot` per
+Reading the thread with `get_state_history(config)` shows one `StateSnapshot` per
 super-step, each recording both the values and what is scheduled to run next:
 
 ```text
-checkpoint 0 (next=('__start__',)): {'bar': []}
-checkpoint 1 (next=('node_a',)):    {'foo': '', 'bar': []}
-checkpoint 2 (next=('node_b',)):    {'foo': 'a', 'bar': ['a']}
-checkpoint 3 (next=done):           {'foo': 'b', 'bar': ['a', 'b']}
+checkpoint 0 (next=('__start__',)):   {'visited': []}
+checkpoint 1 (next=('go_to_cairo',)): {'current_city': '', 'visited': []}
+checkpoint 2 (next=('go_to_paris',)): {'current_city': 'Cairo', 'visited': ['Cairo']}
+checkpoint 3 (next=done):             {'current_city': 'Paris', 'visited': ['Cairo', 'Paris']}
 ```
 
 The snapshots tell a complete execution story:
@@ -446,8 +446,8 @@ The snapshots tell a complete execution story:
 ```mermaid
 flowchart LR
     C0["checkpoint 0<br/>next = __start__"]
-    C1["checkpoint 1<br/>next = node_a"]
-    C2["checkpoint 2<br/>next = node_b"]
+    C1["checkpoint 1<br/>next = go_to_cairo"]
+    C2["checkpoint 2<br/>next = go_to_paris"]
     C3["checkpoint 3<br/>next = ()"]
     C0 --> C1 --> C2 --> C3
 ```
@@ -647,7 +647,7 @@ python "7-Checkpointing/06-postgres-saver/02_recall_name.py"       # new process
 
 ## Design Questions Worth Asking
 
-- **What happens if you pass real input (not `None`) when resuming a thread?** It's merged into the restored state through the reducers — that's the state-snapshot walkthrough's doubling `bar`. Resume-in-place is `None`; "continue the conversation with a new turn" is real input. Know which one you mean.
+- **What happens if you pass real input (not `None`) when resuming a thread?** It's merged into the restored state through the reducers — that's the state-snapshot walkthrough's doubling `visited`. Resume-in-place is `None`; "continue the conversation with a new turn" is real input. Know which one you mean.
 - **Why does the checkpoint save after every node rather than every invoke?** Per-node granularity is what makes mid-run recovery and human-review pauses possible at the exact step needed. Per-invoke saves could only replay whole runs.
 - **When would you still choose manual history over a checkpointer?** When the surrounding application already owns conversation storage (e.g., history lives in your database and is passed per request), or you want zero framework state. You give up resume and interrupts.
 - **What's the production gap in these examples?** `MemorySaver` dies with the process. The graph code doesn't change — swap in `SqliteSaver`/`PostgresSaver` and threads survive restarts and can be shared across workers.

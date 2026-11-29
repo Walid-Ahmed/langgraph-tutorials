@@ -10,5 +10,6 @@ The appendices of *Building AI Agents with LangGraph* (Walid Ahmed & Kerolos Yac
 | D | Pydantic Cheat-Sheet | Coming soon |
 | E | FastAPI Cheat-Sheet | Coming soon |
 | F | [PostgreSQL for LangGraph](appendix-f-postgresql.md) | Available |
+| G | [Time Travel: Replay and Fork](appendix-g-time-travel.md) | Available |
 
 These files are generated from the book manuscript; edit the manuscript, not these copies.

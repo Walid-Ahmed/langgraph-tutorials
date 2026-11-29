@@ -1064,7 +1064,7 @@ verdict = {"approved": False, "feedback": "Too formal — make it friendlier."}
 final = graph.invoke(Command(resume=verdict), config)
 ```
 
-Only the first version needs `update_state`. In the second, `Command(resume=...)` delivers the verdict as the return value of `interrupt()`, and `review_decision` writes it to state like any node. Listing 9.13 is the full, runnable pattern.
+Only the first version needs `update_state`. In the second, `Command(resume=...)` delivers the verdict as the return value of `interrupt()`, and `review_decision` writes it to state like any node. Listing 9.12 is the full, runnable pattern.
 
 ---
 

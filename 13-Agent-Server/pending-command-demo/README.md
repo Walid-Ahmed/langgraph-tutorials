@@ -64,6 +64,15 @@ curl -X POST localhost:8000/api/checkout -H "Authorization: Bearer token-amira"
 curl -X POST localhost:8000/api/checkout -H "Authorization: Bearer token-omar"
 ```
 
+To talk to the assistant through the backend, start uvicorn in a terminal where `OPENAI_API_KEY` is set and send the shopper's message:
+
+```bash
+curl -X POST localhost:8000/api/chat -H "Authorization: Bearer token-amira" \
+     -H "Content-Type: application/json" -d '{"message": "add two of the blue mugs"}'
+```
+
+It answers the assistant's sentence and the cart read from state, for example `{"reply":"I added two blue mugs to your cart.","cart":{"items":{"mug-blue":2},"total":24}}`.
+
 The products answer with no token at all: the shelf belongs to nobody's thread. Amira's add answers `{"items":{"mug-blue":2},"total":24}` and her checkout `{"items":{"mug-blue":2},"total":24,"status":"placed"}`. Omar's cart is a different thread, so his checkout answers 409 `{"detail":"Cart is empty"}`. A cart URL with no token answers 401 `{"detail":"Not authenticated"}`, and an unknown one 401 `{"detail":"Unknown token"}`.
 
 Without `DB_URI`, threads live in memory and a restart empties every cart. To keep them, point `DB_URI` at the database from Appendix F before starting uvicorn:

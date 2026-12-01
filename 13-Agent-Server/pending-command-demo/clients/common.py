@@ -1,4 +1,4 @@
-# Shared client for Chapter 16. ping.py and get_status.py import it.
+# Shared client for Chapter 16. cart.py and chat.py import it.
 #
 # The client talks only to LangGraph Server over HTTP. It never imports the
 # graph or the handlers.
@@ -14,10 +14,10 @@
 #       langgraph dev --no-browser
 #    from 13-Agent-Server/pending-command-demo/
 # 2. Optional: SERVER_URL if the server is not on port 2024.
-#    Optional: THREAD_ID to continue a thread a previous client printed.
+#    Optional: THREAD_ID to continue a shopper's thread a previous client printed.
 #
 # Run a client with (from 13-Agent-Server/pending-command-demo/):
-#    python clients/ping.py
+#    python clients/cart.py ADD_ITEM mug-blue 2
 
 import os
 
@@ -29,22 +29,22 @@ client = get_sync_client(
 
 
 def get_thread_id() -> str:
-    """Reuse THREAD_ID when set. That id is the server's checkpoint name."""
+    """Reuse THREAD_ID when set. That id is the server's name for one shopper's thread."""
     existing = os.getenv("THREAD_ID")
     if existing:
         return existing
     return client.threads.create()["thread_id"]
 
 
-def run_command(thread_id: str, command_type: str) -> dict:
+def run_command(thread_id: str, command: dict) -> dict:
     """Submit one command and return the state after the run finishes."""
     final_state = None
     # The first values event is the input, still holding the command. Keep the last.
     for chunk in client.runs.stream(
         thread_id,
-        "commands",  # the graph name in langgraph.json, sent as assistant_id
+        "shop",  # the graph name in langgraph.json, sent as assistant_id
         input={
-            "pending_command": {"type": command_type},
+            "pending_command": command,
             "response": None,  # drop a reply left by an earlier run
         },
         stream_mode="values",

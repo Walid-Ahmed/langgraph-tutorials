@@ -1,7 +1,7 @@
 # The shop's assistant: a small agent that changes the cart through the same
 # handlers the buttons use.
 #
-# The model sees the catalog and the cart, and can call two tools, add_item
+# The model sees the catalog, not the cart, and can call two tools, add_item
 # and remove_item. It cannot check out: that stays a button the shopper
 # presses (a CHECKOUT command), because paying is the shopper's decision.
 #
@@ -47,10 +47,9 @@ TOOL_COMMANDS = {"add_item": "ADD_ITEM", "remove_item": "REMOVE_ITEM"}
 
 SYSTEM_PROMPT = (
     "You help a shopper fill their cart. Products (id: name, price): {catalog}. "
-    "Cart now (id: quantity): {cart}. Use the tools to change the cart, then "
-    "confirm what you did in one short sentence. Don't list the cart or its "
-    "quantities: the shop shows the real cart. You can't check out: tell the "
-    "shopper to press Checkout."
+    "Use the tools to change the cart, then confirm what you did in one short "
+    "sentence. Don't list the cart or its quantities: the shop shows the real "
+    "cart. You can't check out: tell the shopper to press Checkout."
 )
 
 
@@ -62,7 +61,8 @@ def make_model():
 def assistant(state: State) -> State:
     """Ask the model for the next step: tool calls, or the final answer."""
     catalog = ", ".join(f"{pid}: {p['name']} ${p['price']}" for pid, p in PRODUCTS.items())
-    prompt = SystemMessage(SYSTEM_PROMPT.format(catalog=catalog, cart=state.get("cart", {})))
+    # No cart in the prompt: the tools change it, and the client shows it from state.
+    prompt = SystemMessage(SYSTEM_PROMPT.format(catalog=catalog))
     reply = make_model().invoke([prompt, *state["messages"]])
     return {"messages": [reply]}
 

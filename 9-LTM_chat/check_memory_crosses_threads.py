@@ -1,4 +1,4 @@
-# check_memory_crosses_threads.py: proves long-term memory crosses conversations, with no API key (Chapter 12, Listing 12.9).
+# check_memory_crosses_threads.py: proves long-term memory crosses conversations, with no API key (Chapter 12, Section 12.9; a self-check, not printed in the book).
 # Two turns of the real graph with scripted fake models: turn 1 in one thread, turn 2 in a new thread, same user.
 # Needs only this project's requirements.txt; LTM_BACKEND=memory keeps everything off the disk. Run from 9-LTM_chat/:
 #   python check_memory_crosses_threads.py

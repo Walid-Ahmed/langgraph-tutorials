@@ -1,7 +1,7 @@
-# ex5_streaming_filter.py: Exercise 12.5, what on_token receives with and without the `langgraph_node == CHAT_NODE` test.
+# extra_streaming_filter.py: Extra exercise (cut from the printed Chapter 12), what on_token receives with and without the `langgraph_node == CHAT_NODE` test.
 # Turn 1 uses MemoryChatService.chat as it is; turn 2 runs the same stream loop (Listing 12.8) with the test removed.
 # No API key: scripted models that stream word by word, everything in RAM. Run from the repo root:
-#   python Exercise-Solutions/12-ltm-chat/ex5_streaming_filter.py
+#   python Exercise-Solutions/12-ltm-chat/extra_streaming_filter.py
 
 from scripted import ScriptedModel  # first: puts 9-LTM_chat/ on the import path
 

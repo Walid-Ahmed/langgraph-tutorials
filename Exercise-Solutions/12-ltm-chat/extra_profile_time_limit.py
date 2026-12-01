@@ -1,7 +1,7 @@
-# ex6_profile_time_limit.py: Exercise 12.6, drop a profile older than a set age on the next read.
+# extra_profile_time_limit.py: Extra exercise (cut from the printed Chapter 12), drop a profile older than a set age on the next read.
 # Part 1 is the helper version (the change to memory.get_profile); part 2 is the Store's own TTL, on SQLite.
 # No API key and no model: it only reads and writes the store. Part 2 sleeps 3 seconds. Run from the repo root:
-#   python Exercise-Solutions/12-ltm-chat/ex6_profile_time_limit.py
+#   python Exercise-Solutions/12-ltm-chat/extra_profile_time_limit.py
 
 import scripted  # noqa: F401  first: puts 9-LTM_chat/ on the import path
 

@@ -1,7 +1,7 @@
-# ex2_break_injection.py: Exercise 12.2, rename the chat node's `store` parameter and watch LangGraph stop filling it in.
+# extra_break_injection.py: Extra exercise (cut from the printed Chapter 12), rename the chat node's `store` parameter and watch LangGraph stop filling it in.
 # Builds the graph of Listing 12.1 with that one rename, runs a turn and prints the TypeError, then runs the real graph.
 # No API key: scripted models, everything in RAM. Run from the repo root:
-#   python Exercise-Solutions/12-ltm-chat/ex2_break_injection.py
+#   python Exercise-Solutions/12-ltm-chat/extra_break_injection.py
 
 from scripted import ScriptedModel  # first: puts 9-LTM_chat/ on the import path
 

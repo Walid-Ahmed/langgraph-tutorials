@@ -1,7 +1,7 @@
-# ex4_two_users.py: Exercise 12.4, two users share one app and never see each other's profile.
+# ex2_two_users.py: Exercise 12.2, two users share one app and never see each other's profile.
 # Sam and Lina introduce themselves, then Sam comes back in a new conversation; the script checks what his prompt carried.
 # No API key: scripted models, everything in RAM. Run from the repo root:
-#   python Exercise-Solutions/12-ltm-chat/ex4_two_users.py
+#   python Exercise-Solutions/12-ltm-chat/ex2_two_users.py
 
 from scripted import ScriptedModel  # first: puts 9-LTM_chat/ on the import path
 

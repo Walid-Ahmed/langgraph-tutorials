@@ -1,3 +1,24 @@
+# app.py: the Streamlit front end of Chapter 12's chatbot that remembers you.
+#
+# This script draws a chat on the left and a memory inspector on the right. Every
+# turn goes through MemoryChatService (ltm_chat/service.py); this file only draws.
+#
+# Why this matters:
+# - It shows both memories at once: start a new conversation and the transcript is
+#   empty, but the assistant still knows who you are from the long-term profile.
+# - It does not touch LangGraph, the Store or the checkpointer directly.
+#
+# Before you run this:
+# 1. Install the packages:   pip install -r requirements.txt
+# 2. Put your key in .env (here or the repo's top-level .env):   OPENAI_API_KEY=sk-...
+# 3. Optional: LTM_BACKEND=memory for a throwaway run (the default, sqlite, keeps
+#    everything in data/ across restarts).
+#
+# Run it with (from the 9-LTM_chat folder):
+#    streamlit run app.py
+#
+# Then open the URL Streamlit prints (usually http://localhost:8501).
+
 """Streamlit UI for the long-term memory chatbot.
 
     streamlit run app.py

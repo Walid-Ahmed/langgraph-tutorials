@@ -1,7 +1,7 @@
-# ex7_conversation_summaries.py: Exercise 12.7, a second kind of memory: one summary per conversation, read by the next one.
+# extra_conversation_summaries.py: Extra exercise (cut from the printed Chapter 12), a second kind of memory: one summary per conversation, read by the next one.
 # Adds a ("summaries", user_id) namespace and a third node, summarize, after update_memory; chat reads the profile and
 # the newest summaries of the user's other conversations. No API key: scripted models, everything in RAM. Run from the repo root:
-#   python Exercise-Solutions/12-ltm-chat/ex7_conversation_summaries.py
+#   python Exercise-Solutions/12-ltm-chat/extra_conversation_summaries.py
 
 from scripted import ScriptedModel  # first: puts 9-LTM_chat/ on the import path
 

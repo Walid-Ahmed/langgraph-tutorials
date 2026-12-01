@@ -2,12 +2,12 @@
 #
 # The service still passes a thread_id, and nothing raises. With no
 # checkpointer there is nowhere to save the thread, so every request starts
-# from empty state and the count never climbs.
+# from an empty cart and the second mug never joins the first.
 #
 # Why this matters:
 # - On LangGraph Server you compile without a checkpointer because the server
 #   stores threads. In your own FastAPI process nobody does, unless you attach one.
-# - The failure is silent: 204s and 200s, with the wrong number.
+# - The failure is silent: 200s, with the wrong cart.
 #
 # Before you run this:
 #    python -m pip install -e ".[backend]"
@@ -17,9 +17,8 @@
 #    python ../../Exercise-Solutions/13-agent-server/ex5_no_checkpointer.py
 #
 # Expected:
-#    ping 204
-#    ping 204
-#    {'status': 'ok', 'ping_count': 0}
+#    {'items': {'mug-blue': 1}, 'total': 12}
+#    {'items': {'mug-blue': 1}, 'total': 12}
 
 from contextlib import asynccontextmanager
 
@@ -41,8 +40,8 @@ async def lifespan_without_checkpointer(app: FastAPI):
 app.router.lifespan_context = lifespan_without_checkpointer
 
 AMIRA = {"Authorization": "Bearer token-amira"}
+one_mug = {"product_id": "mug-blue"}
 
 with TestClient(app) as client:
-    print("ping", client.post("/api/ping", headers=AMIRA).status_code)
-    print("ping", client.post("/api/ping", headers=AMIRA).status_code)
-    print(client.get("/api/status", headers=AMIRA).json())
+    print(client.post("/api/cart/items", json=one_mug, headers=AMIRA).json())
+    print(client.post("/api/cart/items", json=one_mug, headers=AMIRA).json())

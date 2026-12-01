@@ -1,10 +1,11 @@
-# The URLs a shop page calls: the shelf, the shopper's cart, and checkout.
+# The URLs a shop page calls: the shelf, the cart, checkout, and the assistant.
 #
 # GET /api/products is an endpoint and nothing more: the catalog is the same
 # for everyone, so it needs no user, no thread and no graph run. The cart
 # URLs check the user, pick that user's thread, and send a command into the
-# same graph LangGraph Server ran in the first half of Chapter 16. The
-# browser never sends a thread id and never sees the graph state.
+# same graph LangGraph Server ran in the first half of Chapter 16. POST
+# /api/chat sends the shopper's free text to the assistant on that same
+# thread. The browser never sends a thread id and never sees the graph state.
 #
 # Before you run this:
 #    python -m pip install -e ".[backend]"
@@ -15,13 +16,16 @@
 #
 # Expected (curl commands in README.md): GET /api/products lists three
 # products with no token. POST /api/cart/items answers the cart, and each
-# user has a separate cart.
+# user has a separate cart. POST /api/chat needs OPENAI_API_KEY in the
+# terminal that runs uvicorn, and answers the assistant's sentence plus the
+# cart read from state.
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from backend.auth import current_user
 from server.catalog import PRODUCTS
+from server.handlers import cart_reply
 
 # Named api_router so it isn't confused with the graph's router node.
 api_router = APIRouter(prefix="/api")
@@ -43,6 +47,17 @@ class CartOut(BaseModel):
 
 class OrderOut(CartOut):
     status: str
+
+
+class ChatIn(BaseModel):
+    """What the chat box sends: the shopper's newest message, nothing else."""
+
+    message: str = Field(min_length=1, max_length=500)
+
+
+class ChatOut(BaseModel):
+    reply: str  # the assistant's sentence
+    cart: CartOut  # read from state, not from the reply
 
 
 def thread_for(user_id: str) -> str:
@@ -88,3 +103,19 @@ async def checkout(request: Request, user_id: str = Depends(current_user)) -> Or
     except ValueError as err:  # the handler refuses an empty cart
         raise HTTPException(409, str(err))
     return OrderOut(**state["response"])
+
+
+@api_router.post("/chat", response_model=ChatOut)
+async def chat(
+    chat_in: ChatIn, request: Request, user_id: str = Depends(current_user)
+) -> ChatOut:
+    # Same user, same thread as the cart URLs, so the assistant changes this cart.
+    final_state = await request.app.state.graph.ainvoke(
+        {
+            "messages": [{"role": "user", "content": chat_in.message}],  # the new message only
+            "pending_command": None,  # a chat, not a command: START routes it to the assistant
+        },
+        config={"configurable": {"thread_id": thread_for(user_id)}},
+    )
+    reply = final_state["messages"][-1].content
+    return ChatOut(reply=reply, cart=CartOut(**cart_reply(final_state.get("cart", {}))))

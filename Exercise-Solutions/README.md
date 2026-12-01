@@ -107,12 +107,8 @@ These import `ltm_chat` from `9-LTM_chat/` (install its `requirements.txt`) and 
 | File | Exercise |
 |------|----------|
 | `12-ltm-chat/ex1_contradict_yourself.py` | 12.1: contradict a fact, then diff every saved profile version |
-| `12-ltm-chat/ex2_break_injection.py` | 12.2: rename `store` to `memory_store` and read the `TypeError` |
-| `12-ltm-chat/ex3_break_guard.py` | 12.3: delete the `NO_UPDATE` guard and lose the profile |
-| `12-ltm-chat/ex4_two_users.py` | 12.4: two users, two namespaces, no mixing |
-| `12-ltm-chat/ex5_streaming_filter.py` | 12.5: remove the streaming filter and watch the profile leak into the reply |
-| `12-ltm-chat/ex6_profile_time_limit.py` | 12.6: drop an old profile on read, and the SQLite store's TTL |
-| `12-ltm-chat/ex7_conversation_summaries.py` | 12.7: a summaries namespace and a third node |
+| `12-ltm-chat/ex2_two_users.py` | 12.2: two users, two namespaces, no mixing |
+| `12-ltm-chat/extra_*.py` | Five extra exercises cut from the printed chapter (break the injection, break the guard, the streaming filter, a profile time limit, conversation summaries) |
 
 ### 12. Evaluation (book Chapter 14)
 These use LangSmith (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING=true`) and work on copies of the golden dataset, so the chapter's own experiments aren't affected.

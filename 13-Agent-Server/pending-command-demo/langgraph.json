@@ -1,7 +1,6 @@
 {
   "dependencies": ["."],
   "graphs": {
-    "commands": "./server/graph.py:graph",
-    "gateway": "./server/gateway.py:graph"
+    "commands": "./server/graph.py:graph"
   }
 }

@@ -9,6 +9,9 @@
 # - The tool functions below are schemas only. cart_tools turns each tool call
 #   into a command and runs it through HANDLERS, so the agent and the buttons
 #   can't disagree about what "add two blue mugs" does to a cart.
+# - The model only confirms what it did. It never reports the cart: a real
+#   run said "four mugs" for a cart of two, so the client prints the cart
+#   from the thread's state, which is the truth.
 # - The model is built inside the node, so the commands run with no API key.
 #   Only a chat run needs OPENAI_API_KEY.
 #
@@ -44,10 +47,10 @@ TOOL_COMMANDS = {"add_item": "ADD_ITEM", "remove_item": "REMOVE_ITEM"}
 
 SYSTEM_PROMPT = (
     "You help a shopper fill their cart. Products (id: name, price): {catalog}. "
-    "Cart now, including every change your tools already made (id: quantity): {cart}. "
-    "Use the tools to change the cart, then answer in one short sentence that "
-    "states the cart exactly as shown. You can't check out: tell the shopper "
-    "to press Checkout."
+    "Cart now (id: quantity): {cart}. Use the tools to change the cart, then "
+    "confirm what you did in one short sentence. Don't list the cart or its "
+    "quantities: the shop shows the real cart. You can't check out: tell the "
+    "shopper to press Checkout."
 )
 
 
@@ -72,7 +75,7 @@ def cart_tools(state: State) -> State:
         command = {"type": TOOL_COMMANDS[call["name"]], **call["args"]}
         try:
             current.update(HANDLERS[command["type"]](current, command))
-            result = {"done": True, "cart_now": current["response"]}
+            result = current["response"]
         except ValueError as err:  # an unknown product goes back to the model
             result = {"error": str(err)}
         tool_messages.append(ToolMessage(json.dumps(result), tool_call_id=call["id"]))

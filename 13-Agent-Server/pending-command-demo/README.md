@@ -1,8 +1,12 @@
-# Pending commands on LangGraph Server
+# A small shop on LangGraph Server
 
 Companion code for Chapter 16 of *Building AI Agents with LangGraph*.
 
-A client writes a small command into a thread's state. One node handles it and clears the slot. `PING` has no application reply. `GET_STATUS` writes a reply the client reads from the last state snapshot. There is no model and no API key.
+One graph, `shop`, serves a tiny store with three products. Each shopper has one thread, and three kinds of call reach the shop:
+
+- **A command** from a cart button: `ADD_ITEM`, `REMOVE_ITEM` or `CHECKOUT`, written into the thread's `pending_command` slot. One node calls the matching handler and clears the slot. No model and no API key.
+- **A chat message** to the shop's assistant ("add two of the blue mugs"). A small agent answers and changes the cart through the same handlers, as tools. This part needs `OPENAI_API_KEY`.
+- **An endpoint** for things no thread owns: `GET /api/products` in the FastAPI service lists the shelf.
 
 `pending_command` is ordinary state. It is not `langgraph.types.Command`.
 
@@ -15,15 +19,27 @@ python -m pip install -e .
 langgraph dev --no-browser
 ```
 
-Leave that process running. In a second terminal, from this same folder, activate `.venv` and run:
+For the chat, start the server in a terminal where `OPENAI_API_KEY` is set (`export OPENAI_API_KEY=...`, or load the repository's `.env`). The commands work without it.
+
+Leave that process running. In a second terminal, from this same folder, activate `.venv` and press the cart buttons from the command line:
 
 ```bash
-python clients/ping.py
+python clients/cart.py ADD_ITEM mug-blue 2
 export THREAD_ID="paste-the-printed-id"
-python clients/get_status.py
+python clients/cart.py ADD_ITEM tote-bag
+python clients/cart.py CHECKOUT
 ```
 
-After one `PING` on that thread the status client prints `{"status": "ok", "ping_count": 1}`. A second `PING` on the same `THREAD_ID`, then `GET_STATUS` again, prints `ping_count` 2. Without `THREAD_ID`, each client creates its own thread.
+They print `{"items": {"mug-blue": 2}, "total": 24}`, then `{"items": {"mug-blue": 2, "tote-bag": 1}, "total": 42}`, then the order: `{"status": "placed", "items": {"mug-blue": 2, "tote-bag": 1}, "total": 42}`. Without `THREAD_ID`, each run starts a new, empty cart.
+
+Then talk to the assistant on a thread (this calls the model):
+
+```bash
+unset THREAD_ID
+python clients/chat.py "add two of the blue mugs"
+```
+
+The reply streams in as the model writes it, followed by `cart: {"mug-blue": 2}`. The wording varies from run to run.
 
 `SERVER_URL` defaults to `http://127.0.0.1:2024`. If that port is taken, start with `langgraph dev --no-browser --port 2025` and set `SERVER_URL=http://127.0.0.1:2025` in the client terminal. Stop the server with Ctrl+C.
 
@@ -41,14 +57,16 @@ uvicorn backend.app:app --port 8000
 In a second terminal:
 
 ```bash
-curl -i -X POST localhost:8000/api/ping -H "Authorization: Bearer token-amira"
-curl localhost:8000/api/status -H "Authorization: Bearer token-amira"
-curl localhost:8000/api/status -H "Authorization: Bearer token-omar"
+curl localhost:8000/api/products
+curl -X POST localhost:8000/api/cart/items -H "Authorization: Bearer token-amira" \
+     -H "Content-Type: application/json" -d '{"product_id": "mug-blue", "quantity": 2}'
+curl -X POST localhost:8000/api/checkout -H "Authorization: Bearer token-amira"
+curl -X POST localhost:8000/api/checkout -H "Authorization: Bearer token-omar"
 ```
 
-The ping answers `HTTP/1.1 204 No Content`. Amira's status is `{"status":"ok","ping_count":1}` and Omar's is `{"status":"ok","ping_count":0}`. A missing token answers 401 `{"detail":"Not authenticated"}`, and an unknown one 401 `{"detail":"Unknown token"}`.
+The products answer with no token at all: the shelf belongs to nobody's thread. Amira's add answers `{"items":{"mug-blue":2},"total":24}` and her checkout `{"items":{"mug-blue":2},"total":24,"status":"placed"}`. Omar's cart is a different thread, so his checkout answers 409 `{"detail":"Cart is empty"}`. A cart URL with no token answers 401 `{"detail":"Not authenticated"}`, and an unknown one 401 `{"detail":"Unknown token"}`.
 
-Without `DB_URI`, threads live in memory and a restart sets every count back to 0. To keep them, point `DB_URI` at the database from Appendix F before starting uvicorn:
+Without `DB_URI`, threads live in memory and a restart empties every cart. To keep them, point `DB_URI` at the database from Appendix F before starting uvicorn:
 
 ```bash
 export DB_URI="postgresql://<user>@localhost:5432/langgraph_stm?sslmode=disable"

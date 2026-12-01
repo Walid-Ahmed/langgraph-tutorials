@@ -1,7 +1,7 @@
 # scripted.py: shared setup for the Chapter 12 exercise solutions. It is imported, not run.
 # Puts 9-LTM_chat/ on the import path so `import ltm_chat` works from anywhere, keeps
 # both memories in RAM (LTM_BACKEND=memory), and defines ScriptedModel: the fake model
-# of Listing 12.9, extended so it can also stream its reply word by word.
+# of 9-LTM_chat/check_memory_crosses_threads.py, extended so it can also stream its reply word by word.
 
 import os
 import re

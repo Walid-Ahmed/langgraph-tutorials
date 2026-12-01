@@ -1,7 +1,7 @@
-# ex3_break_guard.py: Exercise 12.3, delete the NO_UPDATE guard from update_memory and watch one word replace the profile.
-# Runs the two turns of Listing 12.9 on a graph whose update_memory saves whatever the model says, then prints the store.
+# extra_break_guard.py: Extra exercise (cut from the printed Chapter 12), delete the NO_UPDATE guard from update_memory and watch one word replace the profile.
+# Runs the two turns of 9-LTM_chat/check_memory_crosses_threads.py on a graph whose update_memory saves whatever the model says, then prints the store.
 # No API key: scripted models, everything in RAM. Run from the repo root:
-#   python Exercise-Solutions/12-ltm-chat/ex3_break_guard.py
+#   python Exercise-Solutions/12-ltm-chat/extra_break_guard.py
 
 from scripted import ScriptedModel  # first: puts 9-LTM_chat/ on the import path
 

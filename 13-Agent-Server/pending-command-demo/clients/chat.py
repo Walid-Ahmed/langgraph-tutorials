@@ -12,8 +12,9 @@
 # Run it with (from 13-Agent-Server/pending-command-demo/):
 #    python clients/chat.py "add two of the blue mugs"
 #
-# Expected on a new thread (the wording comes from the model and varies):
-#    I've added two blue mugs to your cart.
+# Expected on a new thread (the sentence comes from the model and varies;
+# the cart line comes from state and doesn't):
+#    I've added two blue mugs to your cart. Press Checkout when you're ready.
 #    cart: {"mug-blue": 2}
 
 import json
@@ -42,5 +43,6 @@ for part in client.runs.stream(
             print(token["content"], end="", flush=True)
 print()
 # The cart lives in the thread's state, so read it from there after the run.
+# The model's sentence is not the source of truth; this line is.
 cart = client.threads.get_state(thread_id)["values"].get("cart", {})
 print("cart:", json.dumps(cart))

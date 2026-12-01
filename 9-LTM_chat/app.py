@@ -280,7 +280,13 @@ def inspector(svc: MemoryChatService) -> None:
             f'<div class="mermaid" style="display:flex;justify-content:center">{mermaid}</div>'
             '<script type="module">'
             'import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";'
-            'mermaid.initialize({ startOnLoad: true, theme: "neutral" });'
+            'mermaid.initialize({ startOnLoad: false, theme: "neutral" });'
+            # The tab starts hidden, and a diagram laid out at zero width comes
+            # out empty, so draw it only once the tab is open and has a size.
+            "const draw = new ResizeObserver(() => {"
+            "  if (document.body.clientWidth > 0) { draw.disconnect(); mermaid.run(); }"
+            "});"
+            "draw.observe(document.body);"
             "</script>"
         )
         if hasattr(st, "iframe"):  # Streamlit >= 1.52

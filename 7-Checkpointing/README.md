@@ -88,6 +88,8 @@ By the end of this tutorial, you will be able to:
 | [`02-memory-saver/01_no_memory.py`](02-memory-saver/01_no_memory.py) | the default: total amnesia between runs | yes |
 | [`02-memory-saver/02_memory_saver.py`](02-memory-saver/02_memory_saver.py) | `MemorySaver` + `thread_id` = automatic memory | yes |
 | [`02-memory-saver/03_manual_history.py`](02-memory-saver/03_manual_history.py) | the alternative: caller carries the history | yes |
+| [`02-memory-saver/04_three_pieces.py`](02-memory-saver/04_three_pieces.py) | the three pieces of persistence (Listing 9.1) | no |
+| [`02-memory-saver/05_two_threads.py`](02-memory-saver/05_two_threads.py) | one thread per conversation, isolated from the others (Listing 9.6) | no |
 | [`03-checkpoint-history/`](03-checkpoint-history/README.md) | checkpoint history through a real revise loop | yes |
 | [`04-resume-after-failure/`](04-resume-after-failure/README.md) | crash mid-graph, resume without re-running | no |
 | [`05-run-until-interrupt/`](05-run-until-interrupt/README.md) | planned pause before a node, then resume | no |
@@ -136,6 +138,8 @@ python "7-Checkpointing/02-memory-saver/00_simple_counter.py"
 python "7-Checkpointing/02-memory-saver/01_no_memory.py"
 python "7-Checkpointing/02-memory-saver/02_memory_saver.py"
 python "7-Checkpointing/02-memory-saver/03_manual_history.py"
+python "7-Checkpointing/02-memory-saver/04_three_pieces.py"
+python "7-Checkpointing/02-memory-saver/05_two_threads.py"
 ```
 
 Keep this mental model nearby:

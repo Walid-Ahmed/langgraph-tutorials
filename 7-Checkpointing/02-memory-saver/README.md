@@ -53,6 +53,8 @@ By the end, you should be able to explain:
 | [`01_no_memory.py`](01_no_memory.py) | nobody | no |
 | [`02_memory_saver.py`](02_memory_saver.py) | LangGraph's checkpointer | yes, while the process runs |
 | [`03_manual_history.py`](03_manual_history.py) | your application | yes, if it resends the full history |
+| [`04_three_pieces.py`](04_three_pieces.py) | LangGraph's checkpointer (the three pieces, Listing 9.1) | yes, no LLM needed |
+| [`05_two_threads.py`](05_two_threads.py) | LangGraph's checkpointer, one thread per conversation (Listing 9.6) | within its own thread only, no LLM needed |
 
 The counter comes first because one integer makes the save-and-restore behavior
 easy to see: without memory its output is `1, 1, 1`; with `MemorySaver` and one
@@ -340,6 +342,8 @@ python "7-Checkpointing/02-memory-saver/00_simple_counter.py"
 python "7-Checkpointing/02-memory-saver/01_no_memory.py"
 python "7-Checkpointing/02-memory-saver/02_memory_saver.py"
 python "7-Checkpointing/02-memory-saver/03_manual_history.py"
+python "7-Checkpointing/02-memory-saver/04_three_pieces.py"
+python "7-Checkpointing/02-memory-saver/05_two_threads.py"
 ```
 
 What to observe:
@@ -348,6 +352,8 @@ What to observe:
 2. `01_no_memory.py` cannot recall the name.
 3. `02_memory_saver.py` recalls it automatically through the same thread.
 4. `03_manual_history.py` recalls it because the caller resends the history.
+5. `04_three_pieces.py` ends with two notes and `2 note(s) so far`: the second invoke continued the first.
+6. `05_two_threads.py` quotes `'My order is late'` in Walid's thread and knows nothing of it in Sara's.
 
 Model responses can vary, but the presence or absence of the earlier messages
 is deterministic.

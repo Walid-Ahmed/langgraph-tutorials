@@ -1,7 +1,7 @@
 # Exercise 16.6 — restart the service and see which checkpointer kept the thread.
 #
-# The script starts the app, pings once, stops it, starts it again and asks
-# for the status. Run it once without DB_URI and once with it.
+# The script starts the app, adds a blue mug, stops it, starts it again and
+# adds another. Run it once without DB_URI and once with it.
 #
 # Why this matters:
 # - InMemorySaver lives in the process. A restart or a second uvicorn worker
@@ -19,23 +19,23 @@
 #    DB_URI="postgresql://<user>@localhost:5432/langgraph_stm?sslmode=disable" \
 #        python ../../Exercise-Solutions/13-agent-server/ex6_restart.py
 #
-# Expected without DB_URI:
-#    before restart {'status': 'ok', 'ping_count': 1}
-#    after restart {'status': 'ok', 'ping_count': 0}
-# Expected with DB_URI, on a database with no earlier commands-amira thread:
-#    before restart {'status': 'ok', 'ping_count': 1}
-#    after restart {'status': 'ok', 'ping_count': 1}
+# Expected without DB_URI (the second mug lands in an empty cart):
+#    before restart {'items': {'mug-blue': 1}, 'total': 12}
+#    after restart {'items': {'mug-blue': 1}, 'total': 12}
+# Expected with DB_URI, on a database with no earlier shop-amira thread:
+#    before restart {'items': {'mug-blue': 1}, 'total': 12}
+#    after restart {'items': {'mug-blue': 2}, 'total': 24}
 
 from fastapi.testclient import TestClient
 
 from backend.app import app
 
 AMIRA = {"Authorization": "Bearer token-amira"}
+one_mug = {"product_id": "mug-blue"}
 
 # Each with-block is one process lifetime: lifespan opens, then closes, the checkpointer.
 with TestClient(app) as client:
-    client.post("/api/ping", headers=AMIRA)
-    print("before restart", client.get("/api/status", headers=AMIRA).json())
+    print("before restart", client.post("/api/cart/items", json=one_mug, headers=AMIRA).json())
 
 with TestClient(app) as client:
-    print("after restart", client.get("/api/status", headers=AMIRA).json())
+    print("after restart", client.post("/api/cart/items", json=one_mug, headers=AMIRA).json())

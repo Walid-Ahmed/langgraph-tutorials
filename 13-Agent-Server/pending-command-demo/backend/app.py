@@ -1,4 +1,4 @@
-# A FastAPI service that runs the pending-command graph in its own process.
+# A FastAPI service that runs the shop graph in its own process.
 #
 # This is option B from Chapter 16 with no LangGraph Server at all. The graph
 # is the same builder server/graph.py defines, compiled here with a
@@ -16,7 +16,7 @@
 #
 # Expected: the log names the checkpointer, then
 #    Uvicorn running on http://127.0.0.1:8000
-# The curl commands in README.md call the two endpoints.
+# The curl commands in README.md call the endpoints.
 
 import logging
 import os
@@ -49,5 +49,5 @@ async def lifespan(app: FastAPI):
         yield
 
 
-app = FastAPI(title="Pending commands", lifespan=lifespan)
+app = FastAPI(title="Shop", lifespan=lifespan)
 app.include_router(api_router)

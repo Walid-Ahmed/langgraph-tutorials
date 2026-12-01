@@ -62,12 +62,15 @@ class State(TypedDict):
     reply: str      # new field: written by draft
 
 
+...
 def draft(state: State) -> dict:
+    # `kind` is guaranteed to be there: the edge classify -> draft ran classify first.
     if state["kind"] == "meeting":
         return {"reply": "Sure, Tue!"}
     return {"reply": "Thanks, noted."}
 
 
+...
 graph.add_node("classify", classify)
 graph.add_node("draft", draft)
 graph.add_edge(START, "classify")
@@ -125,9 +128,11 @@ def validate(state: TempState) -> dict:
 
 
 def route_after_validate(state: TempState) -> str:
+    # A router reads the state and returns a key; the mapping below turns it into a node.
     return "error" if "error" in state else "ok"
 
 
+...
 graph.add_node("validate", validate)
 graph.add_node("convert", convert)
 graph.add_edge(START, "validate")
@@ -158,6 +163,8 @@ from operator import add
 from typing import Annotated
 
 
+from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, START, END
 class TempState(TypedDict):
     celsius: float
     scaled: float
@@ -283,6 +290,7 @@ initial_state = {
 }
 
 final_state = app.invoke(initial_state)
+...
 print(final_state["messages"][-1].content)
 ```
 
@@ -298,9 +306,11 @@ Placement matters: put the `SystemMessage` first. Most chat models treat a syste
 **Listing B.7** — *Messages plus a counter. (Repo: `Exercise-Solutions/3-llm-messages/ex3_messages_state.py`.)*
 ```python
 from operator import add
+...
 from langgraph.graph import MessagesState
 
 
+...
 class ChatState(MessagesState):          # inherits messages + add_messages
     turn_count: Annotated[int, add]
 
@@ -310,6 +320,7 @@ def chat(state: ChatState) -> dict:
     return {"messages": [response], "turn_count": 1}     # "+1", merged by the reducer
 
 
+...
 initial_state = {"messages": [HumanMessage("Hello!")], "turn_count": 0}
 result = app.invoke(initial_state)
 print(len(result["messages"]), result["turn_count"])
@@ -343,10 +354,12 @@ def grade_node(state: AgentState) -> dict:
     return {"score": score}
 
 
+...
 def review_node(state: AgentState) -> dict:
     return {"result": "Needs human review 👀"}
 
 
+...
 def route_after_grade(state: AgentState) -> Literal["pass_node", "review_node", "retry_node"]:
     if state["score"] >= 70:
         return "pass_node"
@@ -355,8 +368,11 @@ def route_after_grade(state: AgentState) -> Literal["pass_node", "review_node", 
     return "retry_node"
 
 
+...
 graph.add_node("review_node", review_node)
+...
 graph.add_conditional_edges("grade_node", route_after_grade)
+...
 graph.add_edge("review_node", END)                  # the new branch needs an exit too
 ```
 
@@ -378,11 +394,14 @@ def escalate_node(state: ReplyState) -> dict:      # NEW: the hand-off
                       f"after {state['attempts']} attempts)"}
 
 
+...
 graph.add_node("escalate_node", escalate_node)      # NEW
 
+...
 mapping = {"pass": "pass_node", "retry": "retry_node",
            "give_up": "escalate_node"}              # CHANGED: was END
 graph.add_conditional_edges("grade_node", route_after_grade, mapping)
+...
 graph.add_edge("escalate_node", END)                # NEW
 ```
 
@@ -406,6 +425,7 @@ The router didn't change at all: it still returns the key `"give_up"`. Only the 
 llm = ChatOpenAI(model="gpt-4o", temperature=0)
 
 
+...
 def grade_node(state: AgentState) -> dict:
     reply = llm.invoke(
         "Score this answer to 'What is RAG?' from 0-100. "
@@ -437,13 +457,16 @@ class State(TypedDict):
     casual_version: str                  # new field, written by exactly one node
 
 
+...
 def make_casual(state: State) -> dict:
     msg = llm.invoke("Rewrite this in a relaxed, casual tone, keeping every fact:\n\n"
                      f"{state['improved_content']}")
     return {"casual_version": msg.content}
 
 
+...
 builder.add_node("make_casual", make_casual)
+...
 builder.add_edge("improve_content", "make_casual")    # was: improve_content -> END
 builder.add_edge("make_casual", END)
 ```
@@ -492,7 +515,9 @@ class MathState(TypedDict):
     summary: str
 
 
+...
 def divide_node(state: MathState) -> dict:
+    # The fourth branch: like the others, it returns only its own field.
     return {"quotient": state["x"] / state["y"]}
 
 
@@ -501,7 +526,9 @@ def combine_node(state: MathState) -> dict:
                        f"product={state['product']}, quotient={state['quotient']}"}
 
 
+...
 graph.add_node("divide", divide_node)
+...
 for branch in ("add", "subtract", "multiply", "divide"):
     graph.add_edge(START, branch)       # fan-out: four branches start together
     graph.add_edge(branch, "combine")   # fan-in: combine waits for all four
@@ -534,6 +561,7 @@ class Route(BaseModel):
 router_llm = llm.with_structured_output(Route)
 
 
+...
 def classify(state: State) -> dict:
     return {"category": router_llm.invoke(state["question"]).category}
 
@@ -542,6 +570,7 @@ def route(state: State) -> str:
     return state["category"]                 # the label IS the node name
 
 
+...
 builder.add_node("classify", classify)
 for name in ("factual", "creative", "technical"):
     builder.add_node(name, make_answer_node(name))    # category-specific prompt
@@ -567,11 +596,13 @@ MAX_ROUNDS = 3
 PASS_SCORE = 8
 
 
+...
 class ScoredReview(BaseModel):
     score: int = Field(ge=1, le=10, description="How well the reply follows the policy, 1-10")
     critique: str = Field(description="The changes that would raise the score")
 
 
+...
 def route_after_review(state: State) -> str:
     if state["score"] >= PASS_SCORE:      # the bar, in code
         return "approve"
@@ -704,6 +735,7 @@ def give_up(state: AgentState) -> dict:
     return {"messages": [AIMessage(summary)]}
 
 
+...
 builder.add_node("give_up", give_up)
 builder.add_conditional_edges("llm", should_use_tools, ["tools", "give_up", END])
 builder.add_edge("give_up", END)
@@ -769,8 +801,10 @@ The Discord request cannot even be attempted. `send_discord_message` takes only 
 **Listing B.19** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
 ```python
 from typing import Literal, TypedDict
+...
 from langgraph.types import Command
 
+...
 MAX_REVISIONS = 2
 
 reviewer = create_agent(
@@ -790,6 +824,7 @@ class State(TypedDict):
     revisions: int
 
 
+...
 def writer_node(state: State) -> dict:
     prompt = (f"Original request:\n{state['request']}\n\n"
               f"Analysis:\n{state['analysis']}\n\n")
@@ -810,6 +845,7 @@ def reviewer_node(state: State) -> Command[Literal["writer", "__end__"]]:
     return Command(update={"review": verdict}, goto=END)
 
 
+...
 builder.add_node("reviewer", reviewer_node)
 builder.add_edge("writer", "reviewer")                      # was: writer -> END
 # no edge out of reviewer: its Command decides
@@ -1011,6 +1047,7 @@ pip install langgraph-checkpoint-sqlite
 ```python
 from langgraph.checkpoint.sqlite import SqliteSaver
 
+...
 with SqliteSaver.from_conn_string("chat_memory.db") as checkpointer:
     graph = builder.compile(checkpointer=checkpointer)
     config = {"configurable": {"thread_id": "walid-session"}}
@@ -1327,6 +1364,7 @@ Every read and write of the profile goes through that namespace, so two users ca
 import time
 from functools import wraps
 
+...
 timings: dict[str, float] = {}
 
 
@@ -1343,6 +1381,7 @@ def timed(name):
     return wrap
 
 
+...
 # The same five nodes as graph.py (Listing 13.9), each wrapped as it is registered:
 for name, fn in [("planner", planner), ("document_reader", document_reader),
                   ("web_enricher", web_enricher), ("synthesizer", synthesizer),
@@ -1574,22 +1613,3 @@ after restart {'status': 'ok', 'ping_count': 1}
 
 The PostgreSQL numbers assume no earlier `commands-amira` thread in the database. Run it twice and the count keeps climbing, which is the point: the thread outlives every process that touched it.
 
-### Exercise 16.7 — Break the gateway's contract on purpose
-
-`ex7_no_output_schema.py` builds the gateway from Listing 16.10 with the same `dispatch` node and `input_schema`, and no `output_schema`. It compiles in-process with `InMemorySaver`, so it needs no server; `python -m pip install -e .` is enough.
-
-```python
-builder = StateGraph(GatewayState, input_schema=GatewayRequest)
-```
-
-```bash
-python ../../Exercise-Solutions/13-agent-server/ex7_no_output_schema.py
-```
-
-**Output**
-```text
-POST /ping -> {'method': 'POST', 'path': '/ping', 'body': None, 'status': 204, 'ping_count': 1, 'response': None}
-GET /status -> {'method': 'GET', 'path': '/status', 'body': {'status': 'ok', 'ping_count': 1}, 'status': 200, 'ping_count': 1, 'response': {'status': 'ok', 'ping_count': 1}}
-```
-
-With no output schema, the graph's output is its whole state. The caller gets back its own request, the handlers' `response`, and `ping_count`, which the gateway meant to keep inside the thread. On LangGraph Server the reply to `GET /status` was the same dictionary. `output_schema` is the line between the graph's backpack and what the caller is promised, the job `StatusOut` did in §16.9.

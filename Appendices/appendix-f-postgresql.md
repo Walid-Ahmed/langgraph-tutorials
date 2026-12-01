@@ -504,10 +504,12 @@ SHOW max_connections;
 **Listing F.11** — *A pool for a long-running service. Verify the keyword arguments against the version you pin — this is the shape, and these APIs move.* *(Repo: `13-Postgres-Setup/05-pooled_saver.py`)*
 ```python
 import os
+from dotenv import load_dotenv
 from psycopg_pool import ConnectionPool
 from psycopg.rows import dict_row
 from langgraph.checkpoint.postgres import PostgresSaver
 
+load_dotenv()
 DB_URI = os.environ["DB_URI"]
 
 pool = ConnectionPool(

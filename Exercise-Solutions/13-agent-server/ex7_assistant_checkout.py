@@ -17,7 +17,7 @@
 #    13-Agent-Server/pending-command-demo/.venv/bin/python Exercise-Solutions/13-agent-server/ex7_assistant_checkout.py
 #
 # Expected (the reply's wording comes from the model and varies):
-#    assistant: I can't check out for you. Please press Checkout to place your order.
+#    assistant: You need to press Checkout to complete your purchase.
 #    cart after: {'mug-blue': 2}
 
 import os

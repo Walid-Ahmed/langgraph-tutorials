@@ -44,9 +44,10 @@ TOOL_COMMANDS = {"add_item": "ADD_ITEM", "remove_item": "REMOVE_ITEM"}
 
 SYSTEM_PROMPT = (
     "You help a shopper fill their cart. Products (id: name, price): {catalog}. "
-    "Cart now (id: quantity): {cart}. Use the tools to change the cart, then "
-    "answer in one short sentence. You can't check out: tell the shopper to "
-    "press Checkout."
+    "Cart now, including every change your tools already made (id: quantity): {cart}. "
+    "Use the tools to change the cart, then answer in one short sentence that "
+    "states the cart exactly as shown. You can't check out: tell the shopper "
+    "to press Checkout."
 )
 
 
@@ -71,7 +72,7 @@ def cart_tools(state: State) -> State:
         command = {"type": TOOL_COMMANDS[call["name"]], **call["args"]}
         try:
             current.update(HANDLERS[command["type"]](current, command))
-            result = current["response"]
+            result = {"done": True, "cart_now": current["response"]}
         except ValueError as err:  # an unknown product goes back to the model
             result = {"error": str(err)}
         tool_messages.append(ToolMessage(json.dumps(result), tool_call_id=call["id"]))

@@ -71,7 +71,9 @@ async def list_products() -> dict:
 
 @api_router.post("/cart/items", response_model=CartOut)
 # Depends(current_user): FastAPI calls current_user first and passes its result in as user_id.
-async def add_item(item: AddItemIn, request: Request, user_id: str = Depends(current_user)) -> CartOut:
+async def add_item(
+    item: AddItemIn, request: Request, user_id: str = Depends(current_user)
+) -> CartOut:
     if item.product_id not in PRODUCTS:
         raise HTTPException(404, "No such product")
     command = {"type": "ADD_ITEM", "product_id": item.product_id, "quantity": item.quantity}

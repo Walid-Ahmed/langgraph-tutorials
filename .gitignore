@@ -42,6 +42,5 @@ notes.md
 # JetBrains IDE settings
 .idea/
 
-# Chapter 16 reports agent: built on first use, and the chart it draws
-13-Agent-Server/pending-command-demo/reports/shop.db
+# The chart Chapter 16's reports agent draws
 chart.png

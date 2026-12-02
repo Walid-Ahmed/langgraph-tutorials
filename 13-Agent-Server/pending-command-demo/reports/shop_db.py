@@ -5,6 +5,7 @@
 # Those answers live in a sales database, so this file builds a small SQLite
 # one (reports/shop.db) from the same three products, with five months of
 # made-up orders. A fixed random seed means everyone gets the same numbers.
+# The built file ships in the repo; run this to rebuild it.
 #
 # Why this matters:
 # - The comments inside CREATE TABLE are saved by SQLite with the table, so
@@ -17,7 +18,7 @@
 #    python -m reports.shop_db
 #
 # Expected: "Built reports/shop.db: 6 customers, 3 products, 90 orders".
-# reports/graph.py also builds the file on first use, so this step is optional.
+# open_read_only() rebuilds the file if it is missing.
 
 import random
 import sqlite3

@@ -82,3 +82,36 @@ export DB_URI="postgresql://<user>@localhost:5432/langgraph_stm?sslmode=disable"
 ```
 
 The startup log says which checkpointer is in use (`Checkpointer: PostgreSQL` or `Checkpointer: memory`).
+
+## Every way an endpoint reaches a graph: a small planner
+
+`planner/` is a second FastAPI service with its own graph. A user types what they want planned, the agent drafts the steps, the user approves, and later presses **Run plan**. Each URL reaches the graph in a different way:
+
+| URL | How it reaches the graph | Model call? |
+|---|---|---|
+| `GET /api/plan` | Not at all: reads the saved state, no node runs | No |
+| `POST /api/plans` | From the beginning: free text in `messages`, the agent drafts, the run pauses for approval | Yes |
+| `POST /api/plans/approve` | From where it paused: `Command(resume=...)` | No |
+| `POST /api/plans/run` | Part way through: a `RUN_PLAN` command enters at `run_plan` | Only for `{suggest: ...}` |
+
+When the plan runs, plain code fills the placeholders whose values are known (`{owner}`, `{today}`), and the model is asked only for the ones that need judgement (`{suggest: ...}`).
+
+In a terminal where `OPENAI_API_KEY` is set:
+
+```bash
+uvicorn planner.app:app --port 8001
+```
+
+In a second terminal:
+
+```bash
+curl -X POST localhost:8001/api/plans/run -H "Authorization: Bearer token-amira"
+curl -X POST localhost:8001/api/plans -H "Authorization: Bearer token-amira" \
+     -H "Content-Type: application/json" -d '{"request": "plan my mom'"'"'s birthday dinner on Saturday"}'
+curl -X POST localhost:8001/api/plans/approve -H "Authorization: Bearer token-amira" \
+     -H "Content-Type: application/json" -d '{"approve": true}'
+curl -X POST localhost:8001/api/plans/run -H "Authorization: Bearer token-amira"
+curl localhost:8001/api/plan -H "Authorization: Bearer token-amira"
+```
+
+The first run answers 409 (`No saved plan to run`). The draft comes back with placeholders and `"status": "waiting for approval"`, the approval answers `"saved"`, and the run answers a to-do list with the name and date filled in and each suggestion chosen by the model. The wording varies from run to run.

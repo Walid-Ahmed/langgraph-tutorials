@@ -24,4 +24,4 @@ backend = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["server*", "backend*"]
+include = ["server*", "backend*", "planner*"]

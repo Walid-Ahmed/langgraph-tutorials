@@ -10,7 +10,8 @@
 # Why this matters:
 # - The comments inside CREATE TABLE are saved by SQLite with the table, so
 #   the agent reads them with the schema. They are the only place the model
-#   learns that a refunded order is not revenue.
+#   learns that a refunded order is not revenue, and that counting rows of
+#   order_items counts products, not orders.
 # - open_read_only() opens the file so that SQLite itself refuses any write,
 #   a second lock behind the agent's own SELECT-only check.
 #
@@ -46,7 +47,7 @@ CREATE TABLE orders (
     placed_on TEXT NOT NULL, -- 'YYYY-MM-DD'
     status TEXT NOT NULL     -- 'placed' or 'refunded'; refunded orders are not revenue
 );
-CREATE TABLE order_items (
+CREATE TABLE order_items ( -- one row per product in an order; count orders with COUNT(DISTINCT order_id)
     order_id INTEGER NOT NULL REFERENCES orders(id),
     product_id TEXT NOT NULL REFERENCES products(id),
     quantity INTEGER NOT NULL,

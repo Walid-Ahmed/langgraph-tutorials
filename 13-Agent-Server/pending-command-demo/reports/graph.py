@@ -5,7 +5,8 @@
 # wrong: it reads the schema, checks that the query only reads, runs it on a
 # read-only connection, and decides between a table and a chart. A query the
 # check rejects, or one that fails, goes back to the model with the error, up
-# to three tries. Before anything runs, the graph pauses so a person can read
+# to three tries. If the tables can't answer the question at all, the model
+# says so instead of writing a query. Before anything runs, the graph pauses so a person can read
 # the query and say yes or no.
 #
 # Before you run this:
@@ -38,6 +39,7 @@ CHART_PATH = Path("chart.png")  # written to the folder you run from
 class ReportState(TypedDict, total=False):
     question: str  # what the owner typed
     schema: str  # the CREATE TABLE statements, read by code
+    dates: str  # the first and last order date, read by code
     sql: str  # the model's latest query
     error: str | None  # why the last query was rejected or failed
     attempts: int  # how many queries the model has written
@@ -47,15 +49,20 @@ class ReportState(TypedDict, total=False):
 
 
 class Query(BaseModel):
-    """The shape the model must answer in: one SQL query, nothing else."""
+    """The shape the model must answer in."""
 
-    sql: str
+    sql: str  # one SELECT, or "" when the schema can't answer the question
+    missing: str  # what the database lacks, when sql is ""
 
 
 SQL_PROMPT = """You write one SQLite query that answers the shop owner's question.
 Use only the tables and columns in this schema, and read its comments:
 {schema}
-Write a single SELECT statement. Never change data. Add LIMIT 50."""
+{dates}
+Write a single SELECT statement. Never change data. Add LIMIT 50.
+Show product and customer names, not ids.
+If these tables can't answer the question, set sql to "" and say in missing
+what the database would need. Never make a value up."""
 
 WRITES = re.compile(
     r"\b(insert|update|delete|drop|alter|create|attach|detach|pragma|vacuum)\b",
@@ -64,17 +71,21 @@ WRITES = re.compile(
 
 
 def read_schema(state: ReportState) -> ReportState:
-    """Code, not the model: SQLite keeps each table's CREATE statement."""
+    """Code, not the model: facts the database already knows."""
     with open_read_only() as conn:
+        # SQLite keeps each table's CREATE statement, comments and all.
         rows = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table'")
         schema = "\n".join(row[0] for row in rows)
-    return {"schema": schema, "attempts": 0, "error": None}
+        # So "in November" means November 2026, not a year the model guesses.
+        first, last = conn.execute("SELECT MIN(placed_on), MAX(placed_on) FROM orders").fetchone()
+    dates = f"Orders run from {first} to {last}."
+    return {"schema": schema, "dates": dates, "attempts": 0, "error": None}
 
 
 def write_sql(state: ReportState) -> ReportState:
     """The only node that calls the model. On a retry it also sees its mistake."""
     messages = [
-        SystemMessage(SQL_PROMPT.format(schema=state["schema"])),
+        SystemMessage(SQL_PROMPT.format(schema=state["schema"], dates=state["dates"])),
         HumanMessage(state["question"]),
     ]
     if state.get("error"):
@@ -83,6 +94,8 @@ def write_sql(state: ReportState) -> ReportState:
         ))
     model = ChatOpenAI(model="gpt-4o-mini", temperature=0).with_structured_output(Query)
     query = model.invoke(messages)
+    if not query.sql.strip():  # the honest answer: this data can't say
+        return {"sql": "", "error": f"Can't answer from this database: {query.missing}"}
     return {"sql": query.sql, "attempts": state["attempts"] + 1}
 
 
@@ -154,6 +167,11 @@ def present(state: ReportState) -> ReportState:
     return {"chart": str(CHART_PATH)}
 
 
+def after_write(state: ReportState) -> str:
+    """No query means the model said the data can't answer. Stop, don't retry."""
+    return "check_sql" if state["sql"] else END
+
+
 def after_check(state: ReportState) -> str:
     """Rejected: try again while tries remain. Passed: ask a person."""
     if state["error"] is None:
@@ -180,7 +198,7 @@ builder.add_node("run_sql", run_sql)
 builder.add_node("present", present)
 builder.add_edge(START, "read_schema")
 builder.add_edge("read_schema", "write_sql")
-builder.add_edge("write_sql", "check_sql")
+builder.add_conditional_edges("write_sql", after_write, ["check_sql", END])
 builder.add_conditional_edges("check_sql", after_check, ["write_sql", "approve", END])
 builder.add_conditional_edges("approve", after_approve, ["run_sql", END])
 builder.add_conditional_edges("run_sql", after_run, ["write_sql", "present", END])

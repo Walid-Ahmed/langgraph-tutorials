@@ -128,4 +128,4 @@ python -m reports.ask "How much revenue did we make each month?"
 python -m reports.ask "Who are our top three customers by revenue, and how many orders did each place?"
 ```
 
-`reports/shop.db` is built on first use (or with `python -m reports.shop_db`), with the same made-up orders on every machine. Answer `y` to run the query. The monthly question prints five rows, July to November 2026 (648, 474, 642, 654, 552), and saves `chart.png` in the folder you ran from. The SQL's wording varies from run to run; the numbers come from the database.
+The database ships in the repo as `reports/shop.db`: 6 customers, the 3 products, and 90 orders from July to November 2026 (8 of them refunded). Open it with `sqlite3 reports/shop.db` to look around. `python -m reports.shop_db` rebuilds it with the same orders, and `reports/graph.py` rebuilds it if the file is missing. Answer `y` to run the query. The monthly question prints five rows, July to November 2026 (648, 474, 642, 654, 552), and saves `chart.png` in the folder you ran from. The SQL's wording varies from run to run; the numbers come from the database.

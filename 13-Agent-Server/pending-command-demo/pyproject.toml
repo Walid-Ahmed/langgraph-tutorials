@@ -22,6 +22,10 @@ backend = [
   "langgraph-checkpoint-postgres==3.2.0",
   "psycopg[binary,pool]==3.3.6",
 ]
+# Chapter 16's reports agent (talk to the sales database): python -m pip install -e ".[reports]"
+reports = [
+  "matplotlib==3.11.2",
+]
 
 [tool.setuptools.packages.find]
-include = ["server*", "backend*", "planner*"]
+include = ["server*", "backend*", "planner*", "reports*"]

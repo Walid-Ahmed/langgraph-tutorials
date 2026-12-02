@@ -115,3 +115,17 @@ curl localhost:8001/api/plan -H "Authorization: Bearer token-amira"
 ```
 
 The first run answers 409 (`No saved plan to run`). The draft comes back with placeholders and `"status": "waiting for approval"`, the approval answers `"saved"`, and the run answers a to-do list with the name filled in and each suggestion chosen by the model. The wording varies from run to run.
+
+## Talk to the shop's data: a reports agent
+
+`reports/` answers a shop owner's questions ("How much revenue did we make each month?") from a small SQLite sales database built from the same three products. The model writes one SQL query. Plain code reads the schema, rejects anything that isn't a single read-only `SELECT`, plans the query with `EXPLAIN` so a made-up column fails before it runs, pauses for a person to approve the query, runs it on a read-only connection, and draws a bar chart when the result is a label and a number per row. A rejected or failing query goes back to the model with the error, up to three tries.
+
+```bash
+python -m pip install -e ".[reports]"
+python -m reports.check_demo        # the guard on four bad queries, no API key
+export OPENAI_API_KEY=...
+python -m reports.ask "How much revenue did we make each month?"
+python -m reports.ask "Who are our top three customers by revenue, and how many orders did each place?"
+```
+
+`reports/shop.db` is built on first use (or with `python -m reports.shop_db`), with the same made-up orders on every machine. Answer `y` to run the query. The monthly question prints five rows, July to November 2026 (648, 474, 642, 654, 552), and saves `chart.png` in the folder you ran from. The SQL's wording varies from run to run; the numbers come from the database.

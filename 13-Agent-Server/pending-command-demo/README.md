@@ -94,7 +94,7 @@ The startup log says which checkpointer is in use (`Checkpointer: PostgreSQL` or
 | `POST /api/plans/approve` | From where it paused: `Command(resume=...)` | No |
 | `POST /api/plans/run` | Part way through: a `RUN_PLAN` command enters at `run_plan` | Only for `{suggest: ...}` |
 
-When the plan runs, plain code fills the placeholders whose values are known (`{owner}`, `{today}`), and the model is asked only for the ones that need judgement (`{suggest: ...}`).
+When the plan runs, plain code fills the placeholder whose value is known (`{owner}`, the user's name), and the model is asked only for the ones that need judgement (`{suggest: ...}`).
 
 In a terminal where `OPENAI_API_KEY` is set:
 
@@ -114,4 +114,4 @@ curl -X POST localhost:8001/api/plans/run -H "Authorization: Bearer token-amira"
 curl localhost:8001/api/plan -H "Authorization: Bearer token-amira"
 ```
 
-The first run answers 409 (`No saved plan to run`). The draft comes back with placeholders and `"status": "waiting for approval"`, the approval answers `"saved"`, and the run answers a to-do list with the name and date filled in and each suggestion chosen by the model. The wording varies from run to run.
+The first run answers 409 (`No saved plan to run`). The draft comes back with placeholders and `"status": "waiting for approval"`, the approval answers `"saved"`, and the run answers a to-do list with the name filled in and each suggestion chosen by the model. The wording varies from run to run.

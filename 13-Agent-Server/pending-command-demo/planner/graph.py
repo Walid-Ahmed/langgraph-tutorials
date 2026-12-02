@@ -4,8 +4,8 @@
 # message starts the agent from the beginning (draft). An approval resumes a
 # paused run from where it stopped (review). A RUN_PLAN command enters the
 # graph part way through (run_plan), skipping the drafting agent. Inside the
-# run, plain code fills the placeholders whose values are already known,
-# and the model is called only for the ones that need judgement.
+# run, plain code fills the placeholder whose value is already known (the
+# user's name), and the model is called only for the ones that need judgement.
 #
 # Before you run this:
 #    python -m pip install -e ".[backend]"
@@ -18,7 +18,6 @@
 # Expected: see planner/app.py and the curl commands in README.md.
 
 import re
-from datetime import date
 from typing import Annotated
 
 from langchain_core.messages import AnyMessage, SystemMessage
@@ -32,7 +31,7 @@ from typing_extensions import TypedDict
 
 class PlanState(TypedDict, total=False):
     messages: Annotated[list[AnyMessage], add_messages]  # the request that starts a draft
-    owner: str  # the user's name, set by the backend from the login
+    owner: str  # the user's name, set by the backend from the login, never by the model
     plan: list[str]  # the steps, placeholders and all
     status: str  # "draft", "saved", "rejected" or "done"
     pending_command: dict | None  # {"type": "RUN_PLAN"} from the Run plan button
@@ -45,12 +44,16 @@ class Plan(BaseModel):
     steps: list[str]
 
 
-DRAFT_PROMPT = (
-    "Turn the user's request into a plan of 3 to 5 short steps. "
-    "Write {owner} where the user's own name belongs and {today} for today's date. "
-    "When a step needs an idea, such as a gift or a restaurant, don't choose it: "
-    "write {suggest: what is needed}, for example {suggest: a gift for a gardener}."
-)
+DRAFT_PROMPT = """Turn the user's request into a plan of 3 to 5 steps.
+Every step is one full sentence that starts with {owner}, which stands for the user's name.
+When a step needs an idea, such as a gift or a restaurant, don't choose it. Write
+{suggest: what is needed} inside the sentence instead. Never leave it on its own.
+
+Example request: plan a team lunch on Friday
+Example steps:
+{owner} books a table at {suggest: a quiet restaurant for eight people} for Friday.
+{owner} sends the invitation to the team.
+{owner} orders {suggest: a cake for a team celebration} for dessert."""
 
 SUGGEST = re.compile(r"\{suggest:\s*([^}]+)\}")
 
@@ -86,8 +89,8 @@ def suggest(match: re.Match) -> str:
 
 def fill(step: str, owner: str) -> str:
     """Fill one step: known values by code, judgement by the model."""
-    # Known values: plain code. No model call, so they can't come out wrong.
-    step = step.replace("{owner}", owner).replace("{today}", date.today().isoformat())
+    # A known value: plain code. No model call, so it can't come out wrong.
+    step = step.replace("{owner}", owner)
     # Only {suggest: ...} placeholders reach the model, one call each.
     return SUGGEST.sub(suggest, step)
 

@@ -15,10 +15,10 @@
 # Run it with (from 13-Agent-Server/pending-command-demo/):
 #    uvicorn planner.app:app --port 8001
 #
-# Expected (curl commands in README.md): a draft with {owner}, {today} and
+# Expected (curl commands in README.md): a draft with {owner} and
 # {suggest: ...} placeholders and "waiting for approval"; then "saved"; then
-# a to-do list with the name and date filled by code and each suggestion by
-# the model. The wording of the plan and the ideas varies from run to run.
+# a to-do list with the name filled in by code and each suggestion by the
+# model. The wording of the plan and the ideas varies from run to run.
 
 from contextlib import asynccontextmanager
 

@@ -41,3 +41,6 @@ notes.md
 
 # JetBrains IDE settings
 .idea/
+
+# The chart Chapter 16's reports agent draws
+chart.png

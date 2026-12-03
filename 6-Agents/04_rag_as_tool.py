@@ -33,8 +33,8 @@ class AgentState(TypedDict):
 
 
 SYSTEM_PROMPT = (
-    "You answer questions for an engineering team. "
-    "For anything covered by the internal LLM production guide, call search_docs "
+    "You answer questions from Brightleaf employees. "
+    "For anything covered by the employee handbook, call search_docs "
     "and answer ONLY from the passages it returns, citing them as [Chunk N]. "
     "If a question has several distinct parts, search for each part separately. "
     "For general knowledge, answer directly without searching."
@@ -100,10 +100,10 @@ def main() -> None:
     plot_graph(agent, graph_image_path)
 
     questions = [
-        ("Q1", "What is prompt injection and how do we defend against it?", 0),
-        ("Q2", "Compare LLM01 and LLM02 from the OWASP list.", 0),
+        ("Q1", "How many vacation days do I get, and can I carry unused days into next year?", 0),
+        ("Q2", "Compare HR-03 and HR-04.", 0),
         ("Q3", "What is the capital of Canada?", 0),
-        ("Q4", "What does the gateway layer do?", 1),  # 1 simulated failure
+        ("Q4", "What is the home office allowance?", 1),  # 1 simulated failure
     ]
     for label, question, failures in questions:
         SIMULATE_OUTAGE["remaining_failures"] = failures

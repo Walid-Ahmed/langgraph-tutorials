@@ -499,7 +499,7 @@ def generate(state: RAGState) -> dict:
     return {"answer": msg.content}
 ```
 
-Then point the index at your own notes (`build_vectorstore("my_notes/")`) and ask something the guide does not cover. With the "say so plainly" instruction, a well-behaved model answers "The context does not contain…" instead of inventing an answer. Without it, it often falls back on general knowledge and still cites a chunk, which is why Chapter 6's Exercise 6.4 checks citations against what was actually retrieved.
+Then point the index at your own notes (`build_vectorstore("my_notes/")`) and ask something the handbook does not cover. With the "say so plainly" instruction, a well-behaved model answers "The context does not contain…" instead of inventing an answer. Without it, it often falls back on general knowledge and still cites a chunk, which is why Chapter 6's Exercise 6.4 checks citations against what was actually retrieved.
 
 ### Exercise 5.3 — A fourth parallel branch
 
@@ -629,7 +629,7 @@ import json
 print(json.dumps(convert_to_openai_tool(search_docs), indent=2))
 ```
 
-The printout is everything the model knows about the tool: its name, the docstring as `description`, and a JSON schema of the arguments. After deleting the "Do NOT use it for general knowledge" sentence, ask "What is the capital of Canada?" several times. Models vary, but you will typically see `search_docs` called for a question the guide cannot answer. **The docstring is not documentation for humans; it is the prompt that decides when the tool is used.** One sentence of scope moves real behavior.
+The printout is everything the model knows about the tool: its name, the docstring as `description`, and a JSON schema of the arguments. After deleting the "Do NOT use it for general knowledge" sentence, ask "What is the capital of Canada?" several times. Models vary, but you will typically see `search_docs` called for a question the handbook cannot answer. **The docstring is not documentation for humans; it is the prompt that decides when the tool is used.** One sentence of scope moves real behavior.
 
 ### Exercise 6.2 — A second tool
 
@@ -677,22 +677,22 @@ returns a `ToolMessage` with `status='error'` whose content describes the valida
 *(book-only)*
 
 ```python
-initial_state = {"messages": [HumanMessage("How do we defend against prompt injection?")]}
+initial_state = {"messages": [HumanMessage("How do I claim my home office allowance?")]}
 result = graph.invoke(initial_state)
 sources = [chunk for m in result["messages"]
            if isinstance(m, ToolMessage) and m.artifact
            for chunk in m.artifact]
 print(result["messages"][-1].content)
 print("\nSources:")
-for i, doc in enumerate(sources, 1):
-    print(f"  [Chunk {i}] {doc.page_content[:70]}…")
+for source in sources:                # each artifact entry is a dict (doc_tools.py)
+    print(f"  [Chunk {source['chunk']}] {source['source']}: {source['preview']}…")
 ```
 
 Compare the `[Chunk N]` labels in the answer with the list. Answers usually cite a subset: sometimes a chunk they did not use, occasionally one that was never retrieved. Turning that comparison into a pass/fail check ("every cited chunk is in the artifact") is your first automated evaluation, and Chapter 14 builds on exactly that idea.
 
 ### Exercise 6.5 — Where one round is not enough
 
-Usually, no. The model makes one search for the combined question (or two parallel searches for "highest risk" and "defenses"). The trouble is that the second half depends on the *answer* to the first: it cannot search for "defenses against LLM01" until it knows LLM01 is the top risk. The single-round graph has no way back from `tools` to the model, so it answers with whatever the first search returned. What it needs is an edge from `tools` back to the model, which is Chapter 7's opening move.
+Usually, no. In our run the model made two searches in one round, `'yearly allowance benefits'` and `'how to claim benefits'`, and answered that the wellbeing allowance (600 USD) is the highest. That is wrong: the learning budget is 1,500 USD a year, but its chunk never came back from either search, and the model added that the handbook does not say how to claim. The trouble is that the second half depends on the *answer* to the first: the model cannot search for how to claim the learning budget until it knows the learning budget is the biggest one. The single-round graph has no way back from `tools` to the model, so it answers with whatever the first searches returned. What it needs is an edge from `tools` back to the model, which is Chapter 7's opening move.
 
 ---
 

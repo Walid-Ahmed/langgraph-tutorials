@@ -22,7 +22,7 @@
 #
 # Expected output (model wording varies; the structure should not):
 #   Step 1 -> the JSON contract for search_docs (deterministic)
-#   Step 2 -> one tool call, e.g. search_docs(query='prompt injection defenses')
+#   Step 2 -> one tool call, e.g. search_docs(query='annual leave carry-over')
 #   Step 3 -> a ToolMessage with the same tool_call_id, 3 passages, 3 sources
 #   Step 4 -> Q1 goes llm -> tools -> answer; Q2 (general knowledge) goes llm -> END
 
@@ -49,9 +49,11 @@ from doc_tools import make_search_tool  # noqa: E402
 
 load_dotenv(REPO_ROOT / ".env")
 
+QUESTION = "How many vacation days do I get, and can I carry unused days into next year?"
+
 SYSTEM_PROMPT = (
-    "Answer questions for an engineering team. For anything covered by the "
-    "internal LLM production guide, call search_docs. For general knowledge, "
+    "Answer questions from Brightleaf employees. For anything covered by the "
+    "employee handbook, call search_docs. For general knowledge, "
     "answer directly."
 )
 
@@ -96,7 +98,7 @@ def main() -> None:
     print("\n=== STEP 2: THE MODEL PROPOSES A CALL ===")
     llm_with_tools = llm.bind_tools([search_docs])
     question_messages = [SystemMessage(SYSTEM_PROMPT),
-                         HumanMessage("What is prompt injection and how do we defend against it?")]
+                         HumanMessage(QUESTION)]
     proposal = llm_with_tools.invoke(question_messages)
     print("content:", repr(proposal.content))
     print("tool_calls:", proposal.tool_calls)
@@ -112,7 +114,7 @@ def main() -> None:
 
     print("\n=== STEP 4: ONE ROUND OF TOOLS IN A GRAPH ===")
     graph = build_single_round_graph(search_docs, llm)
-    for question in ["What is prompt injection and how do we defend against it?",
+    for question in [QUESTION,
                      "What is the capital of Canada?"]:
         initial_state = {"messages": [HumanMessage(question)]}
         result = graph.invoke(initial_state)

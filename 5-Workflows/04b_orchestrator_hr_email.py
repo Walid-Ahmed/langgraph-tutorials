@@ -54,7 +54,7 @@ def answer_question(state: QuestionState) -> dict:
     # The worker: one model call that answers one question from the handbook.
     prompt = f"""
     Answer the question in one or two sentences, using only the handbook below.
-    If the handbook does not say, say so.
+    Start with a direct answer, then the rule it comes from. If the handbook does not say, say so.
 
     Question: {state["question"]}
 
@@ -95,7 +95,7 @@ graph = builder.compile()
 emails = [
     "Hi, how many vacation days do I get? Also, can I work from Spain for five weeks "
     "this summer, and does the wellbeing allowance cover my gym membership? Thanks, Dana",
-    "Hello, can I expense a taxi home after a late client dinner? Omar",
+    "Hello, how much can I spend on meals per day when I travel for work? Omar",
 ]
 for email in emails:
     initial_state = {"email": email, "questions": [], "answers": [], "reply": ""}

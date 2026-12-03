@@ -64,7 +64,7 @@ class Review(BaseModel):
     verdict: Literal["approve", "revise"] = Field(
         description="approve only if the reply follows every rule in the policy")
     critique: str = Field(
-        description="If revise: the specific changes to make, as instructions. If approve: empty.")
+        description="If revise: a short numbered list of changes, not a rewritten reply. If approve: empty.")
 
 
 reviewer = llm.with_structured_output(Review)
@@ -72,7 +72,8 @@ reviewer = llm.with_structured_output(Review)
 
 def draft_reply(state: State) -> dict:
     """Write the first draft, or revise the last one using the reviewer's critique."""
-    prompt = ("You are a friendly customer-support agent. Write a reply to this complaint.\n\n"
+    prompt = ("You are a friendly customer-support agent. Write a reply to this complaint. "
+              "Reply with the email body only, signed 'The Support Team'.\n\n"
               f"Complaint: {state['complaint']}")
     if state.get("critique"):                 # .get() returns None, not an error, if critique isn't set yet
         # Revise, don't restart: the writer sees its own draft next to the critique.
@@ -96,7 +97,8 @@ def review_reply(state: State) -> dict:
         # cast() changes nothing at run time; it only tells your editor the result is a Review.
         review = cast(Review, reviewer.invoke(
             f"You review customer-support replies against this policy:\n"
-            f"{reply_policy(state['word_limit'])}\n\n"
+            f"{reply_policy(state['word_limit'])}\n"
+            "The word count has already been checked in code, so don't comment on length.\n\n"
             f"Complaint: {state['complaint']}\n\nReply to review:\n{state['draft']}"))
         verdict, critique = review.verdict, review.critique
     print(f"  [round {rounds}] reviewer: {verdict}" + (f" — {critique}" if verdict == "revise" else ""))

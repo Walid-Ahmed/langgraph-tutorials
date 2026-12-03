@@ -1,4 +1,4 @@
-# 01_rag_retrieve_generate.py: RAG as a two-step workflow, retrieve then generate (Chapter 5, section 5.3).
+# 01_rag_retrieve_generate.py: RAG as a two-step workflow, retrieve then generate (Chapter 5, section 5.2).
 # Builds a FAISS index from data/ once, then every question takes the same path. Not an agent.
 # Needs OPENAI_API_KEY in .env (chat model and embeddings). Run from the repository root:
 #   python "5-Workflows/01_rag_retrieve_generate.py"

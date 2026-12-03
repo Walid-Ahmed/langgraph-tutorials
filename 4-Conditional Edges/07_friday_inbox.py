@@ -16,6 +16,7 @@ llm = ChatOpenAI(model="gpt-4o", temperature=0)     # built once, reused by ever
 MAX_CHECKS = 3                                      # the counted exit
 MAX_WORDS = 80                                      # a reply longer than this is too long
 AWAY_NOTE = "I'm on vacation all next week"         # the fact a meeting reply must mention
+MY_NAME = "Sam"                                     # you: the person the replies are from
 
 
 class InboxState(TypedDict):
@@ -50,10 +51,12 @@ def draft_node(state: InboxState) -> dict:
     # The first lap writes a reply; later laps rewrite it to fix the problem check_node found.
     if state["problem"]:
         prompt = (f"Rewrite this email reply to fix this problem: {state['problem']} "
-                  f"Keep it one short paragraph. Reply with the email text only.\n\n{state['draft']}")
+                  f"Keep the rest as it is. Reply with the email text only.\n\n{state['draft']}")
     else:
-        prompt = (f"Write a short, polite reply to this email from {state['sender']}, "
-                  f"as one short paragraph. Reply with the email text only.\n\n{state['body']}")
+        prompt = (f"You are {MY_NAME}. Write a short, polite reply to this email from "
+                  f"{state['sender']}. Greet {state['sender']} by name and sign as {MY_NAME}. "
+                  "Don't say you've done anything, such as attaching a file. "
+                  f"Reply with the email text only.\n\n{state['body']}")
     return {"draft": llm.invoke(prompt).content, "result": "Needs you"}
 
 

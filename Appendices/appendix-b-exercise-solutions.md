@@ -438,7 +438,7 @@ def grade_node(state: AgentState) -> dict:
     return {"score": score}
 ```
 
-The router is unchanged, which is the design win. Two things should now make you uneasy, and both point at Chapter 5. First, "respond with only the number" is a *request*; a model that answers "Score: 85" breaks `int()`. Second, the score is a bare number with no reason attached. `llm.with_structured_output(Grade)` with a Pydantic model containing `score: int = Field(ge=0, le=100)` and `reason: str` fixes both: the reliable-classification pattern from §5.4 and Appendix D.
+The router is unchanged, which is the design win. Two things should now make you uneasy, and both point at Chapter 5. First, "respond with only the number" is a *request*; a model that answers "Score: 85" breaks `int()`. Second, the score is a bare number with no reason attached. `llm.with_structured_output(Grade)` with a Pydantic model containing `score: int = Field(ge=0, le=100)` and `reason: str` fixes both: the reliable-classification pattern from §5.3 and Appendix D.
 
 ---
 
@@ -499,7 +499,7 @@ def generate(state: RAGState) -> dict:
     return {"answer": msg.content}
 ```
 
-Then point the index at your own notes (`build_vectorstore("my_notes/")`) and ask something the guide does not cover. With the "say so plainly" instruction, a well-behaved model answers "The context does not contain…" instead of inventing an answer. Without it, it often falls back on general knowledge and still cites a chunk, which is why Chapter 6's Exercise 6.4 checks citations against what was actually retrieved.
+Then point the index at your own notes (`build_vectorstore("my_notes/")`) and ask something the handbook does not cover. With the "say so plainly" instruction, a well-behaved model answers "The context does not contain…" instead of inventing an answer. Without it, it often falls back on general knowledge and still cites a chunk, which is why Chapter 6's Exercise 6.4 checks citations against what was actually retrieved.
 
 ### Exercise 5.3 — A fourth parallel branch
 
@@ -629,7 +629,7 @@ import json
 print(json.dumps(convert_to_openai_tool(search_docs), indent=2))
 ```
 
-The printout is everything the model knows about the tool: its name, the docstring as `description`, and a JSON schema of the arguments. After deleting the "Do NOT use it for general knowledge" sentence, ask "What is the capital of Canada?" several times. Models vary, but you will typically see `search_docs` called for a question the guide cannot answer. **The docstring is not documentation for humans; it is the prompt that decides when the tool is used.** One sentence of scope moves real behavior.
+The printout is everything the model knows about the tool: its name, the docstring as `description`, and a JSON schema of the arguments. After deleting the "Do NOT use it for general knowledge" sentence, ask "What is the capital of Canada?" several times. Models vary, but you will typically see `search_docs` called for a question the handbook cannot answer. **The docstring is not documentation for humans; it is the prompt that decides when the tool is used.** One sentence of scope moves real behavior.
 
 ### Exercise 6.2 — A second tool
 
@@ -677,22 +677,22 @@ returns a `ToolMessage` with `status='error'` whose content describes the valida
 *(book-only)*
 
 ```python
-initial_state = {"messages": [HumanMessage("How do we defend against prompt injection?")]}
+initial_state = {"messages": [HumanMessage("How do I claim my home office allowance?")]}
 result = graph.invoke(initial_state)
 sources = [chunk for m in result["messages"]
            if isinstance(m, ToolMessage) and m.artifact
            for chunk in m.artifact]
 print(result["messages"][-1].content)
 print("\nSources:")
-for i, doc in enumerate(sources, 1):
-    print(f"  [Chunk {i}] {doc.page_content[:70]}…")
+for source in sources:                # each artifact entry is a dict (doc_tools.py)
+    print(f"  [Chunk {source['chunk']}] {source['source']}: {source['preview']}…")
 ```
 
 Compare the `[Chunk N]` labels in the answer with the list. Answers usually cite a subset: sometimes a chunk they did not use, occasionally one that was never retrieved. Turning that comparison into a pass/fail check ("every cited chunk is in the artifact") is your first automated evaluation, and Chapter 14 builds on exactly that idea.
 
 ### Exercise 6.5 — Where one round is not enough
 
-Usually, no. The model makes one search for the combined question (or two parallel searches for "highest risk" and "defenses"). The trouble is that the second half depends on the *answer* to the first: it cannot search for "defenses against LLM01" until it knows LLM01 is the top risk. The single-round graph has no way back from `tools` to the model, so it answers with whatever the first search returned. What it needs is an edge from `tools` back to the model, which is Chapter 7's opening move.
+Usually, no. In our run the model made two searches in one round, `'yearly allowance benefits'` and `'how to claim benefits'`, and answered that the wellbeing allowance (600 USD) is the highest. That is wrong: the learning budget is 1,500 USD a year, but its chunk never came back from either search, and the model added that the handbook does not say how to claim. The trouble is that the second half depends on the *answer* to the first: the model cannot search for how to claim the learning budget until it knows the learning budget is the biggest one. The single-round graph has no way back from `tools` to the model, so it answers with whatever the first searches returned. What it needs is an edge from `tools` back to the model, which is Chapter 7's opening move.
 
 ---
 
@@ -879,7 +879,7 @@ def budget_node(state: TripState) -> dict:
 InvalidUpdateError: At key 'report': Can receive only one value per step. Use an Annotated key to handle multiple values.
 ```
 
-Both agents finish in the same step, so two values arrive for a field that holds one. It is §5.5's collision again, and it doesn't matter that the writers are agents: the parent graph sees two nodes and one field. Both agents ran to completion before the error, so you paid for every model call and got nothing back.
+Both agents finish in the same step, so two values arrive for a field that holds one. It is §5.4's collision again, and it doesn't matter that the writers are agents: the parent graph sees two nodes and one field. Both agents ran to completion before the error, so you paid for every model call and got nothing back.
 
 The reducer fix runs, but look at what `combine` receives:
 
@@ -892,7 +892,7 @@ class TripState(TypedDict):
 # each node now returns a one-item list:  return {"report": [result["messages"][-1].content]}
 ```
 
-`report` is now a list of two strings with nothing saying which is the weather and which is the budget, and the order within a step isn't something to rely on. The combiner can usually guess from the wording; your code can't. Two named fields are the better design here, because the number of branches is fixed and each has a meaning. Keep the reducer for §5.6's case, where the number of workers isn't known in advance.
+`report` is now a list of two strings with nothing saying which is the weather and which is the budget, and the order within a step isn't something to rely on. The combiner can usually guess from the wording; your code can't. Two named fields are the better design here, because the number of branches is fixed and each has a meaning. Keep the reducer for §5.5's case, where the number of workers isn't known in advance.
 
 ### Exercise 8.4 — Promote them to subagents
 
@@ -1512,11 +1512,11 @@ It searched every time and passed two of three tries; the third hinted at "fewer
 
 ## B.16 Chapter 16 — Deployment
 
-*Repository folder: `Exercise-Solutions/13-agent-server/`. The server in `13-Agent-Server/pending-command-demo/` has to be running. Use that folder's virtual environment.*
+*Repository folder: `Exercise-Solutions/13-agent-server/`. The server in `13-Agent-Server/pending-command-demo/` has to be running for Exercises 16.1–16.3 and 16.7. Use that folder's virtual environment.*
 
 ### Exercise 16.1 — Prove the thread
 
-`ex1_reuse_thread.py` creates one thread, submits `PING` twice, then `GET_STATUS`.
+`ex1_reuse_thread.py` adds a blue mug twice on one thread, then once on a new thread.
 
 ```bash
 13-Agent-Server/pending-command-demo/.venv/bin/python Exercise-Solutions/13-agent-server/ex1_reuse_thread.py
@@ -1524,10 +1524,11 @@ It searched every time and passed two of three tries; the third hinted at "fewer
 
 **Output**
 ```text
-{'status': 'ok', 'ping_count': 2}
+same thread {'items': {'mug-blue': 2}, 'total': 24}
+new thread {'items': {'mug-blue': 1}, 'total': 12}
 ```
 
-A third `GET_STATUS` with no `THREAD_ID` is a new thread and reports 0. The graph didn't change. The id did.
+The two adds on the first thread are separate runs. The second saw the first mug only because it named the same thread id. The graph didn't change between the two carts. The id did.
 
 ### Exercise 16.2 — Break the clear on purpose
 
@@ -1537,32 +1538,33 @@ The router in `server/graph.py` ends with:
 return {**update, "pending_command": None}
 ```
 
-Drop the clear, so the return is only `update`. `clients/ping.py` then raises:
+Drop the clear, so the return is only `update`. `python clients/cart.py ADD_ITEM mug-blue` then raises:
 
 ```text
 RuntimeError: Command was not cleared
 ```
 
-The input wrote `pending_command` to `{"type": "PING"}`. The node didn't return that key, so Chapter 2's merge left it in place. The last `values` snapshot still holds the command. Put the `None` back before you do anything else with this server. `ex2_router_forgets_to_clear.py` is that broken return, kept out of the graph so the chapter's server stays cleared.
+The input wrote the `ADD_ITEM` command into `pending_command`. The node didn't return that key, so Chapter 2's merge left it in place. The last `values` snapshot holds the command next to a cart that already has the mug, `{'mug-blue': 1}`: the handler ran, only the clear is missing. Put the `None` back before you do anything else with this server. `ex2_router_forgets_to_clear.py` is that broken return, kept out of the graph so the chapter's server stays cleared.
 
 ### Exercise 16.3 — Send a command the router doesn't know
 
-`ex3_unknown_command.py` streams `{"type": "NOPE"}`. The router raises before it can clear the slot.
+`ex3_unknown_command.py` streams `{"type": "APPLY_COUPON", "code": "SAVE10"}`. The router raises before it can clear the slot.
 
 **Output**
 ```text
 metadata {'run_id': '...', 'attempt': 1}
-values {'pending_command': {'type': 'NOPE'}, 'response': None}
+values {'pending_command': {'type': 'APPLY_COUPON', 'code': 'SAVE10'}, 'response': None, 'messages': []}
 error {'error': 'ValueError', 'message': 'Unknown command type'}
+end {'run_id': '...', 'status': 'error'}
 ```
 
-The `values` line is the input snapshot from §16.5. The error is the lookup in `HANDLERS`, not the `TypedDict`.
+The `values` line is the input snapshot from §16.5. The error is the lookup in `HANDLERS`, not the `TypedDict`: the extra `code` key went into state without complaint. A real coupon is a new handler and one more `HANDLERS` entry.
 
 Exercises 16.4–16.6 need no running server. Each script imports the FastAPI app from `backend/` and runs it in-process with FastAPI's `TestClient`, which runs the lifespan exactly as uvicorn does. Install the extras first with `python -m pip install -e ".[backend]"`, and run the scripts from `13-Agent-Server/pending-command-demo/`.
 
-### Exercise 16.4 — Two users, two threads
+### Exercise 16.4 — Two users, two carts
 
-`ex4_two_users.py` pings twice as Amira, then asks for both users' status.
+`ex4_two_users.py` adds two blue mugs as Amira and a tote bag as Omar.
 
 ```bash
 python ../../Exercise-Solutions/13-agent-server/ex4_two_users.py
@@ -1570,11 +1572,11 @@ python ../../Exercise-Solutions/13-agent-server/ex4_two_users.py
 
 **Output**
 ```text
-amira {'status': 'ok', 'ping_count': 2}
-omar {'status': 'ok', 'ping_count': 0}
+amira {'items': {'mug-blue': 2}, 'total': 24}
+omar {'items': {'tote-bag': 1}, 'total': 18}
 ```
 
-`thread_for` turned each token's user into its own thread id, `commands-amira` and `commands-omar`. Neither request named a thread, so there was nothing for one user to change into the other's.
+`thread_for` turned each token's user into its own thread id, `shop-amira` and `shop-omar`. Neither request named a thread, so there was nothing for one user to change into the other's.
 
 ### Exercise 16.5 — Break the checkpointer on purpose
 
@@ -1586,16 +1588,15 @@ app.state.graph = builder.compile()
 
 **Output**
 ```text
-ping 204
-ping 204
-{'status': 'ok', 'ping_count': 0}
+{'items': {'mug-blue': 1}, 'total': 12}
+{'items': {'mug-blue': 1}, 'total': 12}
 ```
 
-Every request still passed `thread_id`, and nothing raised. With no checkpointer, each run started from empty state and its result was thrown away, so `GET_STATUS` found no count. That silence is the trap: on LangGraph Server, leaving the checkpointer out is correct, and in your own process it quietly loses everything.
+Every request still passed `thread_id`, and nothing raised. With no checkpointer, each run started from empty state and its result was thrown away, so the second mug landed in an empty cart. That silence is the trap: on LangGraph Server, leaving the checkpointer out is correct, and in your own process it quietly loses everything.
 
 ### Exercise 16.6 — Restart the service
 
-`ex6_restart.py` opens the app, pings once, closes it, opens it again and asks for the status. Each `with TestClient(app)` block is one process lifetime.
+`ex6_restart.py` opens the app, adds a mug, closes it, opens it again and adds another. Each `with TestClient(app)` block is one process lifetime.
 
 ```bash
 python ../../Exercise-Solutions/13-agent-server/ex6_restart.py
@@ -1605,11 +1606,42 @@ DB_URI="postgresql://<user>@localhost:5432/langgraph_stm?sslmode=disable" \
 
 **Output** (without `DB_URI`, then with it)
 ```text
-before restart {'status': 'ok', 'ping_count': 1}
-after restart {'status': 'ok', 'ping_count': 0}
-before restart {'status': 'ok', 'ping_count': 1}
-after restart {'status': 'ok', 'ping_count': 1}
+before restart {'items': {'mug-blue': 1}, 'total': 12}
+after restart {'items': {'mug-blue': 1}, 'total': 12}
+before restart {'items': {'mug-blue': 1}, 'total': 12}
+after restart {'items': {'mug-blue': 2}, 'total': 24}
 ```
 
-The PostgreSQL numbers assume no earlier `commands-amira` thread in the database. Run it twice and the count keeps climbing, which is the point: the thread outlives every process that touched it.
+The PostgreSQL numbers assume no earlier `shop-amira` thread in the database. Run it twice and the cart keeps growing, which is the point: the thread outlives every process that touched it.
 
+### Exercise 16.7 — Ask the assistant to pay
+
+`ex7_assistant_checkout.py` puts two blue mugs in a cart with an `ADD_ITEM` command, then asks the assistant on the same thread to check out. It uses `runs.wait`, so it gets the thread's final state in one reply. Start the server in a terminal where `OPENAI_API_KEY` is set.
+
+```bash
+13-Agent-Server/pending-command-demo/.venv/bin/python Exercise-Solutions/13-agent-server/ex7_assistant_checkout.py
+```
+
+**Output**
+```text
+assistant: You need to press Checkout to complete your purchase.
+cart after: {'mug-blue': 2}
+```
+
+The assistant has `add_item` and `remove_item`, and nothing else. There's no tool it could call to pay, so however the request is worded, the cart is unchanged and the order isn't placed. The system prompt also tells it to point the shopper to the **Checkout** button, but the prompt is only the polite half; the missing tool is what makes it safe. To let an agent *propose* an action like this, give it the tool and put a person's approval in front of it, which is Chapter 9's `interrupt()` and the approval gate in Chapter 17.
+
+### Exercise 16.8 — Break the read-only lock on purpose
+
+`ex8_no_read_only.py` copies `reports/shop.db` to a temporary folder, so the real database is never touched, and sends one `DELETE FROM orders` through two connections to the copy, skipping `check_query`. Run it from `13-Agent-Server/pending-command-demo/` after `python -m pip install -e ".[reports]"`. No API key is needed.
+
+```bash
+python ../../Exercise-Solutions/13-agent-server/ex8_no_read_only.py
+```
+
+**Output**
+```text
+mode=ro: attempt to write a readonly database
+without mode=ro: orders left = 0
+```
+
+The first connection is the one `open_read_only` makes, and SQLite refuses the write itself. The second is the same line with `?mode=ro` removed: nothing raises, the `with` block commits when it ends, and every order is gone. `check_query` would have stopped this particular query, but a word list is the lock that can be fooled. The read-only connection, or in production a database user with only `SELECT` rights, is the one that holds anyway.

@@ -37,7 +37,7 @@ INSTRUCTIONS = ("Decide what the chatbot SHOULD have answered. If the case belon
 
 # Every run with a low online score, plus a seeded random sample of the rest, with the reason.
 def select_for_review(runs: list[dict], flag_below: float = FLAG_BELOW, sample_size: int = SAMPLE_SIZE,
-                      seed: int = 14) -> list[tuple[dict, str]]:
+                      seed: int = 21) -> list[tuple[dict, str]]:
     flagged, unflagged = [], []
     for run in runs:
         low = [key for key in ONLINE_KEYS if run["scores"].get(key, 1.0) < flag_below]

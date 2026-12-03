@@ -77,6 +77,7 @@ def write_reply(state: EmailState) -> dict:
     prompt = f"""
     Write a short, friendly reply from the People Team to this employee email.
     Use only the answers below, one short paragraph per question. Sign it "People Team".
+    Reply with the email body only, with no subject line.
 
     Email:
     {state["email"]}
@@ -98,8 +99,8 @@ builder.add_edge("write_reply", END)
 graph = builder.compile()
 
 emails = [
-    "Hi, how many vacation days do I get? Also, can I work from Spain for three weeks "
-    "in August, and does the wellbeing allowance cover yoga classes? Thanks, Dana",
+    "Hi, how many vacation days do I get? Also, can I work from Spain for five weeks "
+    "this summer, and does the wellbeing allowance cover my gym membership? Thanks, Dana",
     "Hello, can I expense a taxi home after a late client dinner? Omar",
 ]
 for email in emails:

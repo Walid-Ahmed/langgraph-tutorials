@@ -74,11 +74,13 @@ def draft_reply(state: State) -> dict:
     """Write the first draft, or revise the last one using the reviewer's critique."""
     prompt = ("You are a friendly customer-support agent. Write a reply to this complaint.\n\n"
               f"Complaint: {state['complaint']}")
-    if state.get("critique"):
+    if state.get("critique"):                 # .get() returns None, not an error, if critique isn't set yet
+        # Revise, don't restart: the writer sees its own draft next to the critique.
         prompt += (f"\n\nYour previous draft:\n{state['draft']}\n\n"
                    f"A reviewer asked for these changes:\n{state['critique']}\n\n"
                    "Rewrite the reply, keeping what was fine and fixing what was asked.")
     reply = llm.invoke(prompt)
+    # reply.text is the reply as a plain string (reply.content works too here).
     print(f"  [round {state['rounds'] + 1}] draft: {len(reply.text.split())} words")
     return {"draft": reply.text}
 
@@ -88,8 +90,10 @@ def review_reply(state: State) -> dict:
     rounds = state["rounds"] + 1
     words = len(state["draft"].split())
     if words > state["word_limit"]:
+        # A rule code can check exactly: don't pay a model to count words.
         verdict, critique = "revise", f"The reply is {words} words. Cut it to under {state['word_limit']}."
     else:
+        # cast() changes nothing at run time; it only tells your editor the result is a Review.
         review = cast(Review, reviewer.invoke(
             f"You review customer-support replies against this policy:\n"
             f"{reply_policy(state['word_limit'])}\n\n"

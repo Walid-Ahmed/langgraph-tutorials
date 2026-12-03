@@ -12,8 +12,10 @@
 # Expected result: one line per queued run, with why it was chosen, then
 # "queued N runs in company-kb-review". Open the queue in the LangSmith UI to review.
 
+import asyncio
 import random
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -45,29 +47,44 @@ def select_for_review(runs: list[dict], flag_below: float = FLAG_BELOW, sample_s
 
 
 # The newest root run per question in the production project, with its online scores.
-def latest_runs(client: Client) -> list[dict]:
+#
+# client.runs.query is async (hence async def and async for), and it returns only the
+# fields named in selects. Without min_start_time it looks back one day; we look back a week.
+async def latest_runs(client: Client) -> list[dict]:
+    project = client.read_project(project_name=PROJECT)
     runs = {}
-    # Newest first. Only the chatbot's own runs: the online judge's calls are traced here too.
-    for run in client.list_runs(project_name=PROJECT, is_root=True, filter='eq(name, "chatbot")', limit=100):
+    async for run in client.runs.query(
+        project_ids=[str(project.id)],
+        is_root=True,
+        filter='eq(name, "chatbot")',  # only the chatbot's own runs: the judge's calls are traced here too
+        min_start_time=datetime.now(timezone.utc) - timedelta(days=7),
+        selects=["ID", "INPUTS", "START_TIME", "FEEDBACK_STATS"],
+    ):
         question = run.inputs["messages"][-1]["content"]
-        if question not in runs:
-            stats = run.feedback_stats or {}
-            runs[question] = {"id": run.id, "question": question,
-                              "scores": {key: stats[key]["avg"] for key in ONLINE_KEYS if key in stats}}
+        if question in runs and runs[question]["start_time"] >= run.start_time:
+            continue  # keep only the newest answer to each question
+        stats = run.feedback_stats or {}
+        runs[question] = {"id": run.id, "project_id": str(project.id), "start_time": run.start_time,
+                          "question": question,
+                          "scores": {key: stats[key].avg for key in ONLINE_KEYS if key in stats}}
     return list(runs.values())
 
 
 # Create the queue once, choose the runs, and add them to it.
-def main() -> None:
+async def main() -> None:
     client = Client()
     queue = next(iter(client.list_annotation_queues(name=QUEUE)), None) or \
         client.create_annotation_queue(name=QUEUE, rubric_instructions=INSTRUCTIONS)
-    chosen = select_for_review(latest_runs(client))
+    chosen = select_for_review(await latest_runs(client))
     for run, reason in chosen:
         print(f"{reason:<28} {run['question']}")
-    client.add_runs_to_annotation_queue(queue.id, run_ids=[run["id"] for run, _ in chosen])
+    # Each item names its run by id, project and start time, so LangSmith finds it directly.
+    await client.annotation_queues.items.create(str(queue.id), items=[
+        {"item_type": "RUN", "run_id": run["id"], "project_id": run["project_id"], "start_time": run["start_time"]}
+        for run, _ in chosen
+    ])
     print(f"queued {len(chosen)} runs in {QUEUE}")
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

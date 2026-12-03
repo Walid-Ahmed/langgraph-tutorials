@@ -87,7 +87,7 @@ def run(set_baseline: bool) -> int:
             raise SystemExit(f"{example.metadata['id']}: the agent failed on this case")
         scores = {r.key: r.score for r in row["evaluation_results"]["results"]}
         passed = case_passed(scores)
-        client.create_feedback(run_.id, key="passed", score=int(passed))
+        client.create_feedback(run_.id, key="passed", score=int(passed), session_id=run_.session_id)
         cases.append({
             "id": example.metadata["id"], "category": example.metadata["category"],
             "query": example.inputs["query"], "expected_answer": example.outputs["expected_answer"],

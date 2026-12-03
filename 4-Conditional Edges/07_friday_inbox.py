@@ -17,6 +17,8 @@ MAX_CHECKS = 3                                      # the counted exit
 MAX_WORDS = 80                                      # a reply longer than this is too long
 AWAY_NOTE = "I'm on vacation all next week"         # the fact a meeting reply must mention
 MY_NAME = "Sam"                                     # you: the person the replies are from
+# Words that claim something was already done; this script only writes replies.
+CLAIMS = ["attached", "i have sent", "i have resent", "i've sent", "i've resent"]
 
 
 class InboxState(TypedDict):
@@ -55,7 +57,6 @@ def draft_node(state: InboxState) -> dict:
     else:
         prompt = (f"You are {MY_NAME}. Write a short, polite reply to this email from "
                   f"{state['sender']}. Greet {state['sender']} by name and sign as {MY_NAME}. "
-                  "Don't say you've done anything, such as attaching a file. "
                   f"Reply with the email text only.\n\n{state['body']}")
     return {"draft": llm.invoke(prompt).content, "result": "Needs you"}
 
@@ -67,6 +68,8 @@ def check_node(state: InboxState) -> dict:
         problem = f"It is longer than {MAX_WORDS} words. Make it shorter."
     elif state["kind"] == "meeting" and "vacation" not in draft.lower():
         problem = f"Don't accept a time. Say '{AWAY_NOTE}' and offer the week after."
+    elif any(claim in draft.lower() for claim in CLAIMS):
+        problem = "Nothing has been sent or attached yet. Say you'll send it instead."
     else:
         problem = ""
     checks = state["checks"] + 1                    # count this check

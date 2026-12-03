@@ -16,7 +16,9 @@ from src import config
 def get_collection():
     """Open (or create) the collection once per process."""
     client = chromadb.PersistentClient(path=str(config.CHROMA_PERSIST_DIR))
+    # Chroma reads the key from the environment variable we name (config.py loads .env
+    # into it); passing the key itself is deprecated in Chroma and is not saved with the collection.
     embed = embedding_functions.OpenAIEmbeddingFunction(
-        api_key=config.OPENAI_API_KEY, model_name=config.EMBEDDING_MODEL,
+        api_key_env_var="OPENAI_API_KEY", model_name=config.EMBEDDING_MODEL,
     )
     return client.get_or_create_collection(name=config.CHROMA_COLLECTION_NAME, embedding_function=embed)

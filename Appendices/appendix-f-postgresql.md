@@ -515,6 +515,7 @@ DB_URI = os.environ["DB_URI"]
 pool = ConnectionPool(
     conninfo=DB_URI,
     max_size=20,
+    open=True,          # open now, at startup (psycopg_pool will stop doing this by default)
     kwargs={
         "autocommit": True,
         "row_factory": dict_row,

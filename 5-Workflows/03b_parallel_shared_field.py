@@ -1,4 +1,4 @@
-# 03b_parallel_shared_field.py: three parallel nodes writing one shared field (Chapter 5, section 5.5).
+# 03b_parallel_shared_field.py: three parallel nodes writing one shared field (Chapter 5, section 5.4).
 # Without a reducer LangGraph raises InvalidUpdateError; with operator.add every write is kept.
 # No API key needed. Run from the repository root:
 #   python "5-Workflows/03b_parallel_shared_field.py"

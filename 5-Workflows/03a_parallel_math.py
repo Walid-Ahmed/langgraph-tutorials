@@ -1,4 +1,4 @@
-# 03a_parallel_math.py: three branches in parallel, one node to combine them (Chapter 5, section 5.5).
+# 03a_parallel_math.py: three branches in parallel, one node to combine them (Chapter 5, section 5.4).
 # add, subtract and multiply run in the same step; combine waits for all three. No model.
 # No API key needed. Run from the repository root:
 #   python "5-Workflows/03a_parallel_math.py"

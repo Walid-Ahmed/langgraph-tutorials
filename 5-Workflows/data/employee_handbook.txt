@@ -1,0 +1,160 @@
+Brightleaf Software Employee Handbook
+=====================================
+
+This handbook is a made-up example for the book "Building AI Agents with LangGraph".
+Brightleaf Software is a fictional company with about 300 employees. Every name, number
+and rule below is invented for the examples.
+
+SECTION 1: WELCOME AND HOW TO USE THIS HANDBOOK
+-----------------------------------------------
+This handbook explains the everyday rules that apply to every Brightleaf employee: time
+off, working hours, remote work, expenses, benefits, learning, equipment and conduct.
+Each policy has a short code, such as HR-03, so managers and employees can point to it.
+When a policy and your employment contract disagree, your contract wins. Questions that
+the handbook does not answer go to the People Team at people@brightleaf.example or to
+your manager.
+
+The handbook is reviewed every January. Changes are announced in the #people channel and
+take effect on the date given in the announcement.
+
+SECTION 2: WORKING HOURS (HR-01)
+--------------------------------
+The standard working week is 40 hours, Monday to Friday. Core hours are 10:00 to 15:00
+in your local time zone; outside core hours you can arrange your day with your team.
+Meetings should be scheduled inside core hours whenever the team spans time zones.
+
+Overtime for hourly employees must be approved by a manager in advance and is paid at
+1.5 times the normal rate. Salaried employees do not receive overtime pay, but a manager
+can grant time off in lieu after a release weekend or an on-call incident.
+
+SECTION 3: ANNUAL LEAVE (HR-02)
+-------------------------------
+Full-time employees receive 22 days of paid annual leave per calendar year, plus public
+holidays in their country. Part-time employees receive leave in proportion to their
+contracted hours. Leave builds up monthly, so a new joiner in July has 11 days for the
+rest of that year.
+
+Leave requests go through the HR portal at least two weeks ahead for anything longer
+than three days. Your manager approves or declines within five working days.
+
+Carry-over: you can carry up to 5 unused days into the next calendar year. Carried-over
+days must be used by March 31; any carried-over days left after that date are lost.
+Unused days above the 5-day limit are lost on December 31 and are not paid out, except
+when you leave the company (see Section 13).
+
+SECTION 4: SICK LEAVE (HR-03)
+-----------------------------
+If you are ill, tell your manager before 10:00 on the first day you are off. You do not
+need a doctor's note for absences of up to three working days in a row. From the fourth
+day, upload a doctor's note to the HR portal.
+
+Brightleaf pays full salary for up to 15 sick days per calendar year. Longer illness is
+handled case by case with the People Team, together with any statutory sick pay in your
+country. Sick days do not reduce your annual leave.
+
+SECTION 5: PARENTAL AND FAMILY LEAVE (HR-04)
+--------------------------------------------
+The primary caregiver of a new child, by birth or adoption, receives 16 weeks of fully
+paid parental leave. The secondary caregiver receives 6 weeks of fully paid leave, which
+can be taken in up to three blocks within the child's first year. Tell the People Team
+at least eight weeks before the expected start date where you can.
+
+Family emergency leave: you can take up to 5 paid days per year to care for a family
+member who is ill or to deal with an emergency at home. Bereavement leave is 5 paid days
+for a close family member and 2 paid days for other relatives.
+
+SECTION 6: REMOTE AND HYBRID WORK (HR-05)
+-----------------------------------------
+Brightleaf is a hybrid company. Employees who live within commuting distance of an
+office work from the office at least two days a week, on the days their team agrees.
+The other days can be worked from home.
+
+Fully remote roles are agreed in the job offer. Working from another country for more
+than 20 working days in a year needs approval from the People Team in advance, because
+of tax and visa rules.
+
+Home office allowance: every employee receives a one-time allowance of 500 USD for a
+desk, chair or monitor, claimed through the expense tool within six months of joining.
+Remote employees also receive 40 USD per month towards internet costs.
+
+SECTION 7: EXPENSES AND BUSINESS TRAVEL (HR-06)
+-----------------------------------------------
+Submit expenses through the expense tool within 30 days of spending the money, with a
+photo of the receipt. Expenses are reimbursed with the next monthly salary payment.
+
+Meals during business travel are covered up to a daily limit of 60 USD per person.
+Alcohol is not reimbursed. Client dinners above that limit need your manager's approval
+before the dinner.
+
+Travel: book flights and hotels through the company travel portal. Economy class is the
+standard for flights under six hours; premium economy is allowed for longer flights.
+Taxis and ride-hailing are covered when public transport is not practical, for example
+late at night or when carrying equipment.
+
+Anything over 1,000 USD that is not travel, such as software or a conference ticket,
+needs written approval from your manager before you buy it.
+
+SECTION 8: BENEFITS (HR-07)
+---------------------------
+Health insurance covers the employee, a partner and children. Brightleaf pays 90 percent
+of the premium and the employee pays 10 percent through payroll. Coverage starts on the
+first day of employment.
+
+Retirement: Brightleaf matches employee retirement contributions up to 5 percent of base
+salary, starting after three months of employment.
+
+Wellbeing allowance: every employee can claim up to 600 USD per year for gym
+memberships, sports classes, therapy or mental health apps.
+
+SECTION 9: LEARNING AND DEVELOPMENT (HR-08)
+-------------------------------------------
+Every employee has a learning budget of 1,500 USD per calendar year for courses, books,
+certifications and conference tickets that relate to their role. Unused budget does not
+carry over to the next year. Ask your manager to approve the course first, then claim the
+cost through the expense tool.
+
+You can also use up to 5 working days per year as learning days, for example to attend
+a conference or study for a certification. Learning days do not count as annual leave.
+
+SECTION 10: EQUIPMENT AND IT SECURITY (HR-09)
+---------------------------------------------
+New employees receive a laptop on their first day, replaced every three years. The
+laptop stays company property and must be returned when you leave.
+
+Use the company password manager for every work account and turn on two-factor
+authentication. Never share your password, even with the IT team; IT will never ask for
+it. Report a lost or stolen device to it-help@brightleaf.example within 24 hours.
+
+Customer data must stay in company systems. Do not copy it to personal devices, personal
+email or public AI tools.
+
+SECTION 11: PERFORMANCE REVIEWS AND PAY (HR-10)
+-----------------------------------------------
+Performance reviews happen twice a year, in June and December. Each review has a
+self-assessment, feedback from two colleagues you choose, and a conversation with your
+manager. Goals are set for the next six months at the same meeting.
+
+Salary reviews happen once a year, after the December review, and any increase takes
+effect on January 1. Promotions can happen at either review.
+
+SECTION 12: CODE OF CONDUCT AND REPORTING CONCERNS (HR-11)
+---------------------------------------------------------
+Treat colleagues, customers and partners with respect. Harassment, discrimination and
+bullying are not tolerated, at work, at company events or online.
+
+To report a concern, talk to your manager, the People Team, or use the anonymous
+reporting form on the HR portal. Every report is investigated, and Brightleaf does not
+tolerate retaliation against anyone who reports a concern in good faith.
+
+Gifts from customers or suppliers worth more than 50 USD must be declined or reported to
+the People Team.
+
+SECTION 13: LEAVING BRIGHTLEAF (HR-12)
+--------------------------------------
+The notice period is one month for employees in their first year and two months after
+that, unless your contract says otherwise. Give notice in writing to your manager and
+the People Team.
+
+When you leave, unused annual leave for the current year is paid out with your final
+salary. Return your laptop and any other equipment on your last day. You will be invited
+to an exit conversation with the People Team, which is optional.

@@ -25,41 +25,42 @@ class RAGState(TypedDict):
     answer: str         # written by generate
 
 
-def build_graph(vectorstore):
-    def retrieve(state: RAGState) -> dict:
-        # A lookup, not an LLM call: embed the question, return the 3 nearest chunks.
-        docs = vectorstore.similarity_search(state["question"], k=3)
-        if not docs:
-            return {"retrieved": "No relevant documents found."}
-        text = "\n\n".join(f"[Chunk {i + 1}]\n{doc.page_content}"
-                           for i, doc in enumerate(docs))
-        return {"retrieved": text}
-
-    def generate(state: RAGState) -> dict:
-        # The instruction that makes this RAG rather than "LLM plus trivia".
-        prompt = f"""
-        Answer the question using only the retrieved context.
-        If the context is not enough, say so.
-
-        Question: {state["question"]}
-
-        Context:
-        {state["retrieved"]}
-        """
-        return {"answer": llm.invoke(prompt).content}
-
-    builder = StateGraph(RAGState)
-    builder.add_node("retrieve", retrieve)
-    builder.add_node("generate", generate)
-    builder.add_edge(START, "retrieve")
-    builder.add_edge("retrieve", "generate")
-    builder.add_edge("generate", END)
-    return builder.compile()
+vectorstore = build_vectorstore(DOCS_DIR)     # phase 1: built once, before the graph runs
 
 
-vectorstore = build_vectorstore(DOCS_DIR)     # phase 1: once
-graph = build_graph(vectorstore)              # phase 2: the graph closes over it
-initial_state = {"question": "What is prompt injection and how do we defend against it?",
-                 "retrieved": "", "answer": ""}
+def retrieve(state: RAGState) -> dict:
+    # A lookup, not an LLM call: embed the question, return the 3 closest chunks.
+    docs = vectorstore.similarity_search(state["question"], k=3)
+    if not docs:
+        return {"retrieved": "No relevant documents found."}
+    text = "\n\n".join(f"[Chunk {i + 1}]\n{doc.page_content}"
+                       for i, doc in enumerate(docs))
+    return {"retrieved": text}
+
+
+def generate(state: RAGState) -> dict:
+    # The instruction that makes this RAG rather than "LLM plus trivia".
+    prompt = f"""
+    Answer the question using only the retrieved context.
+    If the context is not enough, say so.
+
+    Question: {state["question"]}
+
+    Context:
+    {state["retrieved"]}
+    """
+    return {"answer": llm.invoke(prompt).content}
+
+
+builder = StateGraph(RAGState)                # phase 2: the graph, run on every question
+builder.add_node("retrieve", retrieve)
+builder.add_node("generate", generate)
+builder.add_edge(START, "retrieve")
+builder.add_edge("retrieve", "generate")
+builder.add_edge("generate", END)
+graph = builder.compile()
+
+question = "How many vacation days do I get, and can I carry unused days into next year?"
+initial_state = {"question": question, "retrieved": "", "answer": ""}
 result = graph.invoke(initial_state)
 print(result["answer"])

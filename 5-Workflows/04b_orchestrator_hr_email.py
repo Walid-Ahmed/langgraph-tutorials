@@ -1,10 +1,9 @@
 # 04b_orchestrator_hr_email.py: orchestrator-workers on a real task (Chapter 5, section 5.5).
 # A model splits an employee's email into its questions, one worker per question answers it
-# from the handbook, and a last node writes one reply.
+# from the HR handbook, and a last node writes one reply.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "5-Workflows/04b_orchestrator_hr_email.py"
 
-import sys
 from operator import add
 from pathlib import Path
 from typing import Annotated, TypedDict
@@ -15,13 +14,10 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 from pydantic import BaseModel, Field
 
-sys.path.append(str(Path(__file__).resolve().parents[1]))   # rag_index.py is at the repo root
-from rag_index import build_vectorstore  # noqa: E402
-
 load_dotenv()
-DOCS_DIR = Path(__file__).resolve().parent / "data"     # the HR handbook from section 5.2
+HANDBOOK_FILE = Path(__file__).resolve().parent / "data" / "employee_handbook.txt"
+HANDBOOK = HANDBOOK_FILE.read_text(encoding="utf-8")    # short enough to put in every prompt
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-vectorstore = build_vectorstore(DOCS_DIR)               # built once, read by every worker
 
 
 class Questions(BaseModel):                 # the orchestrator's plan, as structured output (5.3)
@@ -55,17 +51,15 @@ def dispatch(state: EmailState) -> list[Send]:
 
 
 def answer_question(state: QuestionState) -> dict:
-    # The worker: section 5.2's retrieve-then-generate, for one question.
-    docs = vectorstore.similarity_search(state["question"], k=2)
-    context = "\n\n".join(doc.page_content for doc in docs)
+    # The worker: one model call that answers one question from the handbook.
     prompt = f"""
-    Answer the question in one or two sentences, using only the handbook text.
-    If the text is not enough, say so.
+    Answer the question in one or two sentences, using only the handbook below.
+    If the handbook does not say, say so.
 
     Question: {state["question"]}
 
-    Handbook text:
-    {context}
+    Handbook:
+    {HANDBOOK}
     """
     answer = llm.invoke(prompt).content
     return {"answers": [f"Q: {state['question']}\nA: {answer}"]}

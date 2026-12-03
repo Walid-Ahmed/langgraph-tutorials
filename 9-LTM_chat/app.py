@@ -95,14 +95,14 @@ def sidebar(svc: MemoryChatService) -> None:
         if others:
             st.caption("Known users")
             for uid in others[:8]:
-                if st.button(uid, key=f"user_{uid}", use_container_width=True):
+                if st.button(uid, key=f"user_{uid}", width="stretch"):
                     st.session_state.user_id = uid
                     start_new_thread()
                     st.rerun()
 
         st.divider()
         st.subheader("🧵 Conversation", help="thread_id chooses the short-term memory.")
-        if st.button("➕ New conversation", use_container_width=True, type="primary"):
+        if st.button("➕ New conversation", width="stretch", type="primary"):
             start_new_thread()
             st.rerun()
 
@@ -115,7 +115,7 @@ def sidebar(svc: MemoryChatService) -> None:
             if st.button(
                 ("▶ " if is_current else "") + t.title,
                 key=f"thread_{t.thread_id}",
-                use_container_width=True,
+                width="stretch",
                 disabled=is_current,
                 help=f"thread_id={t.thread_id}",
             ):
@@ -129,18 +129,18 @@ def sidebar(svc: MemoryChatService) -> None:
                 "Introduce yourself in one conversation, then start a new one "
                 "and watch the bot still know who you are."
             )
-            if st.button("1 · Introduce yourself", use_container_width=True):
+            if st.button("1 · Introduce yourself", width="stretch"):
                 start_new_thread()
                 st.session_state.pending_prompt = DEMO_1
                 st.rerun()
-            if st.button("2 · New conversation, ask something", use_container_width=True):
+            if st.button("2 · New conversation, ask something", width="stretch"):
                 start_new_thread()
                 st.session_state.pending_prompt = DEMO_2
                 st.rerun()
 
         with st.expander("🧹 Reset"):
             st.caption("Deletes this user's profile and its history. Conversations stay.")
-            if st.button("Forget this user", use_container_width=True):
+            if st.button("Forget this user", width="stretch"):
                 svc.forget_user(st.session_state.user_id)
                 st.session_state.last_turn = None
                 st.rerun()

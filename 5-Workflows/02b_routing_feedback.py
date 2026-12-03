@@ -1,4 +1,4 @@
-# 02b_routing_feedback.py: classify customer feedback with structured output, then route (Chapter 5, section 5.4).
+# 02b_routing_feedback.py: classify customer feedback with structured output, then route (Chapter 5, section 5.3).
 # One classifier, three specialist nodes, and a router that reads the category from state.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "5-Workflows/02b_routing_feedback.py"

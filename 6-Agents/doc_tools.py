@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 # ---------------------------------------------------------
 class SearchDocsInput(BaseModel):
     query: str = Field(
-        description="A focused search phrase, e.g. 'prompt injection defenses'. "
+        description="A focused search phrase, e.g. 'annual leave carry-over'. "
         "Rewrite the user's question into keywords; do not paste it verbatim."
     )
     k: int = Field(
@@ -43,12 +43,12 @@ def make_search_tool(vectorstore):
 
     @tool(args_schema=SearchDocsInput, response_format="content_and_artifact")
     def search_docs(query: str, k: int = 3):
-        """Search the internal 'LLM Production Security and Observability Guide'.
+        """Search the Brightleaf Software employee handbook.
 
-        Use this for questions about LLM security threats (OWASP LLM Top 10,
-        prompt injection), guardrails, gateways, evaluation, observability,
-        or production deployment. Do NOT use it for general knowledge,
-        arithmetic, or current events.
+        Use this for questions about company policies: working hours, annual,
+        sick and parental leave, remote work, expenses and travel, benefits,
+        learning budget, equipment, conduct, or leaving the company. Do NOT use
+        it for general knowledge, arithmetic, or current events.
         """
         if SIMULATE_OUTAGE["remaining_failures"] > 0:
             SIMULATE_OUTAGE["remaining_failures"] -= 1
@@ -58,7 +58,7 @@ def make_search_tool(vectorstore):
         docs = vectorstore.similarity_search(query, k=k)
         if not docs:
             # "Nothing found" is an answer, not an exception: tell the model.
-            return "No relevant passages found in the guide.", []
+            return "No relevant passages found in the handbook.", []
 
         text = "\n\n".join(f"[Chunk {i + 1}]\n{doc.page_content}"
                            for i, doc in enumerate(docs))

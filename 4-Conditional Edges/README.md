@@ -7,6 +7,8 @@
 **Also:** [`05a_label_mapping.py`](05a_label_mapping.py) — the router returns the keys `good` / `bad`, and the mapping decides which node each key means; the same router is wired two ways (no API key; book Chapter 4)
 
 **And:** [`06_retry_loop.py`](06_retry_loop.py) — a complete retry loop: `retry_node` points back at `grade_node`, the router exits on a pass or after three attempts, and `recursion_limit` is set on the run as a backstop; a model revises each weak draft (needs OPENAI_API_KEY; book Chapter 4, Listing 4.3)
+**Putting it together:** [`07_friday_inbox.py`](07_friday_inbox.py) — Chapter 1's Friday inbox, one email at a time: a branch skips newsletters and shipping notices, and a loop sends weak replies back to be rewritten, with at most three checks per email (needs OPENAI_API_KEY; book Chapter 4, Listing 4.4)
+
 No API key needed — the "grading" is deliberately fake so you can focus entirely on control flow.
 
 Every graph so far has been a straight line: the path was fully determined before `invoke()` ran. This tutorial introduces the piece that makes graphs *interesting* — an edge whose destination is decided at runtime by looking at the state.
@@ -144,6 +146,7 @@ From the repo root:
 python "4-Conditional Edges/05_conditional_edges.py"
 python "4-Conditional Edges/05a_label_mapping.py"
 python "4-Conditional Edges/06_retry_loop.py"
+python "4-Conditional Edges/07_friday_inbox.py"
 ```
 
 Expected output for the default input:

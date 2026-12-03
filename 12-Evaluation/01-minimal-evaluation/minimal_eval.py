@@ -1,6 +1,6 @@
 # The smallest evaluation loop: two cases, a target, one evaluator, one evaluate call.
 # Why: learn LangSmith's inputs/outputs/score contract before adding a graph or LLM.
-# Prerequisite: pip install langsmith==0.9.8
+# Prerequisite: pip install langsmith==0.16.6
 # Run from the repository root: python 12-Evaluation/01-minimal-evaluation/minimal_eval.py
 # Expected: exact_match=1 for Stanley Bridge, 0 for the padded Montaza Gate input.
 # This uses the real LangSmith SDK locally. No API keys, model calls or uploads.

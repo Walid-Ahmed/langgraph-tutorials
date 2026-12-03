@@ -22,6 +22,7 @@ from langchain_core.messages import ToolMessage
 from langchain_core.tracers.langchain import wait_for_all_tracers
 from langchain_openai import ChatOpenAI
 from langsmith import Client
+from langsmith.utils import get_tracer_project
 
 from src import config
 from src.tools import ALL_TOOLS, SOURCE_TAG
@@ -87,13 +88,16 @@ def _score_online(run_id: str, question: str, answer: str) -> None:
 
     wait_for_all_tracers()  # the run must reach LangSmith before feedback can attach to it
     client = Client()
+    project_id = client.read_project(project_name=get_tracer_project()).id  # the run's project
     for result in (toxicity_score(answer), bias_fairness_score(answer)):
-        client.create_feedback(run_id, key=result.name, score=result.score, comment=result.note)
+        client.create_feedback(run_id, key=result.name, score=result.score, comment=result.note,
+                               session_id=project_id)
     try:
         grade = relevance_judge(question, answer)
-        client.create_feedback(run_id, key="answer_relevancy", score=grade.score, comment=grade.note)
+        client.create_feedback(run_id, key="answer_relevancy", score=grade.score, comment=grade.note,
+                               session_id=project_id)
     except Exception as exc:  # a failed judge call must not hide the other scores
-        client.create_feedback(run_id, key="answer_relevancy_error", comment=str(exc))
+        client.create_feedback(run_id, key="answer_relevancy_error", comment=str(exc), session_id=project_id)
 
 
 # Ask the agent one question; report the answer, the tools it called and what it retrieved.

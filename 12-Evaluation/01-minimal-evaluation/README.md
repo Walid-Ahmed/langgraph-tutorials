@@ -5,7 +5,7 @@ An optional warm-up for Chapter 14, before the [agentic RAG evaluation](../04-ag
 From the repository root:
 
 ```bash
-pip install langsmith==0.9.8
+pip install langsmith==0.16.6
 python 12-Evaluation/01-minimal-evaluation/minimal_eval.py
 ```
 

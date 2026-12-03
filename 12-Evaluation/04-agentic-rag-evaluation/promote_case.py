@@ -13,6 +13,9 @@
 # Expected result: "added rep_performance (from run ...)"; the dataset now has 19
 # examples, and the next evaluation includes the case.
 
+import asyncio
+from datetime import datetime, timedelta, timezone
+
 from dotenv import find_dotenv, load_dotenv
 from langsmith import Client
 
@@ -31,22 +34,33 @@ REVIEWED = {  # written by the reviewer
 }
 
 
+# The id of the production run that asked QUESTION, from the last week of the chatbot's runs.
+# client.runs.query is async, so main() runs this with asyncio.run(); it returns only the fields in selects.
+async def find_production_run(client: Client) -> str:
+    project = client.read_project(project_name=PROJECT)
+    async for run in client.runs.query(project_ids=[str(project.id)], is_root=True, filter='eq(name, "chatbot")',
+                                       min_start_time=datetime.now(timezone.utc) - timedelta(days=7),
+                                       selects=["ID", "INPUTS"]):
+        if run.inputs["messages"][-1]["content"] == QUESTION:
+            return run.id
+    raise SystemExit(f"no run in {PROJECT} asked {QUESTION!r} this week; run python online_traffic.py first")
+
+
 # Add the reviewed case to the dataset unless it's already there, linked to its production run.
 def main() -> None:
     client = Client()
     if any((ex.metadata or {}).get("id") == "rep_performance" for ex in client.list_examples(dataset_name=DATASET)):
         print("rep_performance is already in the dataset")
         return
-    source = next(run for run in client.list_runs(project_name=PROJECT, is_root=True, filter='eq(name, "chatbot")')
-                  if run.inputs["messages"][-1]["content"] == QUESTION)
+    source_run_id = asyncio.run(find_production_run(client))
     client.create_example(
         inputs={"query": QUESTION},
-        outputs=REVIEWED,
+        reference_outputs=REVIEWED,
         dataset_name=DATASET,
         metadata={"id": "rep_performance", "category": "policy", "tags": ["from-production"]},
-        source_run_id=source.id,  # the example links back to the production trace
+        source_run_id=source_run_id,  # the example links back to the production trace
     )
-    print(f"added rep_performance (from run {source.id})")
+    print(f"added rep_performance (from run {source_run_id})")
 
 
 if __name__ == "__main__":

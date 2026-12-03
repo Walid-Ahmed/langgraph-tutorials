@@ -73,13 +73,15 @@ reviewer = llm.with_structured_output(Review)
 def draft_reply(state: State) -> dict:
     """Write the first draft, or revise the last one using the reviewer's critique."""
     prompt = ("You are a friendly customer-support agent. Write a reply to this complaint. "
-              "Reply with the email body only, signed 'The Support Team'.\n\n"
+              "Reply with the email body only, with no placeholders like [Name], "
+              "signed 'The Support Team'.\n\n"
               f"Complaint: {state['complaint']}")
     if state.get("critique"):                 # .get() returns None, not an error, if critique isn't set yet
         # Revise, don't restart: the writer sees its own draft next to the critique.
         prompt += (f"\n\nYour previous draft:\n{state['draft']}\n\n"
                    f"A reviewer asked for these changes:\n{state['critique']}\n\n"
-                   "Rewrite the reply, keeping what was fine and fixing what was asked.")
+                   "Rewrite the reply, keeping what was fine and fixing what was asked. "
+                   "Don't make it longer than your previous draft.")
     reply = llm.invoke(prompt)
     # reply.text is the reply as a plain string (reply.content works too here).
     print(f"  [round {state['rounds'] + 1}] draft: {len(reply.text.split())} words")

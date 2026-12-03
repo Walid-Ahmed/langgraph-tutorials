@@ -59,7 +59,7 @@ def build_graph(vectorstore):
 
 vectorstore = build_vectorstore(DOCS_DIR)     # phase 1: once
 graph = build_graph(vectorstore)              # phase 2: the graph closes over it
-initial_state = {"question": "What is prompt injection and how do we defend against it?",
-                 "retrieved": "", "answer": ""}
+question = "How many vacation days do I get, and can I carry unused days into next year?"
+initial_state = {"question": question, "retrieved": "", "answer": ""}
 result = graph.invoke(initial_state)
 print(result["answer"])

@@ -35,10 +35,10 @@ flowchart LR
 
 | Question | What the model should do |
 |---|---|
-| Q1 prompt injection | 1 `search_docs` call, answer cites `[Chunk N]` |
-| Q2 compare LLM01 and LLM02 | 2 `search_docs` calls in the same turn (parallel) |
+| Q1 vacation days and carry-over | 1 `search_docs` call, answer cites `[Chunk N]` |
+| Q2 compare HR-03 and HR-04 | 2 `search_docs` calls in the same turn (parallel) |
 | Q3 capital of Canada | no tool call |
-| Q4 gateway layer (simulated outage) | first attempt raises `ConnectionError`, retried, answer arrives |
+| Q4 home office allowance (simulated outage) | first attempt raises `ConnectionError`, retried, answer arrives |
 
 Run from the repo root (needs `OPENAI_API_KEY` for chat and embeddings):
 

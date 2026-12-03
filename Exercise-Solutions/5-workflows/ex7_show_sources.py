@@ -51,8 +51,8 @@ builder.add_edge("retrieve", "generate")
 builder.add_edge("generate", END)
 graph = builder.compile()
 
-for question in ["What is prompt injection and how do we defend against it?",
-                 "What is the capital of Australia?"]:      # the guide doesn't cover this one
+for question in ["How many vacation days do I get, and can I carry unused days into next year?",
+                 "What is the capital of Australia?"]:      # the handbook doesn't cover this one
     initial_state = {"question": question, "context": [], "sources": [], "answer": ""}
     result = graph.invoke(initial_state)
     print(f"Q: {question}\n{result['answer']}")

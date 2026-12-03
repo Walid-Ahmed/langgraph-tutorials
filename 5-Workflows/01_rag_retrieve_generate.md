@@ -54,4 +54,4 @@ Run from the repo root:
 python "5-Workflows/01_rag_retrieve_generate.py"
 ```
 
-Needs `OPENAI_API_KEY` (chat + embeddings). Default docs folder: [`data/`](data/) (`llm_production_guide.txt`). Pass any other folder of `.txt` files to `build_vectorstore`.
+Needs `OPENAI_API_KEY` (chat + embeddings). Default docs folder: [`data/`](data/) (`employee_handbook.txt`, a made-up company's HR handbook). Pass any other folder of `.txt` files to `build_vectorstore`.

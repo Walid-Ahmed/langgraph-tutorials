@@ -47,9 +47,10 @@ class Plan(BaseModel):
 DRAFT_PROMPT = """Turn the user's request into a plan of 3 to 5 steps.
 Every step is one full sentence that starts with {owner}, which stands for the user's name.
 When a step needs an idea, such as a gift or a restaurant, don't choose it. Write
-{suggest: what is needed} inside the sentence instead. Never leave it on its own.
+{suggest: what is needed} inside the sentence instead, where the idea's name would go,
+so the sentence still reads well once the idea replaces it. Never leave it on its own.
 Write in the third person, about {owner}: never "you", "your", "I" or "my".
-Name other people by who they are to {owner}, such as "{owner}'s mom".
+Keep the people the request names, as {owner}'s: "my mom" becomes "{owner}'s mom".
 
 Example request: plan a team lunch on Friday
 Example steps:

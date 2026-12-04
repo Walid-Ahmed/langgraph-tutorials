@@ -16,7 +16,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Most tutorials call an LLM. Create a `.env` file in the repo root:
+Most tutorials call an LLM. Create a `.env` file in the repo root (copy [`.env.example`](.env.example)):
 
 ```bash
 OPENAI_API_KEY=your_api_key_here
@@ -37,7 +37,7 @@ Then run the first example (the book's Listing 1.1), always from the repo root:
 python "1-Langgraph basics/hello_langgraph.py"
 ```
 
-It prints `{'email': 'Lunch Tue?', 'kind': 'meeting'}`.
+It prints `{'email': 'Lunch Tue?', 'kind': 'meeting'}`. To check your whole setup at once (Python, pinned versions, keys), run `python "Appendix-Code/A-setup/check_setup.py"` (Appendix A).
 
 ## Reading Along With the Book
 
@@ -56,11 +56,12 @@ The folder numbers follow the order the tutorials were written, not the book's c
 | 9. Checkpointing | [`7-Checkpointing/`](7-Checkpointing/) | Appendix B only |
 | 10. Long-Term Memory | [`8-Long-Term-Memory/`](8-Long-Term-Memory/) (`00`–`03`) | Appendix B only |
 | 11. Memory Types | [`8-Long-Term-Memory/`](8-Long-Term-Memory/) (`04`–`06`, `07-skills/`) | Appendix B only |
-| 12. Capstone I | [`9-Email-Assistant/`](9-Email-Assistant/) | — |
+| 12. Capstone I: A Chatbot That Remembers You | [`9-LTM_chat/`](9-LTM_chat/) | — |
 | 13. Observability | [`10-observability/`](10-observability/) | Appendix B only |
 | 14. Evaluation | [`9-Agentic-RAG/`](9-Agentic-RAG/README.md) (§14.1, the chatbot) and [`12-Evaluation/`](12-Evaluation/README.md) | [`12-evaluation-agentic-rag/`](Exercise-Solutions/12-evaluation-agentic-rag/) |
 | 15. Guardrails | [`11-Guardrials/`](11-Guardrials/README.md) | — |
 | 16. Deployment | [`13-Agent-Server/`](13-Agent-Server/) | [`13-agent-server/`](Exercise-Solutions/13-agent-server/) |
+| Appendices A, C, D, E. Setup, quick reference, Pydantic, FastAPI | [`Appendix-Code/`](Appendix-Code/README.md) | — |
 | Appendix F. PostgreSQL | [`13-Postgres-Setup/`](13-Postgres-Setup/README.md) | — |
 
 ## The Core Idea

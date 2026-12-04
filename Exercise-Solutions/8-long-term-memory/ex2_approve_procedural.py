@@ -71,8 +71,9 @@ def ask(user_id: str, question: str) -> str:
 def learn_from_feedback(user_id, question, answer, feedback) -> list[str]:
     prompts = [{"name": name,                            # build prompts, call optimizer
                 "prompt": read_section(user_id, spec["key"]),
-                "update_instructions": ("Rewrite the section as one consistent rule. Replace "
-                                        "what the feedback contradicts; never append to it."),
+                "update_instructions": ("Replace the whole section with one new rule that states only "
+                                        "what the feedback asks for. Keep no earlier wording the "
+                                        "feedback contradicts; never append to it."),
                 "when_to_update": spec["when_to_update"]}
                for name, spec in SECTION_SPECS.items()]
     trajectory = [HumanMessage(question), AIMessage(answer)]

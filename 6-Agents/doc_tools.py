@@ -29,7 +29,8 @@ class SearchDocsInput(BaseModel):
     )
     k: int = Field(
         default=3, ge=1, le=5,
-        description="How many passages to return (1-5). Use more for broad questions.",
+        description="How many passages to return (1-5; at least 3 always come back). "
+        "Use more for broad questions.",
     )
 
 

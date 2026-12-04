@@ -18,7 +18,9 @@ load_dotenv(REPO_ROOT / ".env")
 
 store = InMemoryStore()  # no index: sections are read by exact key
 model = init_chat_model("openai:gpt-4o-mini", temperature=0)
-optimizer = create_multi_prompt_optimizer("openai:gpt-4o-mini", kind="prompt_memory")
+# The optimizer rewrites instructions, so it gets the stronger model and temperature 0.
+optimizer = create_multi_prompt_optimizer(init_chat_model("openai:gpt-4o", temperature=0),
+                                         kind="prompt_memory")
 
 DEFAULT_SECTIONS = {
     "tone": "Be friendly and encouraging.",
@@ -71,10 +73,9 @@ def ask(user_id: str, question: str) -> str:
 def learn_from_feedback(user_id, question, answer, feedback) -> list[str]:
     prompts = [{"name": name,                            # build prompts, call optimizer
                 "prompt": read_section(user_id, spec["key"]),
-                "update_instructions": ("Discard the current section and write a new one that states "
-                                        "only the feedback's rule. If the feedback asks for shorter "
-                                        "answers, drop words that ask for length or depth, such as "
-                                        "'thoroughly' or 'background'. Never append to the old rule."),
+                "update_instructions": ("Rewrite the whole section as one rule that includes everything "
+                                        "the feedback asks for. Delete any part of the old section that "
+                                        "the feedback contradicts."),
                 "when_to_update": spec["when_to_update"]}
                for name, spec in SECTION_SPECS.items()]
     trajectory = [HumanMessage(question), AIMessage(answer)]

@@ -4,11 +4,11 @@ The appendices of *Building AI Agents with LangGraph* (Walid Ahmed & Kerolos Yac
 
 | Appendix | Title | Status |
 |---|---|---|
-| A | Environment Setup | Coming soon |
+| A | [Environment Setup](appendix-a-environment-setup.md) | Available |
 | B | [Exercise Solutions](appendix-b-exercise-solutions.md) | Available |
-| C | LangGraph Quick Reference | Coming soon |
-| D | Pydantic Cheat-Sheet | Coming soon |
-| E | FastAPI Cheat-Sheet | Coming soon |
+| C | [LangGraph Quick Reference](appendix-c-langgraph-quick-reference.md) | Available |
+| D | [Pydantic Cheat-Sheet](appendix-d-pydantic.md) | Available |
+| E | [FastAPI Cheat-Sheet](appendix-e-fastapi.md) | Available |
 | F | [PostgreSQL for LangGraph](appendix-f-postgresql.md) | Available |
 | G | [Time Travel: Replay and Fork](appendix-g-time-travel.md) | Available |
 

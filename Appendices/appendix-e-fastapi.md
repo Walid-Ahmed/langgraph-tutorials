@@ -386,25 +386,25 @@ Two other FastAPI features appear in that repository but not in this book. HTML 
 
 ## E.6 Cheat-sheet and common errors
 
-| What you write | What it does | Listing |
-|---|---|---|
-| `app = FastAPI(title="...")` | Creates the app; the title shows on `/docs` | E.1 |
-| `@app.get("/path")`, `@app.post(...)` | Registers an endpoint for a method and path | E.1 |
-| `def f(item_id: int)` with `"/items/{item_id}"` | Path parameter, converted to the hinted type | E.1 |
-| `def f(q: str = "x")` | Optional query parameter, `?q=...` | E.1 |
-| `def f(body: MyModel)` | JSON body, validated by the Pydantic model | E.2 |
-| `@app.post(..., response_model=Out, status_code=201)` | What the client gets back, and the success code | E.2 |
-| `raise HTTPException(404, "...")` | Stops the request with that status and `{"detail": "..."}` | E.2 |
-| `router = APIRouter(prefix="/x")` + `app.include_router(router)` | Groups endpoints under a common path | E.2 |
-| `user = Depends(current_user)` | Runs another function first and passes its result | E.2 |
-| `HTTPBearer()` | Reads `Authorization: Bearer <token>`; `401` if missing | E.2 |
-| `FastAPI(lifespan=lifespan)` with `@asynccontextmanager` | Code that runs once at startup and shutdown | E.3 |
-| `app.state.x` / `request.app.state.x` | Keeps a shared object, such as a compiled graph | E.3 |
-| `async def` + `await graph.ainvoke(...)` | Runs a graph without blocking other requests | E.3 |
-| `StreamingResponse(generator, media_type=...)` | Sends pieces as they're ready | E.3 |
-| `app.add_middleware(CORSMiddleware, allow_origins=[...])` | Lets a web page on another address call the API | E.3 |
-| `uvicorn module:app --reload` | Runs the app, restarting on every save | E.1 |
-| `/docs` | Interactive documentation, generated for you | E.1 |
+Here is everything from the three listings on one page, with the listing that shows each piece:
+
+- `app = FastAPI(title="...")` — Creates the app; the title shows on `/docs`. *(Listing E.1)*
+- `@app.get("/path")`, `@app.post(...)` — Registers an endpoint for a method and path. *(Listing E.1)*
+- `def f(item_id: int)` with `"/items/{item_id}"` — Path parameter, converted to the hinted type. *(Listing E.1)*
+- `def f(q: str = "x")` — Optional query parameter, `?q=...`. *(Listing E.1)*
+- `def f(body: MyModel)` — JSON body, validated by the Pydantic model. *(Listing E.2)*
+- `@app.post(..., response_model=Out, status_code=201)` — What the client gets back, and the success code. *(Listing E.2)*
+- `raise HTTPException(404, "...")` — Stops the request with that status and `{"detail": "..."}`. *(Listing E.2)*
+- `router = APIRouter(prefix="/x")` + `app.include_router(router)` — Groups endpoints under a common path. *(Listing E.2)*
+- `user = Depends(current_user)` — Runs another function first and passes its result. *(Listing E.2)*
+- `HTTPBearer()` — Reads `Authorization: Bearer <token>`; `401` if missing. *(Listing E.2)*
+- `FastAPI(lifespan=lifespan)` with `@asynccontextmanager` — Code that runs once at startup and shutdown. *(Listing E.3)*
+- `app.state.x` / `request.app.state.x` — Keeps a shared object, such as a compiled graph. *(Listing E.3)*
+- `async def` + `await graph.ainvoke(...)` — Runs a graph without blocking other requests. *(Listing E.3)*
+- `StreamingResponse(generator, media_type=...)` — Sends pieces as they're ready. *(Listing E.3)*
+- `app.add_middleware(CORSMiddleware, allow_origins=[...])` — Lets a web page on another address call the API. *(Listing E.3)*
+- `uvicorn module:app --reload` — Runs the app, restarting on every save. *(Listing E.1)*
+- `/docs` — Interactive documentation, generated for you. *(Listing E.1)*
 
 When something goes wrong, it's usually one of these:
 

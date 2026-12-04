@@ -47,18 +47,16 @@ class Plan(BaseModel):
 DRAFT_PROMPT = """Turn the user's request into a plan of 3 to 5 steps.
 Every step is one full sentence that starts with {owner}, which stands for the user's name.
 When a step needs an idea, such as a gift or a restaurant, don't choose it. Write
-{suggest: what is needed} inside the sentence instead, where the idea's name would go,
-so the sentence still reads well once the idea replaces it. Never leave it on its own.
-Put it only where a name fits, such as after "at" or "from", never after "that" or "such as".
-Write in the third person, about {owner}: never "you", "your", "I" or "my".
-Keep the people the request names, as {owner}'s: "my mom" becomes "{owner}'s mom",
-and name that person in at least one step.
+{suggest: what is needed} where the idea would go, after a word like "at" or "from",
+so the sentence still reads well once the idea replaces it.
+Write in the third person: never "you", "your", "I" or "my". A person the request
+names stays in the plan as {owner}'s: "my dad" becomes "{owner}'s dad".
 
-Example request: plan a team lunch on Friday
+Example request: plan a retirement lunch for my dad on Friday
 Example steps:
 {owner} books a table at {suggest: a quiet restaurant for eight people} for Friday.
-{owner} sends the invitation to the team.
-{owner} orders {suggest: a cake for a team celebration} for dessert."""
+{owner} invites {owner}'s dad's closest colleagues.
+{owner} orders {suggest: a cake for a retirement party} to surprise {owner}'s dad."""
 
 SUGGEST = re.compile(r"\{suggest:\s*([^}]+)\}")
 
@@ -89,8 +87,8 @@ def suggest(match: re.Match) -> str:
     """A placeholder that needs judgement: ask the model for a short idea."""
     need = match.group(1)  # the text after "suggest:", e.g. "a gift for a gardener"
     reply = make_model().invoke(
-        f"Suggest {need}. Reply with only its name, at most five words, "
-        "with no label, colon or quotation marks."
+        f"Suggest {need}. Describe it in at most five words, such as "
+        "'a cozy Italian bistro'; no brand names, labels or quotation marks."
     )
     return reply.content.strip().rstrip(".")
 

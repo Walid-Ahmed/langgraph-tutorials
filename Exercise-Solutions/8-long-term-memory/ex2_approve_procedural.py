@@ -75,7 +75,8 @@ def learn_from_feedback(user_id, question, answer, feedback) -> list[str]:
                 "prompt": read_section(user_id, spec["key"]),
                 "update_instructions": ("Rewrite the whole section as one rule that includes everything "
                                         "the feedback asks for. Delete any part of the old section that "
-                                        "the feedback contradicts."),
+                                        "the feedback contradicts. Write only the rule's text, with no "
+                                        "tags, labels or placeholders."),
                 "when_to_update": spec["when_to_update"]}
                for name, spec in SECTION_SPECS.items()]
     trajectory = [HumanMessage(question), AIMessage(answer)]

@@ -329,18 +329,24 @@ Language models rarely give the same words twice, so your model output will diff
 
 ## A.8 When something goes wrong
 
-Almost every setup problem shows up as one of a few error messages. Find yours in the left column:
+Almost every setup problem shows up as one of a few error messages. Find yours below; under each is what it means and how to fix it.
 
-| What you see | What it means | Fix |
-|---|---|---|
-| `ModuleNotFoundError: No module named 'langgraph'` | The libraries are installed in a different Python from the one running the script, usually because the virtual environment isn't active | Activate it (§A.3), then run `pip install -r requirements.txt` again if needed |
-| `openai.OpenAIError: Missing credentials. Please pass an api_key ... or set the OPENAI_API_KEY ... environment variable.` | No key reached the program | Check that the file is in the repository root and named exactly `.env` (Windows may hide a `.txt` ending), and that the line reads `OPENAI_API_KEY=...` with no spaces around `=` |
-| `openai.AuthenticationError: Error code: 401 ... Incorrect API key provided` | A key arrived but OpenAI doesn't accept it | Copy the key again; check for an old `export` in your shell that overrides `.env` (§A.5) |
-| `openai.RateLimitError: Error code: 429 ... insufficient_quota` | The account has no credit left | Add credit on the OpenAI billing page |
-| `FileNotFoundError` for a data file | The script was run from a different folder than its header comment says | `cd` to the repository root and use the command from the header |
-| `ImportError: cannot import name ...` | A library version differs from the pinned one | Run Listing A.1; reinstall with `pip install -r requirements.txt` |
-| `SSL: CERTIFICATE_VERIFY_FAILED` | A company network or proxy inspects HTTPS traffic | Ask your IT team for their certificate bundle and point `SSL_CERT_FILE` at it, or try from another network |
-| `Activate.ps1 cannot be loaded because running scripts is disabled` | Windows PowerShell's execution policy | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (§A.3) |
+- `ModuleNotFoundError: No module named 'langgraph'`  
+  The libraries are installed in a different Python from the one running the script, usually because the virtual environment isn't active. **Fix:** Activate it (§A.3), then run `pip install -r requirements.txt` again if needed.
+- `openai.OpenAIError: Missing credentials. Please pass an api_key ... or set the OPENAI_API_KEY ... environment variable.`  
+  No key reached the program. **Fix:** Check that the file is in the repository root and named exactly `.env` (Windows may hide a `.txt` ending), and that the line reads `OPENAI_API_KEY=...` with no spaces around `=`.
+- `openai.AuthenticationError: Error code: 401 ... Incorrect API key provided`  
+  A key arrived but OpenAI doesn't accept it. **Fix:** Copy the key again; check for an old `export` in your shell that overrides `.env` (§A.5).
+- `openai.RateLimitError: Error code: 429 ... insufficient_quota`  
+  The account has no credit left. **Fix:** Add credit on the OpenAI billing page.
+- `FileNotFoundError` for a data file  
+  The script was run from a different folder than its header comment says. **Fix:** `cd` to the repository root and use the command from the header.
+- `ImportError: cannot import name ...`  
+  A library version differs from the pinned one. **Fix:** Run Listing A.1; reinstall with `pip install -r requirements.txt`.
+- `SSL: CERTIFICATE_VERIFY_FAILED`  
+  A company network or proxy inspects HTTPS traffic. **Fix:** Ask your IT team for their certificate bundle and point `SSL_CERT_FILE` at it, or try from another network.
+- `Activate.ps1 cannot be loaded because running scripts is disabled`  
+  Windows PowerShell's execution policy. **Fix:** `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (§A.3).
 
 If none of these fit, run Listing A.1 and include its output when you ask for help in the companion repository's issues. It answers the first three questions anyone would ask.
 

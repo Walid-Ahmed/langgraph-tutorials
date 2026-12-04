@@ -94,107 +94,91 @@ Read it top to bottom and each line maps to a chapter. `TripState` has one field
 
 ## C.2 Cheat-sheet
 
-Each table covers one area of the API. The **Section** column points to where the book teaches it, with the full explanation and a runnable listing.
+Each list covers one area of the API: what you write, what it does, and in brackets the section that teaches it, with the full explanation and a runnable listing.
 
 ### Defining state
 
-| What you write | What it does | Section |
-|---|---|---|
-| `class State(TypedDict): field: type` | Declares the state's fields and their types. Every node reads this dict | §2.2 |
-| `field: Annotated[list[str], operator.add]` | Attaches a **reducer**: a node's update is appended instead of replacing the old value | §3.2 |
-| `messages: Annotated[list[AnyMessage], add_messages]` | The chat-history reducer: appends new messages, replaces one that has the same `id` | §3.5 |
-| `class State(MessagesState): ...` | A ready-made state with a `messages` field and `add_messages`; add your own fields below it | §3.7 |
-| `class State(BaseModel): ...` | A Pydantic model as the state: nodes read `state.field`, and the input is validated | §2.2, Appendix D |
-| `return {"field": value}` | A **partial update**: a node returns only the fields it changes | §2.3 |
+- `class State(TypedDict): field: type` — Declares the state's fields and their types. Every node reads this dict. *(§2.2)*
+- `field: Annotated[list[str], operator.add]` — Attaches a **reducer**: a node's update is appended instead of replacing the old value. *(§3.2)*
+- `messages: Annotated[list[AnyMessage], add_messages]` — The chat-history reducer: appends new messages, replaces one that has the same `id`. *(§3.5)*
+- `class State(MessagesState): ...` — A ready-made state with a `messages` field and `add_messages`; add your own fields below it. *(§3.7)*
+- `class State(BaseModel): ...` — A Pydantic model as the state: nodes read `state.field`, and the input is validated. *(§2.2, Appendix D)*
+- `return {"field": value}` — A **partial update**: a node returns only the fields it changes. *(§2.3)*
 
 ### Building and running a graph
 
-| What you write | What it does | Section |
-|---|---|---|
-| `builder = StateGraph(State)` | Starts a graph whose nodes share `State` | §2.3 |
-| `builder.add_node("name", function)` | Adds a node. The string is the node's name in edges; the function is what runs | §2.3 |
-| `builder.add_edge(START, "a")`, `add_edge("a", END)` | Fixed edges. `START` and `END` are constants imported from `langgraph.graph` | §2.3 |
-| `graph = builder.compile()` | Checks the wiring and returns a runnable graph | §2.3 |
-| `result = graph.invoke(initial_state)` | Runs to the end and returns the final state as a dict | §2.3 |
-| `for update in graph.stream(initial_state, stream_mode="updates")` | Yields `{node_name: what_it_returned}` after each node | §5.4 |
-| `stream_mode="values"` | Yields the whole state after each step | §16.5 |
-| `stream_mode="messages"` | Yields model output token by token, for a chat window | §12.8 |
-| `await graph.ainvoke(...)`, `graph.astream(...)` | Async versions, for servers such as FastAPI | §16.9, Appendix E |
-| `graph.get_graph().draw_mermaid_png()` | Draws the graph as a PNG; `plot_graph(graph)` in `util.py` saves it | §2.5 |
+- `builder = StateGraph(State)` — Starts a graph whose nodes share `State`. *(§2.3)*
+- `builder.add_node("name", function)` — Adds a node. The string is the node's name in edges; the function is what runs. *(§2.3)*
+- `builder.add_edge(START, "a")`, `add_edge("a", END)` — Fixed edges. `START` and `END` are constants imported from `langgraph.graph`. *(§2.3)*
+- `graph = builder.compile()` — Checks the wiring and returns a runnable graph. *(§2.3)*
+- `result = graph.invoke(initial_state)` — Runs to the end and returns the final state as a dict. *(§2.3)*
+- `for update in graph.stream(initial_state, stream_mode="updates")` — Yields `{node_name: what_it_returned}` after each node. *(§5.4)*
+- `stream_mode="values"` — Yields the whole state after each step. *(§16.5)*
+- `stream_mode="messages"` — Yields model output token by token, for a chat window. *(§12.8)*
+- `await graph.ainvoke(...)`, `graph.astream(...)` — Async versions, for servers such as FastAPI. *(§16.9, Appendix E)*
+- `graph.get_graph().draw_mermaid_png()` — Draws the graph as a PNG; `plot_graph(graph)` in `util.py` saves it. *(§2.5)*
 
 ### Branches, loops and fan-out
 
-| What you write | What it does | Section |
-|---|---|---|
-| `builder.add_conditional_edges("a", router, mapping)` | After `a`, calls `router(state)`; its label picks the next node through `mapping` | §4.1–4.2 |
-| A mapping entry that points to an earlier node | A loop. Give it an exit, such as a counter or a score | §4.4 |
-| `graph.invoke(state, {"recursion_limit": 50})` | Caps the number of steps; past it, `GraphRecursionError` is raised. The default is 10,007, so set a small one on any loop | §4.4 |
-| Two edges out of one node | Both targets run in the same step (parallel). Fields both write need a reducer, or you get `InvalidUpdateError` | §5.4 |
-| `return [Send("worker", {"piece": p}) for p in pieces]` | From a router: starts one `worker` run per item, each with its own input | §5.5 |
-| `return Command(goto="next", update={...})` | From a node: updates state *and* picks the next node in one return | §7.4, §8.2 |
-| `builder.add_node("team", subgraph)` | A compiled graph used as a node of a bigger one | §8.3 |
-| `add_node(..., retry_policy=RetryPolicy(max_attempts=3))` | Re-runs a node that raised, for flaky network calls | §6.7 |
+- `builder.add_conditional_edges("a", router, mapping)` — After `a`, calls `router(state)`; its label picks the next node through `mapping`. *(§4.1–4.2)*
+- A mapping entry that points to an earlier node — A loop. Give it an exit, such as a counter or a score. *(§4.4)*
+- `graph.invoke(state, {"recursion_limit": 50})` — Caps the number of steps; past it, `GraphRecursionError` is raised. The default is 10,007, so set a small one on any loop. *(§4.4)*
+- Two edges out of one node — Both targets run in the same step (parallel). Fields both write need a reducer, or you get `InvalidUpdateError`. *(§5.4)*
+- `return [Send("worker", {"piece": p}) for p in pieces]` — From a router: starts one `worker` run per item, each with its own input. *(§5.5)*
+- `return Command(goto="next", update={...})` — From a node: updates state *and* picks the next node in one return. *(§7.4, §8.2)*
+- `builder.add_node("team", subgraph)` — A compiled graph used as a node of a bigger one. *(§8.3)*
+- `add_node(..., retry_policy=RetryPolicy(max_attempts=3))` — Re-runs a node that raised, for flaky network calls. *(§6.7)*
 
 ### Models and messages
 
-| What you write | What it does | Section |
-|---|---|---|
-| `HumanMessage`, `AIMessage`, `SystemMessage`, `ToolMessage` | The four message types: the user, the model, the system prompt, a tool's result | §3.4 |
-| `llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)` | A chat model. Reads `OPENAI_API_KEY` from the environment | §3.6 |
-| `init_chat_model("openai:gpt-4o-mini")` | The same, with the provider named in a string | §8.4 |
-| `llm.invoke(messages)` | Sends the whole list, returns one `AIMessage` | §3.6 |
-| `llm.with_structured_output(MyModel)` | The reply comes back as a checked `MyModel` object, not text | §5.3, Appendix D |
+- `HumanMessage`, `AIMessage`, `SystemMessage`, `ToolMessage` — The four message types: the user, the model, the system prompt, a tool's result. *(§3.4)*
+- `llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)` — A chat model. Reads `OPENAI_API_KEY` from the environment. *(§3.6)*
+- `init_chat_model("openai:gpt-4o-mini")` — The same, with the provider named in a string. *(§8.4)*
+- `llm.invoke(messages)` — Sends the whole list, returns one `AIMessage`. *(§3.6)*
+- `llm.with_structured_output(MyModel)` — The reply comes back as a checked `MyModel` object, not text. *(§5.3, Appendix D)*
 
 ### Tools and agents
 
-| What you write | What it does | Section |
-|---|---|---|
-| `@tool` on a function with a docstring and type hints | Makes a tool. The docstring and hints become the description the model reads | §6.2 |
-| `llm.bind_tools(tools)` | Lets the model *propose* calls. It never runs them | §6.1 |
-| `ToolNode(tools)` | A node that runs the proposed calls and returns `ToolMessage`s | §6.5 |
-| `tools_condition` | A ready-made router: to `"tools"` if the last message has tool calls, else to `END` | §6.5 |
-| `@tool(response_format="content_and_artifact")` | Returns text for the model plus data for your code | §6.8 |
-| `create_agent(model, tools, system_prompt=...)` | The whole agent loop, prebuilt | §7.4 |
-| `create_agent(..., middleware=[...])` | Hooks that run before and after model and tool calls | §7.6, §15.3 |
-| `ToolCallLimitMiddleware`, `ModelCallLimitMiddleware` | Stop an agent after a number of calls | §7.6 |
-| `PIIMiddleware` | Finds and masks personal data on the way in or out | §15.4 |
+- `@tool` on a function with a docstring and type hints — Makes a tool. The docstring and hints become the description the model reads. *(§6.2)*
+- `llm.bind_tools(tools)` — Lets the model *propose* calls. It never runs them. *(§6.1)*
+- `ToolNode(tools)` — A node that runs the proposed calls and returns `ToolMessage`s. *(§6.5)*
+- `tools_condition` — A ready-made router: to `"tools"` if the last message has tool calls, else to `END`. *(§6.5)*
+- `@tool(response_format="content_and_artifact")` — Returns text for the model plus data for your code. *(§6.8)*
+- `create_agent(model, tools, system_prompt=...)` — The whole agent loop, prebuilt. *(§7.4)*
+- `create_agent(..., middleware=[...])` — Hooks that run before and after model and tool calls. *(§7.6, §15.3)*
+- `ToolCallLimitMiddleware`, `ModelCallLimitMiddleware` — Stop an agent after a number of calls. *(§7.6)*
+- `PIIMiddleware` — Finds and masks personal data on the way in or out. *(§15.4)*
 
 ### Checkpoints and people in the loop
 
-| What you write | What it does | Section |
-|---|---|---|
-| `builder.compile(checkpointer=InMemorySaver())` | Saves a checkpoint between every two steps, in memory. `MemorySaver` is the same class under an older name | §9.2 |
-| `config = {"configurable": {"thread_id": "t1"}}` | Names the conversation. Same id, same saved state | §9.2, §9.5 |
-| `graph.get_state(config)` | The latest checkpoint: `.values` (a dict), `.next` (a tuple of node names) | §9.4 |
-| `graph.get_state_history(config)` | Every checkpoint of the thread, newest first | §9.6 |
-| `graph.update_state(config, {...})` | Writes into the saved state, as if a node had returned it | §9.8, Appendix G |
-| `answer = interrupt("question")` | Pauses inside a node; the caller sees the question under `__interrupt__` | §9.8 |
-| `graph.invoke(Command(resume=value), config)` | Continues a paused run; `value` becomes what `interrupt()` returns | §9.8 |
-| `compile(..., interrupt_before=["node"])` | Pauses before a node without changing its code. Continue with `invoke(None, config)` | §9.8 |
-| `SqliteSaver`, `PostgresSaver`, `AsyncPostgresSaver` | Checkpointers that survive a restart. Same API | §9.9, Appendix F |
+- `builder.compile(checkpointer=InMemorySaver())` — Saves a checkpoint between every two steps, in memory. `MemorySaver` is the same class under an older name. *(§9.2)*
+- `config = {"configurable": {"thread_id": "t1"}}` — Names the conversation. Same id, same saved state. *(§9.2, §9.5)*
+- `graph.get_state(config)` — The latest checkpoint: `.values` (a dict), `.next` (a tuple of node names). *(§9.4)*
+- `graph.get_state_history(config)` — Every checkpoint of the thread, newest first. *(§9.6)*
+- `graph.update_state(config, {...})` — Writes into the saved state, as if a node had returned it. *(§9.8, Appendix G)*
+- `answer = interrupt("question")` — Pauses inside a node; the caller sees the question under `__interrupt__`. *(§9.8)*
+- `graph.invoke(Command(resume=value), config)` — Continues a paused run; `value` becomes what `interrupt()` returns. *(§9.8)*
+- `compile(..., interrupt_before=["node"])` — Pauses before a node without changing its code. Continue with `invoke(None, config)`. *(§9.8)*
+- `SqliteSaver`, `PostgresSaver`, `AsyncPostgresSaver` — Checkpointers that survive a restart. Same API. *(§9.9, Appendix F)*
 
 ### Long-term memory
 
-| What you write | What it does | Section |
-|---|---|---|
-| `store = InMemoryStore()` | A place for facts that outlive one thread | §10.2 |
-| `store.put(namespace, key, value)` | Saves a dict under a namespace (a tuple such as `("users", "amira")`) and a key | §10.2 |
-| `store.get(namespace, key)` | Reads one item back; `.value` is the dict | §10.2 |
-| `store.search(namespace, query=...)` | Finds items, by meaning when the Store has an embedding index | §10.2, §11.3 |
-| `builder.compile(store=store)` | Gives the graph's nodes the Store | §10.3 |
-| `def node(state, runtime: Runtime[Context])` | The node receives `runtime.store` and `runtime.context` (who is asking) | §10.3 |
-| `graph.invoke(..., context=Context(user_id="amira"))` | Passes the run's context, such as the user | §10.3 |
-| `PostgresStore` | A Store that survives a restart | §10.5, Appendix F |
+- `store = InMemoryStore()` — A place for facts that outlive one thread. *(§10.2)*
+- `store.put(namespace, key, value)` — Saves a dict under a namespace (a tuple such as `("users", "amira")`) and a key. *(§10.2)*
+- `store.get(namespace, key)` — Reads one item back; `.value` is the dict. *(§10.2)*
+- `store.search(namespace, query=...)` — Finds items, by meaning when the Store has an embedding index. *(§10.2, §11.3)*
+- `builder.compile(store=store)` — Gives the graph's nodes the Store. *(§10.3)*
+- `def node(state, runtime: Runtime[Context])` — The node receives `runtime.store` and `runtime.context` (who is asking). *(§10.3)*
+- `graph.invoke(..., context=Context(user_id="amira"))` — Passes the run's context, such as the user. *(§10.3)*
+- `PostgresStore` — A Store that survives a restart. *(§10.5, Appendix F)*
 
 ### Seeing and serving a graph
 
-| What you write | What it does | Section |
-|---|---|---|
-| `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` | Turns on tracing for every graph and model call, with no code change | §13.3 |
-| `@traceable` | Traces a plain Python function too | §13.6 |
-| `langgraph.json` + `langgraph dev` | Serves your graph as an API with threads, runs and a debugging UI | §16.1–16.2 |
-| `get_sync_client(url=...)` | Calls a served graph from Python | §16.5 |
-| FastAPI + `AsyncPostgresSaver` in a lifespan | Your own backend in front of the graph | §16.9, Appendix E |
+- `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` — Turns on tracing for every graph and model call, with no code change. *(§13.3)*
+- `@traceable` — Traces a plain Python function too. *(§13.6)*
+- `langgraph.json` + `langgraph dev` — Serves your graph as an API with threads, runs and a debugging UI. *(§16.1–16.2)*
+- `get_sync_client(url=...)` — Calls a served graph from Python. *(§16.5)*
+- FastAPI + `AsyncPostgresSaver` in a lifespan — Your own backend in front of the graph. *(§16.9, Appendix E)*
 
 ---
 

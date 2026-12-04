@@ -73,6 +73,7 @@ def make_search_tool(vectorstore):
         # come first, then the vector results.
         codes = {code.upper() for code in POLICY_CODE.findall(query)}
         if codes:
+            # FAISS keeps every passage in its docstore; _dict is that table.
             every_passage = vectorstore.docstore._dict.values()
             exact = [doc for doc in every_passage
                      if any(code in doc.page_content for code in codes)]

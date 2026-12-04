@@ -88,9 +88,10 @@ def learn_from_feedback(user_id: str, question: str, answer: str, feedback: str)
     """One optimizer call proposes new sections; save only those that changed."""
     prompts = [{"name": name,
                 "prompt": read_section(user_id, spec["key"]),
-                "update_instructions": ("Replace the whole section with one new rule that states only "
-                                        "what the feedback asks for. Keep no earlier wording the "
-                                        "feedback contradicts; never append to it."),
+                "update_instructions": ("Discard the current section and write a new one that states "
+                                        "only the feedback's rule. If the feedback asks for shorter "
+                                        "answers, drop words that ask for length or depth, such as "
+                                        "'thoroughly' or 'background'. Never append to the old rule."),
                 "when_to_update": spec["when_to_update"]}
                for name, spec in SECTION_SPECS.items()]
     trajectory = [HumanMessage(question), AIMessage(answer)]

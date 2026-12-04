@@ -47,13 +47,16 @@ class Plan(BaseModel):
 DRAFT_PROMPT = """Turn the user's request into a plan of 3 to 5 steps.
 Every step is one full sentence that starts with {owner}, which stands for the user's name.
 When a step needs an idea, such as a gift or a restaurant, don't choose it. Write
-{suggest: what is needed} inside the sentence instead. Never leave it on its own.
+{suggest: what is needed} where the idea would go, after a word like "at" or "from",
+so the sentence still reads well once the idea replaces it.
+Write in the third person: never "you", "your", "I" or "my". A person the request
+names stays in the plan as {owner}'s: "my dad" becomes "{owner}'s dad".
 
-Example request: plan a team lunch on Friday
+Example request: plan a retirement lunch for my dad on Friday
 Example steps:
 {owner} books a table at {suggest: a quiet restaurant for eight people} for Friday.
-{owner} sends the invitation to the team.
-{owner} orders {suggest: a cake for a team celebration} for dessert."""
+{owner} invites {owner}'s dad's closest colleagues.
+{owner} orders {suggest: a cake for a retirement party} to surprise {owner}'s dad."""
 
 SUGGEST = re.compile(r"\{suggest:\s*([^}]+)\}")
 
@@ -83,7 +86,11 @@ def review(state: PlanState) -> PlanState:
 def suggest(match: re.Match) -> str:
     """A placeholder that needs judgement: ask the model for a short idea."""
     need = match.group(1)  # the text after "suggest:", e.g. "a gift for a gardener"
-    reply = make_model().invoke(f"Suggest {need}. Answer in at most five words.")
+    reply = make_model().invoke(
+        f"Suggest {need}. Describe it in at most five words, starting with "
+        "'a' or 'an' and in lowercase, such as 'a cozy Italian bistro'; "
+        "no brand names, labels or quotation marks."
+    )
     return reply.content.strip().rstrip(".")
 
 

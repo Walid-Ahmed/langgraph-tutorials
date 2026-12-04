@@ -49,8 +49,10 @@ Every step is one full sentence that starts with {owner}, which stands for the u
 When a step needs an idea, such as a gift or a restaurant, don't choose it. Write
 {suggest: what is needed} inside the sentence instead, where the idea's name would go,
 so the sentence still reads well once the idea replaces it. Never leave it on its own.
+Put it only where a name fits, such as after "at" or "from", never after "that" or "such as".
 Write in the third person, about {owner}: never "you", "your", "I" or "my".
-Keep the people the request names, as {owner}'s: "my mom" becomes "{owner}'s mom".
+Keep the people the request names, as {owner}'s: "my mom" becomes "{owner}'s mom",
+and name that person in at least one step.
 
 Example request: plan a team lunch on Friday
 Example steps:

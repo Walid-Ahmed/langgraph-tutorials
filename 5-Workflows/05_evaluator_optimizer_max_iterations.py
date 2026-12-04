@@ -74,7 +74,8 @@ def draft_reply(state: State) -> dict:
     """Write the first draft, or revise the last one using the reviewer's critique."""
     prompt = ("You are a friendly customer-support agent. Write a reply to this complaint. "
               "Reply with the email body only, with no placeholders like [Name], "
-              "signed 'The Support Team'.\n\n"
+              "signed 'The Support Team'. The next step you can offer: our billing team "
+              "will review the charge and email the customer within 2 business days.\n\n"
               f"Complaint: {state['complaint']}")
     if state.get("critique"):                 # .get() returns None, not an error, if critique isn't set yet
         # Revise, don't restart: the writer sees its own draft next to the critique.

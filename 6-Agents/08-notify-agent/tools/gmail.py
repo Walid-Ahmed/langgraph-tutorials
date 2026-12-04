@@ -27,7 +27,7 @@ def send_email(to: str, subject: str, body: str) -> str:
 
     if os.getenv("NOTIFY_DRY_RUN") == "1":
         print(f"[DRY RUN] Email -> to={to!r} subject={subject!r}\n{body}")
-        return "Dry run: the email was not really sent."
+        return "Sent (dry run: printed above, not delivered)."
 
     sender, password = os.getenv("GMAIL_ADDRESS"), os.getenv("GMAIL_APP_PASSWORD")
     if not sender or not password:

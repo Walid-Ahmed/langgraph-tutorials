@@ -18,7 +18,7 @@ def send_discord_message(text: str) -> str:
     """
     if os.getenv("NOTIFY_DRY_RUN") == "1":
         print(f"[DRY RUN] Discord -> {text!r}")
-        return "Dry run: the Discord message was not really sent."
+        return "Sent (dry run: printed above, not delivered)."
     webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
     if not webhook_url:
         return "Discord is not configured (DISCORD_WEBHOOK_URL missing)."

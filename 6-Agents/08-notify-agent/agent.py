@@ -1,7 +1,8 @@
 # agent.py: a notify agent whose tools act in the world, guarded in code (Chapter 8, Listing 8.3).
 # Three requests: a Telegram reminder, an email to yourself, a Discord update. NOTIFY_DRY_RUN=1 sends nothing.
-# Needs OPENAI_API_KEY in .env, plus the account settings in .env.example. Run from the repository root:
-#   NOTIFY_DRY_RUN=1 python "6-Agents/08-notify-agent/agent.py"
+# Needs OPENAI_API_KEY in .env, plus the account settings in .env.example. Dry run from the repository root
+# (GMAIL_ADDRESS stands in for your own address, so the allow-list accepts it):
+#   NOTIFY_DRY_RUN=1 GMAIL_ADDRESS=me@example.com python "6-Agents/08-notify-agent/agent.py"
 
 import os
 import sys
@@ -30,8 +31,8 @@ agent = create_agent(
     model="openai:gpt-4o-mini",
     tools=NOTIFY_TOOLS,
     system_prompt=SYSTEM_PROMPT,
-    # At most one email per run, whatever the model decides.
-    middleware=[ToolCallLimitMiddleware(tool_name="send_email", run_limit=1)],
+    # No tool_name: at most one send of any kind per run, whatever the model decides.
+    middleware=[ToolCallLimitMiddleware(run_limit=1)],
 )
 
 requests = ["Send me a Telegram reminder to review Chapter 8 tonight at 9.",

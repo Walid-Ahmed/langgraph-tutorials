@@ -18,7 +18,7 @@ def send_telegram_message(text: str) -> str:
     """
     if os.getenv("NOTIFY_DRY_RUN") == "1":
         print(f"[DRY RUN] Telegram -> {text!r}")
-        return "Dry run: the Telegram message was not really sent."
+        return "Sent (dry run: printed above, not delivered)."
     token, chat_id = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if not token or not chat_id:
         return "Telegram is not configured (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID missing)."

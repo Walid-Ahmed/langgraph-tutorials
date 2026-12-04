@@ -87,8 +87,9 @@ def suggest(match: re.Match) -> str:
     """A placeholder that needs judgement: ask the model for a short idea."""
     need = match.group(1)  # the text after "suggest:", e.g. "a gift for a gardener"
     reply = make_model().invoke(
-        f"Suggest {need}. Describe it in at most five words, such as "
-        "'a cozy Italian bistro'; no brand names, labels or quotation marks."
+        f"Suggest {need}. Describe it in at most five words, starting with "
+        "'a' or 'an' and in lowercase, such as 'a cozy Italian bistro'; "
+        "no brand names, labels or quotation marks."
     )
     return reply.content.strip().rstrip(".")
 

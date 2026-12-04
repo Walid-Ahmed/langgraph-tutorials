@@ -46,6 +46,7 @@ keys = {
     "LANGSMITH_API_KEY": "Chapters 13 and 14",
     "TAVILY_API_KEY": "optional: live web search in the agent chapters",
     "OPENWEATHER_API_KEY": "optional: live weather in the agent chapters",
+    "SERPER_API_KEY": "optional: web search in Chapter 13's research assistant",
     "DB_URI": "optional: PostgreSQL examples, Appendix F",
 }
 for key_name, needed_for in keys.items():

@@ -13,14 +13,14 @@
 #   - the reviewer's verdict is a stopping signal; the round cap is a guarantee
 #   - running out of rounds is a result to handle (escalate), not a silent END
 #     that would send an unapproved reply
-#   - the run below uses a strict 40-word policy so you can watch the cap fire
+#   - the run below uses a strict 15-word policy so you can watch the cap fire
 #
 # Prerequisites:
 #   OPENAI_API_KEY in the repo-root .env.
 #
 # Expected output (wording varies; the strict run usually escalates):
 #   === Normal policy (120 words) ===   ... status: approved after 1-3 round(s)
-#   === Strict policy (40 words)  ===   ... status: escalated to a human after 3 round(s)
+#   === Strict policy (15 words)  ===   ... status: escalated to a human after 3 round(s)
 
 import sys
 from pathlib import Path
@@ -147,7 +147,7 @@ if __name__ == "__main__":
     plot_graph(graph, output_path=str(Path(__file__).parent / "diagrams" /
                                       "05_evaluator_optimizer_max_iterations_graph.png"),
                print_mermaid=False)
-    for label, limit in [("Normal policy (120 words)", 120), ("Strict policy (40 words)", 40)]:
+    for label, limit in [("Normal policy (120 words)", 120), ("Strict policy (15 words)", 15)]:
         print(f"\n=== {label} ===")
         result = graph.invoke({"complaint": COMPLAINT, "word_limit": limit, "rounds": 0})  # type: ignore[arg-type]
         print(f"  status: {result['status']} after {result['rounds']} round(s)")

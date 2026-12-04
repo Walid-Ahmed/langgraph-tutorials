@@ -7,6 +7,7 @@
 #
 # Nothing to run here directly; import make_search_tool from the examples.
 
+import re
 from pathlib import Path
 
 from langchain_core.tools import tool
@@ -32,6 +33,15 @@ class SearchDocsInput(BaseModel):
     )
 
 
+# Policy codes such as HR-04 carry no meaning for an embedding model, so a
+# vector search for "HR-04" can miss the very section that has it in its title.
+POLICY_CODE = re.compile(r"\bHR-\d+\b", re.IGNORECASE)
+
+# Models often ask for k=1, and the single nearest passage is often not the
+# one that answers. Returning at least this many gives the model a fair chance.
+MIN_PASSAGES = 3
+
+
 # Flip to True (or let main() do it for Q4) to simulate a flaky vector store.
 SIMULATE_OUTAGE = {"remaining_failures": 0}
 
@@ -55,7 +65,18 @@ def make_search_tool(vectorstore):
             # A transient failure: raised, not returned, so RetryPolicy can retry it.
             raise ConnectionError("vector store temporarily unavailable")
 
-        docs = vectorstore.similarity_search(query, k=k)
+        n = max(k, MIN_PASSAGES)
+        docs = vectorstore.similarity_search(query, k=n)
+
+        # Passages that contain a policy code from the query word for word
+        # come first, then the vector results.
+        codes = {code.upper() for code in POLICY_CODE.findall(query)}
+        if codes:
+            every_passage = vectorstore.docstore._dict.values()
+            exact = [doc for doc in every_passage
+                     if any(code in doc.page_content for code in codes)]
+            docs = exact + [doc for doc in docs if doc not in exact]
+            docs = docs[:max(n, len(exact))]
         if not docs:
             # "Nothing found" is an answer, not an exception: tell the model.
             return "No relevant passages found in the handbook.", []

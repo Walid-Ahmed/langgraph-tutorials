@@ -53,8 +53,9 @@ QUESTION = "How many vacation days do I get, and can I carry unused days into ne
 
 SYSTEM_PROMPT = (
     "Answer questions from Brightleaf employees. For anything covered by the "
-    "employee handbook, call search_docs. For general knowledge, "
-    "answer directly."
+    "employee handbook, call search_docs. Search in the handbook's words, "
+    "not the user's: it says 'annual leave' where people say 'vacation'. "
+    "For general knowledge, answer directly."
 )
 
 

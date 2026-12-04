@@ -37,6 +37,9 @@ SYSTEM_PROMPT = (
     "For anything covered by the employee handbook, call search_docs "
     "and answer ONLY from the passages it returns, citing them as [Chunk N]. "
     "If a question has several distinct parts, search for each part separately. "
+    "If the passages don't answer the question, search again with different "
+    "words before you answer; a policy code such as HR-03 alone finds little, "
+    "so search for the policy's title or topic too. "
     "For general knowledge, answer directly without searching."
 )
 

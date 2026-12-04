@@ -96,6 +96,9 @@ cost_agent = create_agent(
 # The supervisor's decision, as structured output
 class Decision(BaseModel):
     """The supervisor's choice of what happens next."""
+    needed: list[Literal["nutrition", "cost"]] = Field(
+        description="The reports the request asks for: 'nutrition' if it asks about "
+                    "calories, 'cost' if it asks about price. Leave out the other.")
     next: Literal["nutrition", "cost", "finish"] = Field(
         description="The specialist to run next, or 'finish' when every report "
                     "the request needs is acceptable.")
@@ -116,7 +119,7 @@ SUPERVISOR_PROMPT = """You supervise two specialists for cooking questions.
 - cost: reports total cost and cost per serving
 
 Decide what happens next:
-1. Run only the specialists the request needs.
+1. List in `needed` only the reports the request asks for, and run only those.
 2. A report is acceptable when it answers its part of the request and gives a
    per-serving number.
 3. If a report is missing or wrong, send that specialist back with feedback
@@ -139,6 +142,7 @@ class KitchenState(TypedDict, total=False):    # total=False: every field may be
     request: str             # set by the caller; everyone reads it
     nutrition_report: str    # written only by the nutrition node
     cost_report: str         # written only by the cost node
+    needed: list[str]        # fixed by the supervisor's first decision
     feedback: str            # written by the supervisor for the next specialist
     worker_runs: int         # how many specialist runs so far (the loop cap)
     path: Annotated[list[str], add]    # the supervisor's choices, in order
@@ -159,16 +163,24 @@ def supervisor_node(state: KitchenState) -> Command[Literal["nutrition", "cost",
         cost_report=state.get("cost_report", "(none yet)"),
     )
     decision = supervisor_llm.invoke(prompt)
-    if decision.next == "finish":
-        return Command(goto="writer", update={"path": ["writer"]})
+    # The first decision fixes which reports the request needs. From then on,
+    # code holds the supervisor to it: an unneeded specialist never runs.
+    needed = state.get("needed") or decision.needed
+    next_hop, feedback = decision.next, decision.feedback
+    if next_hop != "finish" and next_hop not in needed:
+        missing = [name for name in needed if not state.get(f"{name}_report")]
+        next_hop, feedback = (missing[0], "") if missing else ("finish", "")
+    if next_hop == "finish":
+        return Command(goto="writer", update={"needed": needed, "path": ["writer"]})
 
     # feedback is overwritten on every hop, so a specialist never receives
     # feedback that was meant for the other one.
     return Command(
-        goto=decision.next,
-        update={"feedback": decision.feedback,
+        goto=next_hop,
+        update={"needed": needed,
+                "feedback": feedback,
                 "worker_runs": worker_runs + 1,
-                "path": [decision.next]},
+                "path": [next_hop]},
     )
 
 

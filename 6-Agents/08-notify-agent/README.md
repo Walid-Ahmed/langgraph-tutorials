@@ -17,7 +17,7 @@ A `create_agent` agent with three tools that do something real: send you a Teleg
 
 ```bash
 # 1. No accounts needed: prints what it would send
-NOTIFY_DRY_RUN=1 python "6-Agents/08-notify-agent/agent.py"
+NOTIFY_DRY_RUN=1 GMAIL_ADDRESS=me@example.com python "6-Agents/08-notify-agent/agent.py"
 
 # 2. For real, after filling in .env (see .env.example)
 python "6-Agents/08-notify-agent/agent.py"
@@ -30,5 +30,5 @@ python "6-Agents/08-notify-agent/agent.py"
 | Email allow-list | `tools/gmail.py` | only `ALLOWED_EMAIL_RECIPIENTS` (default: your own address) can receive email |
 | Fixed Telegram chat and Discord channel | `tools/telegram.py`, `tools/discord.py` | the model cannot choose another recipient or channel |
 | Dry run | all three tools | `NOTIFY_DRY_RUN=1` prints instead of sending |
-| One email per run | `agent.py` | `ToolCallLimitMiddleware(tool_name="send_email", run_limit=1)` |
+| One send per run, on any channel | `agent.py` | `ToolCallLimitMiddleware(run_limit=1)` |
 | Secrets stay out of the model | all three tools | tokens and passwords are read from `.env` inside the tool |

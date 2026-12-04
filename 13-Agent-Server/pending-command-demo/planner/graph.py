@@ -88,7 +88,10 @@ def review(state: PlanState) -> PlanState:
 def suggest(match: re.Match) -> str:
     """A placeholder that needs judgement: ask the model for a short idea."""
     need = match.group(1)  # the text after "suggest:", e.g. "a gift for a gardener"
-    reply = make_model().invoke(f"Suggest {need}. Answer in at most five words.")
+    reply = make_model().invoke(
+        f"Suggest {need}. Reply with only its name, at most five words, "
+        "with no label, colon or quotation marks."
+    )
     return reply.content.strip().rstrip(".")
 
 

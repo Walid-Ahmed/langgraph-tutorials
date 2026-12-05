@@ -120,7 +120,7 @@ The install takes a few minutes the first time. A handful of projects carry thei
 | Where | Extra install | Adds |
 |---|---|---|
 | `9-LTM_chat/` (Chapter 12) | `pip install -r requirements.txt` inside that folder | Streamlit and the SQLite checkpointer and Store |
-| `10-observability/` (Chapter 13) | `pip install -r requirements.txt` inside that folder | `langgraph-cli` for Chapter 13's research assistant. It pins a few versions of its own (LangGraph 1.2.8, Streamlit 1.59), so a separate virtual environment avoids surprises |
+| `10-observability/` (Chapter 13) | `pip install -r requirements.txt` inside that folder | `langgraph-cli` for Chapter 13's research assistant. It adds the LangGraph CLI on top of the root requirements, so a separate virtual environment keeps it apart |
 | `13-Agent-Server/pending-command-demo/` (Chapter 16) | `python -m pip install -e ".[backend]"` | LangGraph Server, FastAPI, uvicorn. This project pins its own, slightly newer LangGraph (1.2.16), so give it a virtual environment of its own |
 | `Appendix-Code/E-fastapi/` (Appendix E) | `pip install -r "Appendix-Code/E-fastapi/requirements.txt"` | FastAPI and uvicorn |
 

@@ -88,6 +88,11 @@ def test_summary_and_regressions():
     assert find_regressions(baseline, current) == ["a"]                                # ...but "a" broke
 
 
+# An empty run (say, the dataset failed to load) gets a zeroed summary, not an IndexError.
+def test_summary_of_an_empty_run_is_zeroed():
+    assert summarize([]) == {"total_cases": 0, "passed_cases": 0, "pass_rate": 0.0, "average_scores": {}}
+
+
 # The golden set has 18 cases, each with a known tool and sources relative to datasets/.
 def test_golden_set_shape():
     cases = json.loads(GOLDEN.read_text(encoding="utf-8"))["cases"]

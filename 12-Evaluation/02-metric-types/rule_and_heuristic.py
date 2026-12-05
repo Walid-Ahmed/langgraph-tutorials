@@ -30,6 +30,8 @@ def tool_call_accuracy(actual_tool: str | None, expected_tool: str) -> float:
 
 # Rule-based: the share of the required keywords that appear in the answer.
 def keyword_coverage(answer: str, keywords: list[str]) -> float:
+    if not keywords:  # nothing required, so nothing is missing
+        return 1.0
     found = [k for k in keywords if k.lower() in answer.lower()]
     return len(found) / len(keywords)
 
@@ -46,11 +48,15 @@ def words(text: str) -> set[str]:
 
 # Heuristic, BLEU-1 style: how much of what the answer says is also in the reference.
 def word_precision(answer: str, reference: str) -> float:
+    if not words(answer):  # an empty answer says nothing, so it scores 0
+        return 0.0
     return len(words(answer) & words(reference)) / len(words(answer))
 
 
 # Heuristic, ROUGE-1 style: how much of the reference the answer covers.
 def word_recall(answer: str, reference: str) -> float:
+    if not words(reference):  # no reference words to cover, so there is nothing to score
+        return 0.0
     return len(words(answer) & words(reference)) / len(words(reference))
 
 

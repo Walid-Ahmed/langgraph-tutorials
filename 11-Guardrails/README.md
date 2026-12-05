@@ -25,7 +25,7 @@ From the repo root, with the virtual environment active:
 
 ```bash
 pip install notebook
-jupyter notebook 11-Guardrials/guardrails_langchain_middleware.ipynb
+jupyter notebook 11-Guardrails/guardrails_langchain_middleware.ipynb
 ```
 
 Run the cells in order. The human-in-the-loop cells pause the agent on purpose; the next cell resumes it with `Command(resume=...)` on the same `thread_id`.

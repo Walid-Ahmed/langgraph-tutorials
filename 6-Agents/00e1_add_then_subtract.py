@@ -1,4 +1,4 @@
-# 00e1_add_then_subtract.py: when parallel tool calls help and when they don't (Chapter 6, Listing 6.7).
+# 00e1_add_then_subtract.py: when parallel tool calls help and when they don't (Chapter 6, Listing 6.6).
 # "Add 3 and 4, then subtract 2 from the result": the second step needs the first one's answer.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "6-Agents/00e1_add_then_subtract.py"

@@ -619,21 +619,67 @@ As for the misspelled run: only the round cap would have saved it. The typo made
 
 ## B.6 Chapter 6 — Giving Your Model Tools
 
-*Repository folder: `Exercise-Solutions/6-agents/` (Chapters 6–8 share the tutorial folder `6-Agents/`). Exercises 6.2–6.5 have a runnable solution there; 6.1 is a small edit to `weather_tools.py`.*
+*Repository folder: `Exercise-Solutions/6-agents/` (Chapters 6–8 share the tutorial folder `6-Agents/`). Every exercise from 6.1 to 6.5 has a runnable solution there.*
 
-### Exercise 6.1 — Read the contract cold
+### Exercise 6.1 — Four questions, no tools run
 
-*(book-only)* With the `description=` of `units` deleted, Listing 6.4 prints this for `units`:
+**Listing B.16** — *Tools bound and asked, never run. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_1_four_questions.py`.)*
+```python
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+llm_with_tools = llm.bind_tools([get_weather, get_local_time])   # the model may now ASK for them
+
+questions = ["What's the weather in Paris right now?",
+             "I'm calling my sister in Tokyo tonight. Is it a good time, "
+             "and does she need an umbrella?",
+             "How hot is it in Phoenix? Give me Fahrenheit.",
+             "What's the capital of Japan?"]
+
+for number, question in enumerate(questions, start=1):
+    reply = llm_with_tools.invoke(question)      # one model call, nothing else
+    print(f"\nQuestion {number}: {question}")
+    print("  text:      ", repr(reply.content))
+    for call in reply.tool_calls:                # printed only, never run
+        print(f"  tool call:  {call['name']}({call['args']})")
+```
+
+The file's top lines load `.env` and import the two tools from `6-Agents/weather_tools.py`.
+
+```bash
+python "Exercise-Solutions/6-agents/ex6_1_four_questions.py"
+```
+
+**Output** (a real run with `gpt-4o-mini`; the same choices in all three of our runs):
+```text
+Question 1: What's the weather in Paris right now?
+  text:       ''
+  tool call:  get_weather({'city': 'Paris'})
+
+Question 2: I'm calling my sister in Tokyo tonight. Is it a good time, and does she need an umbrella?
+  text:       ''
+  tool call:  get_local_time({'city': 'Tokyo'})
+  tool call:  get_weather({'city': 'Tokyo'})
+
+Question 3: How hot is it in Phoenix? Give me Fahrenheit.
+  text:       ''
+  tool call:  get_weather({'city': 'Phoenix', 'units': 'imperial'})
+
+Question 4: What's the capital of Japan?
+  text:       'The capital of Japan is Tokyo.'
+```
+
+Read it one question at a time. For Paris, the model picked `get_weather` by itself and filled in `city='Paris'`, matching "weather right now" to the tool's name and docstring. The Tokyo question never says "time" or "weather", yet the model asked for `get_local_time` and `get_weather` *in the same reply*, because the two jobs don't depend on each other (§6.5). For Phoenix it sent `units='imperial'`, because the user asked for Fahrenheit; elsewhere it left `units` out, so the tool's default, `metric`, applies. And "What's the capital of Japan?" got plain text and no tool call at all. In every reply that asked for a tool, the text is empty and nothing ran: **the model proposes, your code disposes.**
+
+With the `description=` of `units` deleted, Listing 6.3 prints this for `units`:
 
 ```text
 "units": {"default": "metric", "enum": ["metric", "imperial"], "type": "string"}
 ```
 
-The two legal words and the default are still there, because they come from `Literal` and `default=`, not from the description. What's gone is the advice: which word means °C, which means °F, and "use imperial only if the user asks." Run Listing 6.3 a few times and compare. A model can often guess that "imperial" means Fahrenheit, but now it's guessing, and nothing tells it to leave `units` alone when the user didn't ask. **The description is the only place the model learns *when* to use a value.** Put the line back afterwards.
+The two legal words and the default are still there, because they come from `Literal` and `default=`, not from the description. What's gone is the advice: which word means °C, which means °F, and "use imperial only if the user asks." Run your program a few times and compare. A model can often guess that "imperial" means Fahrenheit, but now it's guessing, and nothing tells it to leave `units` alone when the user didn't ask. **The description is the only place the model learns *when* to use a value.** Put the line back afterwards.
 
 ### Exercise 6.2 — A third tool
 
-**Listing B.16** — *A third tool, chosen by its description. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_2_temperature_tool.py`.)*
+**Listing B.17** — *A third tool, chosen by its description. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_2_temperature_tool.py`.)*
 ```python
 @tool
 def celsius_to_fahrenheit(celsius: float) -> float:
@@ -649,7 +695,7 @@ llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 llm_with_tools = llm.bind_tools(tools)
 ```
 
-The rest of the file is Listing 6.6's one-round graph, asked one question.
+The rest of the file is Listing 6.5's one-round graph, asked one question.
 
 ```bash
 python "Exercise-Solutions/6-agents/ex6_2_temperature_tool.py"
@@ -735,7 +781,7 @@ The run ends on a `ToolMessage`. The model asked for `add`, the tool ran, and no
 
 ### Exercise 7.2 — Cap the loop gracefully
 
-**Listing B.17** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
+**Listing B.18** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
 ```python
 def should_use_tools(state: AgentState) -> str:
     if state["iteration_count"] >= 5:
@@ -774,7 +820,7 @@ Four lines instead of fifteen, and the same behavior on Q1–Q3. What you lose i
 
 ### Exercise 7.4 — Multi-turn by hand
 
-**Listing B.18** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
+**Listing B.19** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
 ```python
 initial_state = {"messages": [HumanMessage("Add 3 and 4, then multiply by 2.")]}
 first = agent.invoke(initial_state)
@@ -815,7 +861,7 @@ The Discord request cannot even be attempted. `send_discord_message` takes only 
 
 ### Exercise 8.2 — A third agent in the line
 
-**Listing B.19** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
+**Listing B.20** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
 ```python
 from typing import Literal, TypedDict
 ...
@@ -1060,7 +1106,7 @@ The checkpoint *is* restored, and then your input is applied as an update on top
 pip install langgraph-checkpoint-sqlite
 ```
 
-**Listing B.20** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
+**Listing B.21** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
 ```python
 from langgraph.checkpoint.sqlite import SqliteSaver
 
@@ -1128,7 +1174,7 @@ Only the first version needs `update_state`. In the second, `Command(resume=...)
 
 ### Exercise 10.1 — Store by hand
 
-**Listing B.21** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
+**Listing B.22** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
 ```python
 import time
 from langgraph.store.memory import InMemoryStore
@@ -1251,7 +1297,7 @@ The episodic change (an approved short answer) mostly carries over to questions 
 
 ### Exercise 11.4 — Approve before saving
 
-**Listing B.22** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
+**Listing B.23** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
 ```python
 def learn_from_feedback(user_id, question, answer, feedback) -> list[str]:
     ...                                                  # build prompts, call optimizer
@@ -1376,7 +1422,7 @@ Every read and write of the profile goes through that namespace, so two users ca
 
 ### Exercise 13.1 — Find the slow node without opening LangSmith
 
-**Listing B.23** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
+**Listing B.24** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
 ```python
 import time
 from functools import wraps
@@ -1516,7 +1562,7 @@ Our fix took four tries, each one tested on the case three times before a full r
 3. *"…Instead, search the records and list each person's won and lost deals…"* It still declined without searching on all three tries: "never" outweighed "search".
 4. Phrasing the rule as an action worked best:
 
-**Listing B.24** — *The rule that passed most often (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
+**Listing B.25** — *The rule that passed most often (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
 ```text
 When asked who performs best or worst, search the opportunities and sales reps,
 list each rep's won and lost deals, and don't name a best or worst performer:

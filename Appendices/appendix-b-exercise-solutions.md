@@ -619,7 +619,7 @@ As for the misspelled run: only the round cap would have saved it. The typo made
 
 ## B.6 Chapter 6 — Giving Your Model Tools
 
-*Repository folder: `Exercise-Solutions/6-agents/` (Chapters 6–8 share the tutorial folder `6-Agents/`). Every exercise from 6.1 to 6.5 has a runnable solution there.*
+*Repository folder: `Exercise-Solutions/6-agents/` (Chapters 6–8 share the tutorial folder `6-Agents/`). Every exercise from 6.1 to 6.6 has a runnable solution there.*
 
 ### Exercise 6.1 — Four questions, no tools run
 
@@ -757,6 +757,51 @@ ai     "The current weather in Toronto is clear skies with a temperature of 9.3�
 
 In all three of our runs the model asked only for `get_weather`. It couldn't ask for `draw_city` yet, because `draw_city` needs the weather, and the model hadn't seen any. Then the round was over: the `answer` node has no tools bound, so the model apologized and described a picture in words. To draw from the real reading, the graph needs a way back from `tools` to the model with tools still bound, so the model can read the weather and *then* ask for the picture. That one edge is Chapter 7.
 
+### Exercise 6.6 — When one step needs another's answer
+
+**Listing B.18** — *Parallel calls on and off for a two-step sum. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_6_add_then_subtract.py`.)*
+```python
+@tool
+def add(a: int, b: int) -> int:
+    """Add a and b."""
+    return a + b
+
+
+@tool
+def subtract(a: int, b: int) -> int:
+    """Subtract b from a."""
+    return a - b
+
+
+@tool
+def multiply(a: int, b: int) -> int:
+    """Multiply a and b."""
+    return a * b
+
+
+tools = [add, subtract, multiply]
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+question = "Add 3 and 4, then subtract 2 from the result."
+
+for parallel in [True, False]:
+    llm_with_tools = llm.bind_tools(tools, parallel_tool_calls=parallel)
+    reply = llm_with_tools.invoke(question)          # only the first reply: nothing runs
+    calls = [f"{call['name']}({call['args']})" for call in reply.tool_calls]
+    print(f"parallel_tool_calls={parallel}: {', '.join(calls)}")
+```
+
+```bash
+python "Exercise-Solutions/6-agents/ex6_6_add_then_subtract.py"
+```
+
+**Output** (a real run with `gpt-4o-mini`):
+```text
+parallel_tool_calls=True: add({'a': 3, 'b': 4}), subtract({'a': 2, 'b': 0})
+parallel_tool_calls=False: add({'a': 3, 'b': 4})
+```
+
+With parallel calls on, the model asked for `add(3, 4)` and, in the same reply, for a subtraction. It didn't have the 7 yet, so it filled the gap with a guess. In our three runs the guess changed (`subtract(2, 0)` once, `subtract(0, 2)` twice), and none was the `subtract(7, 2)` you wanted. With `parallel_tool_calls=False` it asked for `add(3, 4)` alone, every time, and waited. In an agent that loops back to the model (Chapter 7), it would then read the 7 and ask for `subtract(7, 2)` next. So leave parallel calls on when the jobs are independent, like the time and the weather in Tokyo, and turn them off when one job feeds the next.
+
 ---
 
 ## B.7 Chapter 7 — Agents
@@ -781,7 +826,7 @@ The run ends on a `ToolMessage`. The model asked for `add`, the tool ran, and no
 
 ### Exercise 7.2 — Cap the loop gracefully
 
-**Listing B.18** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
+**Listing B.19** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
 ```python
 def should_use_tools(state: AgentState) -> str:
     if state["iteration_count"] >= 5:
@@ -820,7 +865,7 @@ Four lines instead of fifteen, and the same behavior on Q1–Q3. What you lose i
 
 ### Exercise 7.4 — Multi-turn by hand
 
-**Listing B.19** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
+**Listing B.20** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
 ```python
 initial_state = {"messages": [HumanMessage("Add 3 and 4, then multiply by 2.")]}
 first = agent.invoke(initial_state)
@@ -861,7 +906,7 @@ The Discord request cannot even be attempted. `send_discord_message` takes only 
 
 ### Exercise 8.2 — A third agent in the line
 
-**Listing B.20** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
+**Listing B.21** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
 ```python
 from typing import Literal, TypedDict
 ...
@@ -1106,7 +1151,7 @@ The checkpoint *is* restored, and then your input is applied as an update on top
 pip install langgraph-checkpoint-sqlite
 ```
 
-**Listing B.21** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
+**Listing B.22** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
 ```python
 from langgraph.checkpoint.sqlite import SqliteSaver
 
@@ -1174,7 +1219,7 @@ Only the first version needs `update_state`. In the second, `Command(resume=...)
 
 ### Exercise 10.1 — Store by hand
 
-**Listing B.22** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
+**Listing B.23** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
 ```python
 import time
 from langgraph.store.memory import InMemoryStore
@@ -1297,7 +1342,7 @@ The episodic change (an approved short answer) mostly carries over to questions 
 
 ### Exercise 11.4 — Approve before saving
 
-**Listing B.23** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
+**Listing B.24** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
 ```python
 def learn_from_feedback(user_id, question, answer, feedback) -> list[str]:
     ...                                                  # build prompts, call optimizer
@@ -1422,7 +1467,7 @@ Every read and write of the profile goes through that namespace, so two users ca
 
 ### Exercise 13.1 — Find the slow node without opening LangSmith
 
-**Listing B.24** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
+**Listing B.25** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
 ```python
 import time
 from functools import wraps
@@ -1562,7 +1607,7 @@ Our fix took four tries, each one tested on the case three times before a full r
 3. *"…Instead, search the records and list each person's won and lost deals…"* It still declined without searching on all three tries: "never" outweighed "search".
 4. Phrasing the rule as an action worked best:
 
-**Listing B.25** — *The rule that passed most often (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
+**Listing B.26** — *The rule that passed most often (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
 ```text
 When asked who performs best or worst, search the opportunities and sales reps,
 list each rep's won and lost deals, and don't name a best or worst performer:

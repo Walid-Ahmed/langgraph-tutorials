@@ -1,7 +1,14 @@
-# 00e1_add_then_subtract.py: when parallel tool calls help and when they don't (Chapter 6, Listing 6.6).
-# "Add 3 and 4, then subtract 2 from the result": the second step needs the first one's answer.
-# Needs OPENAI_API_KEY in .env. Run from the repository root:
-#   python "6-Agents/00e1_add_then_subtract.py"
+# Run from the repository root:
+#   python "Exercise-Solutions/6-agents/ex6_6_add_then_subtract.py"
+#
+# Exercise 6.6 — When one step needs another's answer (Appendix B)
+#
+# What it shows: "Add 3 and 4, then subtract 2 from the result" has two steps,
+# and the second needs the first one's answer. With parallel_tool_calls=True the
+# model asks for add AND a subtraction in its first reply, guessing the number it
+# doesn't have yet; with False it asks for add(3, 4) alone and waits. Only the
+# first reply is printed; no tool runs. Needs OPENAI_API_KEY in the
+# repository-root .env file.
 
 from dotenv import load_dotenv
 from langchain_core.tools import tool

@@ -1,4 +1,4 @@
-# tools.py: the Research Assistant's two tools, a local keyword search and a live web search (Chapter 13, Listing 13.8).
+# tools.py: the Research Assistant's two tools, a local keyword search and a live web search (Chapter 13, Listing 13.9).
 # Plain @tool objects with no tracing code; each call still shows up in LangSmith as a tool run.
 # Needs SERPER_API_KEY in the environment before import. Not run directly; run_traced.py uses it. From 10-observability/:
 #   python 04_research_assistant/run_traced.py

@@ -1,4 +1,4 @@
-# run_traced.py: runs the Research Assistant once; LangSmith records it as one trace (Chapter 13, Listing 13.10).
+# run_traced.py: runs the Research Assistant once; LangSmith records it as one trace (Chapter 13, Listing 13.11).
 # No tracing code: the five node runs and their model and tool runs appear because the LANGSMITH_* variables are set.
 # Needs OPENAI_API_KEY, SERPER_API_KEY and the LANGSMITH_* variables in .env. Run from 10-observability/:
 #   python 04_research_assistant/run_traced.py

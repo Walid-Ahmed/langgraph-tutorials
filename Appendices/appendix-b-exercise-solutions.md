@@ -1490,7 +1490,7 @@ def timed(name):
 
 
 ...
-# The same five nodes as graph.py (Listing 13.10), each wrapped as it is registered:
+# The same five nodes as graph.py (Listing 13.11), each wrapped as it is registered:
 for name, fn in [("planner", planner), ("document_reader", document_reader),
                   ("web_enricher", web_enricher), ("synthesizer", synthesizer),
                   ("report_writer", report_writer)]:

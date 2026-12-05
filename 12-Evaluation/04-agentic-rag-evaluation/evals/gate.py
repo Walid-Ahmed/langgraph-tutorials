@@ -17,6 +17,8 @@ def case_passed(scores: dict) -> bool:
 
 # The pass count, the pass rate and the average of every metric over the run.
 def summarize(cases: list[dict]) -> dict:
+    if not cases:  # an empty run (say, the dataset failed to load) gets a zeroed summary, not a crash
+        return {"total_cases": 0, "passed_cases": 0, "pass_rate": 0.0, "average_scores": {}}
     metric_names = list(cases[0]["scores"])
     passed = sum(1 for case in cases if case["passed"])
     return {

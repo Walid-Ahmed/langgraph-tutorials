@@ -1,4 +1,4 @@
-# 00f_tool_call_ids.py: parallel tool calls, paired with their results by id (Chapter 6, Listing 6.8).
+# 00f_tool_call_ids.py: parallel tool calls, paired with their results by id (Chapter 6, Listing 6.7).
 # One reply asks for two tools; ToolNode runs both; tool_call_id says which result answers which.
 # Needs OPENAI_API_KEY in .env and internet access. Run from the repository root:
 #   python "6-Agents/00f_tool_call_ids.py"

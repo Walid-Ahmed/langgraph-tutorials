@@ -4,14 +4,13 @@
 
 | Book chapter | Files |
 |---|---|
-| Chapter 6 — Giving Your Model Tools | `00_celsius_tool_minimal.py`, `weather_tools.py`, `00a`–`00g` (`00a_weather_first_look.py` … `00g_tool_errors.py`) |
+| Chapter 6 — Giving Your Model Tools | `00_celsius_tool_minimal.py`, `weather_tools.py`, `00c`–`00g` (`00c_tool_contract.py` … `00g_tool_errors.py`) |
 | Chapter 7 — Agents and the ReAct Loop | `00`–`04` (`04` uses `doc_tools.py`), `06_command_basics.py`, `07_agent_call_limits.py` |
 | Chapter 8 — Acting Agents and Multi-Agent Handoffs | `08-notify-agent/`, `09`–`13` (`trip_tools.py`, `trip_data.json`) |
 
 **Example files:**
 - [`00_celsius_tool_minimal.py`](00_celsius_tool_minimal.py) — **the smallest complete tool call**: one Celsius-to-Fahrenheit tool; the model asks, our code runs it, the model answers (book Chapter 6, Listing 6.1)
 - [`weather_tools.py`](weather_tools.py) — the weather assistant's two tools, `get_weather` (live weather from Open-Meteo, no key) and `get_local_time` (book Chapter 6, Listing 6.2)
-- [`00a_weather_first_look.py`](00a_weather_first_look.py) — **the first tool example**: both tools bound, four questions asked, the raw `tool_calls` printed, and nothing run (Chapter 6, §6.1)
 - [`00c_tool_contract.py`](00c_tool_contract.py) — **no API key**: prints the JSON contract the model sees for `get_weather` (Chapter 6, §6.2)
 - [`00d_round_trip_by_hand.py`](00d_round_trip_by_hand.py) — one tool round trip done by hand: propose, execute, return (Chapter 6, §6.3)
 - [`00e_one_round_graph.py`](00e_one_round_graph.py) — `ToolNode` + `tools_condition`, one round of tools, the Tokyo question (Chapter 6, §6.4)

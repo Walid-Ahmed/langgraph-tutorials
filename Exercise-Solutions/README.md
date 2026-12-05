@@ -79,6 +79,7 @@ OPENAI_API_KEY=your_key_here
 ### 6. Agents
 | File | Exercise |
 |------|----------|
+| `6-agents/ex6_1_four_questions.py` | 6.1: four questions to the weather tools, `tool_calls` printed, nothing run |
 | `6-agents/ex6_2_temperature_tool.py` | 6.2: add a celsius_to_fahrenheit tool to the weather assistant |
 | `6-agents/ex6_3_break_the_schema.py` | 6.3: a bad `units` value, called directly vs through a ToolNode |
 | `6-agents/ex6_4_raise_instead_of_return.py` | 6.4: a tool that raises instead of returning stops the run |

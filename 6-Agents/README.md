@@ -4,7 +4,7 @@
 
 | Book chapter | Files |
 |---|---|
-| Chapter 6 — Giving Your Model Tools: A Weather Assistant | `00_celsius_tool_minimal.py`, `weather_tools.py`, `00a`–`00g` (`00a_weather_first_look.py` … `00g_tool_errors.py`) |
+| Chapter 6 — Giving Your Model Tools | `00_celsius_tool_minimal.py`, `weather_tools.py`, `00a`–`00g` (`00a_weather_first_look.py` … `00g_tool_errors.py`) |
 | Chapter 7 — Agents and the ReAct Loop | `00`–`04` (`04` uses `doc_tools.py`), `06_command_basics.py`, `07_agent_call_limits.py` |
 | Chapter 8 — Acting Agents and Multi-Agent Handoffs | `08-notify-agent/`, `09`–`13` (`trip_tools.py`, `trip_data.json`) |
 

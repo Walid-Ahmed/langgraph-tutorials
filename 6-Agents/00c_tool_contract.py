@@ -10,4 +10,4 @@ from langchain_core.utils.function_calling import convert_to_openai_tool
 from weather_tools import get_weather
 
 contract = convert_to_openai_tool(get_weather)
-print(json.dumps(contract, indent=2))
+print(json.dumps(contract, indent=2, ensure_ascii=False))   # keep ° readable

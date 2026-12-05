@@ -274,7 +274,7 @@ Structured output is the use you'll meet most, but the same classes plug into th
 
 | Where | What the model describes | What happens on bad data | Section |
 |---|---|---|---|
-| A tool's `args_schema` | The arguments the model may send to a tool | The bad call is returned to the model as an error, so it can try again | §6.2–6.3, §6.7 |
+| A tool's `args_schema` | The arguments the model may send to a tool | The bad call is returned to the model as an error, so it can try again | §6.2, §6.6 |
 | A FastAPI request or response | The JSON a browser sends, or gets back | FastAPI answers `422` before your code runs | §16.8, Appendix E |
 | A graph's state | The fields every node reads | `invoke` raises before the first node runs | §2.2 |
 

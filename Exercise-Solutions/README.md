@@ -79,7 +79,10 @@ OPENAI_API_KEY=your_key_here
 ### 6. Agents
 | File | Exercise |
 |------|----------|
-| `6-agents/ex1_word_count_tool.py` | Add a word_count tool |
+| `6-agents/ex6_2_temperature_tool.py` | 6.2: add a celsius_to_fahrenheit tool to the weather assistant |
+| `6-agents/ex6_3_break_the_schema.py` | 6.3: a bad `units` value, called directly vs through a ToolNode |
+| `6-agents/ex6_4_raise_instead_of_return.py` | 6.4: a tool that raises instead of returning stops the run |
+| `6-agents/ex6_5_weather_and_picture.py` | 6.5: weather plus a picture in one round (why Chapter 7 needs a loop) |
 | `6-agents/ex2_iteration_cap.py` | Cap the agent loop at 5 iterations |
 | `6-agents/ex3_conversation_memory.py` | Multi-turn agent with carry-over history |
 | `6-agents/ex4_give_up_node.py` | 7.2: route the capped case to a node that writes a real reply |
@@ -311,14 +314,14 @@ flowchart TD
 
 ### 6. Agents
 
-`6-agents/ex1_word_count_tool.py`
+`6-agents/ex6_2_temperature_tool.py` and `6-agents/ex6_5_weather_and_picture.py` (one round of tools)
 
 ```mermaid
 flowchart TD
     START([START]) --> LLM["llm"]
     LLM --> ROUTER{"tool calls?"}
-    ROUTER -->|yes| TOOLS["tools"] --> LLM
-    ROUTER -->|no| END([END])
+    ROUTER -->|yes| TOOLS["tools"] --> ANSWER["answer"] --> END([END])
+    ROUTER -->|no| END
 ```
 
 `6-agents/ex2_iteration_cap.py`

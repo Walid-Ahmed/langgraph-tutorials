@@ -58,7 +58,7 @@ The folder numbers follow the order the tutorials were written, not the book's c
 | 12 | `9-LTM_chat/` |
 | 13 | `10-observability/` |
 | 14 | `9-Agentic-RAG/` and `12-Evaluation/` |
-| 15 | `11-Guardrials/` |
+| 15 | `11-Guardrails/` |
 | 16 | `13-Agent-Server/` |
 | Appendices A, C, D, E | `Appendix-Code/` |
 | Appendix F | `13-Postgres-Setup/` |

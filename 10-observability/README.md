@@ -238,4 +238,4 @@ Then open [smith.langchain.com](https://smith.langchain.com), select project `10
 
 ## Next Step
 
-[Tutorial 11 — Guardrails](../11-Guardrials/guardrails_langchain_middleware.ipynb): once you can *see* what the model did, constrain what it is allowed to do — PII filters, human-in-the-loop, and other LangChain middleware on `create_agent`.
+[Tutorial 11 — Guardrails](../11-Guardrails/guardrails_langchain_middleware.ipynb): once you can *see* what the model did, constrain what it is allowed to do — PII filters, human-in-the-loop, and other LangChain middleware on `create_agent`.

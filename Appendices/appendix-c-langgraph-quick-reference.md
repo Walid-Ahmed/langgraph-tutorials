@@ -127,7 +127,7 @@ Each list covers one area of the API: what you write, what it does, and in brack
 - `return [Send("worker", {"piece": p}) for p in pieces]` — From a router: starts one `worker` run per item, each with its own input. *(§5.5)*
 - `return Command(goto="next", update={...})` — From a node: updates state *and* picks the next node in one return. *(§7.4, §8.2)*
 - `builder.add_node("team", subgraph)` — A compiled graph used as a node of a bigger one. *(§8.3)*
-- `add_node(..., retry_policy=RetryPolicy(max_attempts=3))` — Re-runs a node that raised, for flaky network calls. *(§6.7)*
+- `add_node(..., retry_policy=RetryPolicy(max_attempts=3))` — Re-runs a node that raised, for flaky network calls. *(§6.6)*
 
 ### Models and messages
 
@@ -141,9 +141,9 @@ Each list covers one area of the API: what you write, what it does, and in brack
 
 - `@tool` on a function with a docstring and type hints — Makes a tool. The docstring and hints become the description the model reads. *(§6.2)*
 - `llm.bind_tools(tools)` — Lets the model *propose* calls. It never runs them. *(§6.1)*
-- `ToolNode(tools)` — A node that runs the proposed calls and returns `ToolMessage`s. *(§6.5)*
-- `tools_condition` — A ready-made router: to `"tools"` if the last message has tool calls, else to `END`. *(§6.5)*
-- `@tool(response_format="content_and_artifact")` — Returns text for the model plus data for your code. *(§6.8)*
+- `ToolNode(tools)` — A node that runs the proposed calls and returns `ToolMessage`s. *(§6.4)*
+- `tools_condition` — A ready-made router: to `"tools"` if the last message has tool calls, else to `END`. *(§6.4)*
+- `@tool(response_format="content_and_artifact")` — Returns text for the model plus data for your code. *(§7.5)*
 - `create_agent(model, tools, system_prompt=...)` — The whole agent loop, prebuilt. *(§7.4)*
 - `create_agent(..., middleware=[...])` — Hooks that run before and after model and tool calls. *(§7.6, §15.3)*
 - `ToolCallLimitMiddleware`, `ModelCallLimitMiddleware` — Stop an agent after a number of calls. *(§7.6)*

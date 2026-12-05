@@ -617,82 +617,99 @@ As for the misspelled run: only the round cap would have saved it. The typo made
 
 ---
 
-## B.6 Chapter 6 — Tools
+## B.6 Chapter 6 — Giving Your Model Tools
 
-*Repository folder: `Exercise-Solutions/6-agents/` (Chapters 6–8 share the tutorial folder `6-Agents/`).*
+*Repository folder: `Exercise-Solutions/6-agents/` (Chapters 6–8 share the tutorial folder `6-Agents/`). Exercises 6.2–6.5 have a runnable solution there; 6.1 is a small edit to `weather_tools.py`.*
 
 ### Exercise 6.1 — Read the contract cold
 
-```python
-from langchain_core.utils.function_calling import convert_to_openai_tool
-import json
-print(json.dumps(convert_to_openai_tool(search_docs), indent=2))
+*(book-only)* With the `description=` of `units` deleted, Listing 6.3 prints this for `units`:
+
+```text
+"units": {"default": "metric", "enum": ["metric", "imperial"], "type": "string"}
 ```
 
-The printout is everything the model knows about the tool: its name, the docstring as `description`, and a JSON schema of the arguments. After deleting the "Do NOT use it for general knowledge" sentence, ask "What is the capital of Canada?" several times. Models vary, but you will typically see `search_docs` called for a question the handbook cannot answer. **The docstring is not documentation for humans; it is the prompt that decides when the tool is used.** One sentence of scope moves real behavior.
+The two legal words and the default are still there, because they come from `Literal` and `default=`, not from the description. What's gone is the advice: which word means °C, which means °F, and "use imperial only if the user asks." Run Listing 6.2 a few times and compare. A model can often guess that "imperial" means Fahrenheit, but now it's guessing, and nothing tells it to leave `units` alone when the user didn't ask. **The description is the only place the model learns *when* to use a value.** Put the line back afterwards.
 
-### Exercise 6.2 — A second tool
+### Exercise 6.2 — A third tool
 
-**Listing B.16** — *A second tool, chosen by its description. (Repo: `Exercise-Solutions/6-agents/ex1_word_count_tool.py`.)*
+**Listing B.16** — *A third tool, chosen by its description. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_2_temperature_tool.py`.)*
 ```python
 @tool
-def word_count(text: str) -> int:
-    """Count the words in a piece of text. Use this whenever the user asks how
-    many words something contains; never estimate a count yourself."""
-    return len(text.split())
+def celsius_to_fahrenheit(celsius: float) -> float:
+    """Convert a temperature from Celsius to Fahrenheit, e.g. 14 -> 57.2.
+
+    Use it whenever the user gives a temperature in Celsius and wants Fahrenheit.
+    """
+    return round(celsius * 9 / 5 + 32, 1)
 
 
-llm_with_tools = llm.bind_tools([search_docs, word_count])
+tools = [get_weather, get_local_time, celsius_to_fahrenheit]
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+llm_with_tools = llm.bind_tools(tools)
 ```
 
-**Output** (message list, abridged):
+The rest of the file is Listing 6.5's one-round graph, asked one question.
+
+```bash
+python "Exercise-Solutions/6-agents/ex6_2_temperature_tool.py"
+```
+
+**Output** (a real run; the same in all three of our runs):
 ```text
-AIMessage tool_calls=[word_count(text='the quick brown fox')]
-ToolMessage name=word_count content='4'
-AIMessage content='The phrase has 4 words.'
+human  "My sister says it's 14 °C in Tokyo. What is that in Fahrenheit?"
+ai     ["celsius_to_fahrenheit({'celsius': 14})"]
+tool   '57.2'
+ai     '14 °C is equivalent to 57.2 °F.'
 ```
 
-The model picked `word_count` because its description matched the request, not because of anything in your graph.
+The model picked `celsius_to_fahrenheit` from its docstring and didn't call `get_weather`: the question already gives the temperature, so there's nothing to look up. Nothing in your graph chose the tool.
 
 ### Exercise 6.3 — Break the schema on purpose
 
-*(book-only)*
-
-```python
-search_docs.invoke({"query": "x", "k": 9})
-```
-raises a `ValidationError` (the tool's schema says `k` must be at most 5), because you called the tool directly: you are the caller, so you get the exception.
-
-```python
-bad = AIMessage("", tool_calls=[{"name": "search_docs", "args": {"query": "x", "k": 9},
-                                 "id": "call_1"}])
-tool_input = {"messages": [bad]}
-tool_result = ToolNode([search_docs]).invoke(tool_input)
-print(tool_result["messages"][0])
-```
-returns a `ToolMessage` with `status='error'` whose content describes the validation failure. `ToolNode` catches the error and turns it into a message *because the caller is the model*: an exception would end the run, while a message lets the model read what went wrong and retry with a legal argument on the next lap: Chapter 7's loop.
-
-### Exercise 6.4 — Use the artifact
-
-*(book-only)*
-
-```python
-initial_state = {"messages": [HumanMessage("How do I claim my home office allowance?")]}
-result = graph.invoke(initial_state)
-sources = [chunk for m in result["messages"]
-           if isinstance(m, ToolMessage) and m.artifact
-           for chunk in m.artifact]
-print(result["messages"][-1].content)
-print("\nSources:")
-for source in sources:                # each artifact entry is a dict (doc_tools.py)
-    print(f"  [Chunk {source['chunk']}] {source['source']}: {source['preview']}…")
+```bash
+python "Exercise-Solutions/6-agents/ex6_3_break_the_schema.py"
 ```
 
-Compare the `[Chunk N]` labels in the answer with the list. Answers usually cite a subset: sometimes a chunk they did not use, occasionally one that was never retrieved. Turning that comparison into a pass/fail check ("every cited chunk is in the artifact") is your first automated evaluation, and Chapter 14 builds on exactly that idea.
+**Output:**
+```text
+1. Calling the tool yourself:
+   ValidationError: Input should be 'metric' or 'imperial' [type=literal_error, input_value='kelvin', input_type=str]
+2. Calling it through a ToolNode, as the model would:
+   ToolMessage status='error'
+   content="Error invoking tool 'get_weather' with kwargs {'city': 'Oslo', 'units': 'kelvin'} with error:\n units: Input should be 'metric' or 'imperial'\n Please fix the error and try again."
+```
 
-### Exercise 6.5 — Where one round is not enough
+When you call the tool yourself, you're the caller, so you get the exception. When a `ToolNode` calls it for the model, it turns the error into a message *because the caller is the model*: an exception would end the run, while a message lets the model read what went wrong and try again with a legal value on the next lap, which is Chapter 7's loop.
 
-Usually, no. In our run the model made two searches in one round, `'yearly allowance benefits'` and `'how to claim benefits'`, and answered that the wellbeing allowance (600 USD) is the highest. That is wrong: the learning budget is 1,500 USD a year, but its chunk never came back from either search, and the model added that the handbook does not say how to claim. The trouble is that the second half depends on the *answer* to the first: the model cannot search for how to claim the learning budget until it knows the learning budget is the biggest one. The single-round graph has no way back from `tools` to the model, so it answers with whatever the first searches returned. What it needs is an edge from `tools` back to the model, which is Chapter 7's opening move.
+### Exercise 6.4 — Raise instead of return
+
+```bash
+python "Exercise-Solutions/6-agents/ex6_4_raise_instead_of_return.py"
+```
+
+**Output:**
+```text
+The run stopped with ValueError: unknown city
+```
+
+The run stops. `ToolNode` turns only bad-argument errors into messages and re-raises everything else, so a `ValueError` from inside the tool ends the run, and the model never hears about it. "There's no such city" is a perfectly good answer to a reasonable question, which is why `weather_tools.py` *returns* it as a sentence. Keep exceptions for things that really went wrong.
+
+### Exercise 6.5 — Where one round isn't enough
+
+```bash
+python "Exercise-Solutions/6-agents/ex6_5_weather_and_picture.py"
+```
+
+**Output** (a real run; the last answer is shortened, and its wording changed between runs):
+```text
+human  "What's the weather in Toronto right now? Also draw me a picture of it."
+ai     ["get_weather({'city': 'Toronto'})"]
+tool   'Toronto: clear sky, 9.3°C, humidity 87%, wind 21.7 km/h'
+ai     "The current weather in Toronto is clear skies with a temperature of 9.3°C. … As for a picture, I can't draw images directly, but I can describe a scene for you! …"
+```
+
+In all three of our runs the model asked only for `get_weather`. It couldn't ask for `draw_city` yet, because `draw_city` needs the weather, and the model hadn't seen any. Then the round was over: the `answer` node has no tools bound, so the model apologized and described a picture in words. To draw from the real reading, the graph needs a way back from `tools` to the model with tools still bound, so the model can read the weather and *then* ask for the picture. That one edge is Chapter 7.
 
 ---
 
@@ -851,7 +868,7 @@ builder.add_edge("writer", "reviewer")                      # was: writer -> END
 # no edge out of reviewer: its Command decides
 ```
 
-The analyst → writer handoff stays a fixed edge; the writer ⇄ reviewer handoff is decided by an agent, so it is a `Command`. The `revisions` counter is the same guarantee as Listing 7.7. And the pattern you rebuilt is Chapter 5's **evaluator–optimizer**, with an agent as the generator and another agent as the evaluator.
+The analyst → writer handoff stays a fixed edge; the writer ⇄ reviewer handoff is decided by an agent, so it is a `Command`. The `revisions` counter is the same guarantee as Listing 7.8. And the pattern you rebuilt is Chapter 5's **evaluator–optimizer**, with an agent as the generator and another agent as the evaluator.
 
 ### Exercise 8.3 — Two agents, one box
 

@@ -1,4 +1,4 @@
-# ex2_iteration_cap.py: an agent loop with an iteration cap in state (Chapter 7, Listing 7.7).
+# ex2_iteration_cap.py: an agent loop with an iteration cap in state (Chapter 7, Listing 7.8).
 # The tool always asks for more, so only the counter in should_use_tools ends the run.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "Exercise-Solutions/6-agents/ex2_iteration_cap.py"
@@ -28,7 +28,7 @@ llm = ChatOpenAI(model="gpt-4o", temperature=0)
 llm_with_tools = llm.bind_tools(tools)
 
 
-class AgentState(TypedDict):                      # Listing 7.6's state plus one counter
+class AgentState(TypedDict):                      # Listing 7.7's state plus one counter
     messages: Annotated[list, add_messages]
     iteration_count: int
 

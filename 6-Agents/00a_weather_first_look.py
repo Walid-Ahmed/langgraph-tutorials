@@ -1,4 +1,4 @@
-# 00a_weather_first_look.py: tools bound and asked, never run (Chapter 6, Listing 6.2).
+# 00a_weather_first_look.py: tools bound and asked, never run (Chapter 6, Listing 6.3).
 # The weather assistant's model replies with tool_calls, and nothing executes them.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "6-Agents/00a_weather_first_look.py"

@@ -1,4 +1,4 @@
-# weather_tools.py: the weather assistant's two tools (Chapter 6, Listing 6.1).
+# weather_tools.py: the weather assistant's two tools (Chapter 6, Listing 6.2).
 # get_weather reads live weather from Open-Meteo (free, no key); get_local_time uses Python's time zones.
 # Not run directly; the Chapter 6 examples import these tools. Needs internet access.
 
@@ -20,7 +20,7 @@ SKY = {0: "clear sky", 1: "mainly clear", 2: "partly cloudy", 3: "overcast",
        75: "heavy snow", 80: "rain showers", 81: "rain showers", 82: "heavy rain showers",
        95: "thunderstorm"}
 
-# Set failures_left above 0 to make the service "fail" that many times (Listing 6.7's retry demo).
+# Set failures_left above 0 to make the service "fail" that many times (Listing 6.8's retry demo).
 SIMULATE_OUTAGE = {"failures_left": 0}
 
 

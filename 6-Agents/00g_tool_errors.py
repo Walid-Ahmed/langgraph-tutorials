@@ -23,7 +23,7 @@ graph = builder.compile()
 calls = [   # three tool calls a model might send, written by hand
     ("1. Bad argument", {"name": "get_weather", "args": {"city": "Oslo", "units": "kelvin"}}),
     ("2. Service outage", {"name": "get_weather", "args": {"city": "Oslo"}}),
-    ("3. Unknown city", {"name": "get_weather", "args": {"city": "Atlantis"}}),
+    ("3. Unknown city", {"name": "get_weather", "args": {"city": "Hogwarts"}}),
 ]
 
 for title, call in calls:

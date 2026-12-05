@@ -1,4 +1,4 @@
-# 00e_one_round_graph.py: one round of tools in a graph (Chapter 6, Listing 6.6).
+# 00e_one_round_graph.py: one round of tools in a graph (Chapter 6, Listing 6.5).
 # ToolNode runs whatever the model asks for; tools_condition skips it when no tool is needed.
 # Needs OPENAI_API_KEY in .env and internet access. Run from the repository root:
 #   python "6-Agents/00e_one_round_graph.py"

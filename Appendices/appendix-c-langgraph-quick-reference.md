@@ -139,7 +139,7 @@ Each list covers one area of the API: what you write, what it does, and in brack
 
 ### Tools and agents
 
-- `@tool` on a function with a docstring and type hints — Makes a tool. The docstring and hints become the description the model reads. *(§6.2)*
+- `@tool` on a function with a docstring and type hints — Makes a tool. The docstring and hints become the description the model reads. *(§6.1)*
 - `llm.bind_tools(tools)` — Lets the model *propose* calls. It never runs them. *(§6.1)*
 - `ToolNode(tools)` — A node that runs the proposed calls and returns `ToolMessage`s. *(§6.4)*
 - `tools_condition` — A ready-made router: to `"tools"` if the last message has tool calls, else to `END`. *(§6.4)*

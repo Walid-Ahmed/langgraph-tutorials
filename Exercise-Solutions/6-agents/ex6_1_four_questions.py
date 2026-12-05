@@ -1,12 +1,22 @@
-# 00a_weather_first_look.py: tools bound and asked, never run (Chapter 6, Listing 6.3).
-# The weather assistant's model replies with tool_calls, and nothing executes them.
-# Needs OPENAI_API_KEY in .env. Run from the repository root:
-#   python "6-Agents/00a_weather_first_look.py"
+# Run from the repository root:
+#   python "Exercise-Solutions/6-agents/ex6_1_four_questions.py"
+#
+# Exercise 6.1 — Four questions, no tools run (Appendix B)
+#
+# What it shows: with tools bound, the model replies with tool_calls and nothing
+# executes them. It picks tools from their descriptions, asks for two at once
+# when the jobs are independent, sends units='imperial' only when asked, and
+# answers in plain text when no tool fits. Needs OPENAI_API_KEY in the
+# repository-root .env file and no internet for the tools (none of them run).
+
+import sys
+from pathlib import Path
 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 
-from weather_tools import get_local_time, get_weather
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "6-Agents"))
+from weather_tools import get_local_time, get_weather  # noqa: E402
 
 load_dotenv()
 

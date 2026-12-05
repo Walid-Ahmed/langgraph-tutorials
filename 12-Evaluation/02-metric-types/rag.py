@@ -22,11 +22,15 @@ SEARCHES = {  # name: (retrieved in rank order, relevant)
 
 # Precision@k: the share of the top k results that are relevant.
 def precision_at_k(retrieved: list[str], relevant: list[str], k: int) -> float:
+    if k <= 0:  # no results looked at, so nothing to score
+        return 0.0
     return sum(doc in relevant for doc in retrieved[:k]) / k
 
 
 # Recall@k: the share of the relevant documents that appear in the top k.
 def recall_at_k(retrieved: list[str], relevant: list[str], k: int) -> float:
+    if not relevant:  # no relevant documents to find, so nothing to score
+        return 0.0
     return sum(doc in retrieved[:k] for doc in relevant) / len(relevant)
 
 

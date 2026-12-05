@@ -1,5 +1,5 @@
 # 04_rag_as_tool.py: an agent that decides when to search the docs (Chapter 7, section 7.5).
-# Chapter 6's search_docs tool in a ToolNode loop with a RetryPolicy; four questions, four different paths.
+# The search_docs tool (doc_tools.py) in a ToolNode loop with a RetryPolicy; four questions, four different paths.
 # Needs OPENAI_API_KEY in .env (chat model and embeddings). Run from the repository root:
 #   python "6-Agents/04_rag_as_tool.py"
 
@@ -17,19 +17,17 @@ from langgraph.types import RetryPolicy
 from typing_extensions import TypedDict
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DOCS_DIR = REPO_ROOT / "5-Workflows" / "data"
 sys.path.append(str(REPO_ROOT))
 sys.path.append(str(Path(__file__).resolve().parent))
-from rag_index import build_vectorstore  # noqa: E402
 from util import plot_graph  # noqa: E402
 
-from doc_tools import SIMULATE_OUTAGE, make_search_tool  # noqa: E402  (the Chapter 6 tool)
+from doc_tools import SIMULATE_OUTAGE, search_docs  # noqa: E402  (builds the index on import)
 
 load_dotenv()
 
 
 class AgentState(TypedDict):
-    messages: Annotated[list, add_messages]      # the history only; Listing 7.7 adds a counter
+    messages: Annotated[list, add_messages]      # the history only; Listing 7.8 adds a counter
 
 
 SYSTEM_PROMPT = (
@@ -41,8 +39,7 @@ SYSTEM_PROMPT = (
 )
 
 
-def build_agent(vectorstore, llm=None):
-    search_docs = make_search_tool(vectorstore)
+def build_agent(llm=None):
     tools = [search_docs]
 
     llm = llm or ChatOpenAI(model="gpt-4o-mini", temperature=0)
@@ -90,9 +87,7 @@ def summarize_run(messages: list) -> None:
 
 
 def main() -> None:
-    print(f"Building FAISS index from {DOCS_DIR} ...")
-    vectorstore = build_vectorstore(DOCS_DIR)  # once, before any question
-    agent = build_agent(vectorstore)
+    agent = build_agent()
     run_config = {"recursion_limit": 10}       # a hard cap on laps (section 7.6)
 
     graph_image_path = Path(__file__).resolve().parent / "diagrams" / "04_rag_as_tool.png"

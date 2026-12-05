@@ -15,6 +15,7 @@
 - [`00c_tool_contract.py`](00c_tool_contract.py) — **no API key**: prints the JSON contract the model sees for `get_weather` (Chapter 6, §6.2)
 - [`00d_round_trip_by_hand.py`](00d_round_trip_by_hand.py) — one tool round trip done by hand: propose, execute, return (Chapter 6, §6.3)
 - [`00e_one_round_graph.py`](00e_one_round_graph.py) — `ToolNode` + `tools_condition`, one round of tools, the Tokyo question (Chapter 6, §6.4)
+- [`00e1_add_then_subtract.py`](00e1_add_then_subtract.py) — "add 3 and 4, then subtract 2": why dependent steps want `parallel_tool_calls=False` (Chapter 6, §6.5)
 - [`00f_tool_call_ids.py`](00f_tool_call_ids.py) — parallel tool calls on and off, results paired by `tool_call_id` (Chapter 6, §6.5)
 - [`00g_tool_errors.py`](00g_tool_errors.py) — **no API key**: a bad argument, a simulated outage with `RetryPolicy`, and an unknown city (Chapter 6, §6.6)
 - [`00_tool_calling_agent_simple.py`](00_tool_calling_agent_simple.py) — the agent loop built by hand (start here)

@@ -1,7 +1,7 @@
-# 00e1_add_then_multiply.py: when parallel tool calls help and when they don't (Chapter 6, Listing 6.7).
-# "Add 3 and 4, then multiply the result by 2": the second step needs the first one's answer.
+# 00e1_add_then_subtract.py: when parallel tool calls help and when they don't (Chapter 6, Listing 6.7).
+# "Add 3 and 4, then subtract 2 from the result": the second step needs the first one's answer.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
-#   python "6-Agents/00e1_add_then_multiply.py"
+#   python "6-Agents/00e1_add_then_subtract.py"
 
 from dotenv import load_dotenv
 from langchain_core.tools import tool
@@ -30,7 +30,7 @@ def multiply(a: int, b: int) -> int:
 
 tools = [add, subtract, multiply]
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-question = "Add 3 and 4, then multiply the result by 2."
+question = "Add 3 and 4, then subtract 2 from the result."
 
 for parallel in [True, False]:
     llm_with_tools = llm.bind_tools(tools, parallel_tool_calls=parallel)

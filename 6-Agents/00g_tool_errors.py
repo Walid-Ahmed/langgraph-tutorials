@@ -1,4 +1,4 @@
-# 00g_tool_errors.py: three kinds of tool trouble and who handles each (Chapter 6, Listing 6.7).
+# 00g_tool_errors.py: three kinds of tool trouble and who handles each (Chapter 6, Listing 6.8).
 # A bad argument goes back to the model, a service outage is retried, "city not found" is an answer.
 # No API key needed (the tool calls are written by hand); needs internet access.
 # Run from the repository root:

@@ -1,4 +1,4 @@
-# 00d_round_trip_by_hand.py: one tool round trip, done by hand (Chapter 6, Listing 6.4).
+# 00d_round_trip_by_hand.py: one tool round trip, done by hand (Chapter 6, Listing 6.5).
 # The model asks for get_weather, our code runs it, the result goes back, and the model answers.
 # Needs OPENAI_API_KEY in .env and internet access. Run from the repository root:
 #   python "6-Agents/00d_round_trip_by_hand.py"

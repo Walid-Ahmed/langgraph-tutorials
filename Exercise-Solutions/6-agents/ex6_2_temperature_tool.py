@@ -3,7 +3,7 @@
 #
 # Exercise 6.2 — A second kind of tool (Appendix B)
 #
-# What it shows: the model chooses a tool by its description. Listing 6.5's
+# What it shows: the model chooses a tool by its description. Listing 6.6's
 # one-round graph gets a third tool, celsius_to_fahrenheit, which needs no
 # internet. Given a temperature in the question, the model converts it with
 # the new tool instead of looking up the weather or doing the sum itself.

@@ -623,13 +623,13 @@ As for the misspelled run: only the round cap would have saved it. The typo made
 
 ### Exercise 6.1 — Read the contract cold
 
-*(book-only)* With the `description=` of `units` deleted, Listing 6.3 prints this for `units`:
+*(book-only)* With the `description=` of `units` deleted, Listing 6.4 prints this for `units`:
 
 ```text
 "units": {"default": "metric", "enum": ["metric", "imperial"], "type": "string"}
 ```
 
-The two legal words and the default are still there, because they come from `Literal` and `default=`, not from the description. What's gone is the advice: which word means °C, which means °F, and "use imperial only if the user asks." Run Listing 6.2 a few times and compare. A model can often guess that "imperial" means Fahrenheit, but now it's guessing, and nothing tells it to leave `units` alone when the user didn't ask. **The description is the only place the model learns *when* to use a value.** Put the line back afterwards.
+The two legal words and the default are still there, because they come from `Literal` and `default=`, not from the description. What's gone is the advice: which word means °C, which means °F, and "use imperial only if the user asks." Run Listing 6.3 a few times and compare. A model can often guess that "imperial" means Fahrenheit, but now it's guessing, and nothing tells it to leave `units` alone when the user didn't ask. **The description is the only place the model learns *when* to use a value.** Put the line back afterwards.
 
 ### Exercise 6.2 — A third tool
 
@@ -649,7 +649,7 @@ llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 llm_with_tools = llm.bind_tools(tools)
 ```
 
-The rest of the file is Listing 6.5's one-round graph, asked one question.
+The rest of the file is Listing 6.6's one-round graph, asked one question.
 
 ```bash
 python "Exercise-Solutions/6-agents/ex6_2_temperature_tool.py"

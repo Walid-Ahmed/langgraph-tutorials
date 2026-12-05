@@ -51,6 +51,8 @@ def target(inputs: dict) -> dict:
 
 # The scorer: the share of the expected keywords found in the answer, and which are missing.
 def keyword_coverage(answer: str, expected_keywords: list[str]) -> tuple[float, list[str]]:
+    if not expected_keywords:  # nothing required, so nothing is missing
+        return 1.0, []
     missing = [k for k in expected_keywords if k.lower() not in answer.lower()]
     return 1 - len(missing) / len(expected_keywords), missing
 

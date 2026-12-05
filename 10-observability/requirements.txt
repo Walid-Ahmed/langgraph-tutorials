@@ -17,11 +17,11 @@ python-dotenv==1.2.2
 faiss-cpu==1.14.3
 
 # agentic flows
-langgraph==1.2.8
+langgraph==1.2.6
 langgraph-cli[inmem]==0.4.30
 
 # ui
-streamlit==1.59.0
+streamlit==1.66.1
 
 openai==2.44.0
 

@@ -84,6 +84,7 @@ OPENAI_API_KEY=your_key_here
 | `6-agents/ex6_3_break_the_schema.py` | 6.3: a bad `units` value, called directly vs through a ToolNode |
 | `6-agents/ex6_4_raise_instead_of_return.py` | 6.4: a tool that raises instead of returning stops the run |
 | `6-agents/ex6_5_weather_and_picture.py` | 6.5: weather plus a picture in one round (why Chapter 7 needs a loop) |
+| `6-agents/ex6_6_add_then_subtract.py` | 6.6: parallel calls on and off for a two-step sum (why dependent steps want `parallel_tool_calls=False`) |
 | `6-agents/ex2_iteration_cap.py` | Cap the agent loop at 5 iterations |
 | `6-agents/ex3_conversation_memory.py` | Multi-turn agent with carry-over history |
 | `6-agents/ex4_give_up_node.py` | 7.2: route the capped case to a node that writes a real reply |

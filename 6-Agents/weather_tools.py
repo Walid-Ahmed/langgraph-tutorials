@@ -20,7 +20,7 @@ SKY = {0: "clear sky", 1: "mainly clear", 2: "partly cloudy", 3: "overcast",
        75: "heavy snow", 80: "rain showers", 81: "rain showers", 82: "heavy rain showers",
        95: "thunderstorm"}
 
-# Set failures_left above 0 to make the service "fail" that many times (Listing 6.8's retry demo).
+# Set failures_left above 0 to make the service "fail" that many times (Listing 6.7's retry demo).
 SIMULATE_OUTAGE = {"failures_left": 0}
 
 

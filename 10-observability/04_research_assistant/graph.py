@@ -1,4 +1,4 @@
-# graph.py: the five-node Research Assistant, a straight line with no tracing code (Chapter 13, Listing 13.10).
+# graph.py: the five-node Research Assistant, a straight line with no tracing code (Chapter 13, Listing 13.11).
 # START -> planner -> document_reader -> web_enricher -> synthesizer -> report_writer -> END.
 # Needs OPENAI_API_KEY and SERPER_API_KEY in the environment before import. Not run directly. From 10-observability/:
 #   python 04_research_assistant/run_traced.py

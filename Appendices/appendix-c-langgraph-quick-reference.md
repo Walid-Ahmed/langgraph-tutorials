@@ -125,15 +125,15 @@ Each list covers one area of the API: what you write, what it does, and in brack
 - `graph.invoke(state, {"recursion_limit": 50})` — Caps the number of steps; past it, `GraphRecursionError` is raised. The default is 10,007, so set a small one on any loop. *(§4.4)*
 - Two edges out of one node — Both targets run in the same step (parallel). Fields both write need a reducer, or you get `InvalidUpdateError`. *(§5.4)*
 - `return [Send("worker", {"piece": p}) for p in pieces]` — From a router: starts one `worker` run per item, each with its own input. *(§5.5)*
-- `return Command(goto="next", update={...})` — From a node: updates state *and* picks the next node in one return. *(§4.2, §8.2)*
-- `builder.add_node("team", subgraph)` — A compiled graph used as a node of a bigger one. *(§8.3)*
+- `return Command(goto="next", update={...})` — From a node: updates state *and* picks the next node in one return. *(§4.2, §8.3)*
+- `builder.add_node("team", subgraph)` — A compiled graph used as a node of a bigger one. *(§8.4)*
 - `add_node(..., retry_policy=RetryPolicy(max_attempts=3))` — Re-runs a node that raised, for flaky network calls. *(§6.6)*
 
 ### Models and messages
 
 - `HumanMessage`, `AIMessage`, `SystemMessage`, `ToolMessage` — The four message types: the user, the model, the system prompt, a tool's result. *(§3.4)*
 - `llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)` — A chat model. Reads `OPENAI_API_KEY` from the environment. *(§3.6)*
-- `init_chat_model("openai:gpt-4o-mini")` — The same, with the provider named in a string. *(§8.4)*
+- `init_chat_model("openai:gpt-4o-mini")` — The same, with the provider named in a string. *(§8.5)*
 - `llm.invoke(messages)` — Sends the whole list, returns one `AIMessage`. *(§3.6)*
 - `llm.with_structured_output(MyModel)` — The reply comes back as a checked `MyModel` object, not text. *(§5.3, Appendix D)*
 

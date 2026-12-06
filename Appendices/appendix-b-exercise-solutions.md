@@ -1151,9 +1151,9 @@ AI:     (one recommendation)
 
 In our run with `gpt-4o-mini`, the Montreal question called both subagents and the Ottawa hotel question called only `ask_budget_agent`. That's the gain over Listing 8.7: the graph ran both agents every time, and the main agent calls only what the question needs.
 
-The main agent's `messages` hold its own two tool calls and two `ToolMessage`s, each carrying a subagent's final answer. `get_weekend_forecast`, `get_train_price` and the rest are not there: they happened inside the subagents' own `messages`. It's the same boundary as Figure 8.3, crossed inside a tool instead of a node, and it keeps the main agent's context short.
+The main agent's `messages` hold its own two tool calls and two `ToolMessage`s, each carrying a subagent's final answer. `get_weekend_forecast`, `get_train_price` and the rest are not there: they happened inside the subagents' own `messages`. It's the same boundary as Figure 8.4, crossed inside a tool instead of a node, and it keeps the main agent's context short.
 
-What you gave up is the guarantee. Nothing forces the main agent to consult both specialists, or either, and the tool docstrings are now what routes the work, so write them as carefully as Chapter 6 asked. You also lost the named state fields: the reports exist only as `ToolMessage`s. When every question needs every specialist, the fixed fork of Listing 8.7 is the more constrained shape, and §8.5 says to prefer it.
+What you gave up is the guarantee. Nothing forces the main agent to consult both specialists, or either, and the tool docstrings are now what routes the work, so write them as carefully as Chapter 6 asked. You also lost the named state fields: the reports exist only as `ToolMessage`s. When every question needs every specialist, the fixed fork of Listing 8.7 is the more constrained shape, and §8.6 says to prefer it.
 
 ---
 

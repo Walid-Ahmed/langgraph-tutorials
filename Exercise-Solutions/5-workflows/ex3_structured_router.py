@@ -1,7 +1,7 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/5-workflows/ex3_structured_router.py"
 #
-# Exercise 5.4 — A structured-output router (Appendix B, Listing B.14)
+# Exercise 5.4 — A structured-output router (Appendix B, Listing B.15)
 #
 # What it shows: classify with a schema, then route on the label.
 # The Literal type makes an out-of-list label impossible, so the router can

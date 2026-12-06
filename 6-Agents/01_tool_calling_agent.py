@@ -1,4 +1,4 @@
-# 01_tool_calling_agent.py: the agent loop from prebuilt parts (Chapter 7, Listing 7.2).
+# 01_tool_calling_agent.py: the agent loop from prebuilt parts (Chapter 7 extra, not printed in the book).
 # ToolNode runs the tools and tools_condition routes; a weather tool, a tip calculator, and web search with a Tavily key.
 # Needs OPENAI_API_KEY in .env (TAVILY_API_KEY optional). Run from the repository root:
 #   python "6-Agents/01_tool_calling_agent.py"

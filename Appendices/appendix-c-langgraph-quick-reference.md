@@ -125,7 +125,7 @@ Each list covers one area of the API: what you write, what it does, and in brack
 - `graph.invoke(state, {"recursion_limit": 50})` — Caps the number of steps; past it, `GraphRecursionError` is raised. The default is 10,007, so set a small one on any loop. *(§4.4)*
 - Two edges out of one node — Both targets run in the same step (parallel). Fields both write need a reducer, or you get `InvalidUpdateError`. *(§5.4)*
 - `return [Send("worker", {"piece": p}) for p in pieces]` — From a router: starts one `worker` run per item, each with its own input. *(§5.5)*
-- `return Command(goto="next", update={...})` — From a node: updates state *and* picks the next node in one return. *(§7.4, §8.2)*
+- `return Command(goto="next", update={...})` — From a node: updates state *and* picks the next node in one return. *(§4.2, §8.2)*
 - `builder.add_node("team", subgraph)` — A compiled graph used as a node of a bigger one. *(§8.3)*
 - `add_node(..., retry_policy=RetryPolicy(max_attempts=3))` — Re-runs a node that raised, for flaky network calls. *(§6.6)*
 

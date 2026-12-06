@@ -1,4 +1,4 @@
-# 09_two_agents_direct.py: two agents connected by a Python variable (Chapter 8, Listing 8.4).
+# 09_two_agents_direct.py: two agents connected by a Python variable (Chapter 8, Exercise 8.6).
 # The analyst runs first; its last message is pasted into the writer's prompt. No outer graph.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "6-Agents/09_two_agents_direct.py"

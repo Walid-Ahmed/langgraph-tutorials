@@ -1,4 +1,4 @@
-# trip_tools.py: the weather tool and the budget tools for the trip agents (Chapter 8, Listing 8.6).
+# trip_tools.py: the weather tool and the budget tools for the trip agents (Chapter 8, Listing 8.5).
 # The forecast is a live call to the free Open-Meteo API; prices come from trip_data.json. TRIP_SAMPLE_WEATHER=1 skips the API.
 # Not run directly; 11_parallel_subgraphs.py imports WEATHER_TOOLS and BUDGET_TOOLS. Run that from the repository root:
 #   python "6-Agents/11_parallel_subgraphs.py"

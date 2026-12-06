@@ -22,6 +22,10 @@ def send_telegram_message(text: str) -> str:
     token, chat_id = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if not token or not chat_id:
         return "Telegram is not configured (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID missing)."
-    response = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
-                             json={"chat_id": chat_id, "text": text}, timeout=10)
+    try:
+        response = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                                 json={"chat_id": chat_id, "text": text}, timeout=10)
+    except requests.RequestException:
+        # The error text holds the URL, and the URL holds the bot token: don't pass it on.
+        return "Telegram could not be reached (network error). Nothing was sent."
     return "Telegram message sent." if response.ok else f"Telegram error {response.status_code}"

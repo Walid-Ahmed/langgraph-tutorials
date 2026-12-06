@@ -1,4 +1,4 @@
-# ex7_show_sources.py: the RAG workflow that records what it retrieved and cites it (Chapter 5, Exercise 5.2; Appendix B, Listing B.12).
+# ex7_show_sources.py: the RAG workflow that records what it retrieved and cites it (Chapter 5, Exercise 5.2; Appendix B, Listing B.13).
 # Same two steps as 5-Workflows/01_rag_retrieve_generate.py, plus a `sources` field and
 # a prompt that says "not enough context" instead of guessing.
 # Needs OPENAI_API_KEY in .env (chat model and embeddings). Run from the repository root:

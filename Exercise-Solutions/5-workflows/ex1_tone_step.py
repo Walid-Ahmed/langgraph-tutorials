@@ -1,7 +1,7 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/5-workflows/ex1_tone_step.py"
 #
-# Exercise 5.1 — Extend a chain (Appendix B, Listing B.11)
+# Exercise 5.1 — Extend a chain (Appendix B, Listing B.12)
 #
 # What it shows: adding a stage to a prompt chain is one new node and one
 # new state field. make_casual runs after improve_content and writes only

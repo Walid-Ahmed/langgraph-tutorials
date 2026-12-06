@@ -17,7 +17,7 @@ store.put(namespace, "learning_goal", {"topic": "LangGraph long-term memory"})
 profile = store.get(namespace, "profile")
 print(profile.value)
 
-# search(namespace): list every memory in the namespace
+# search(namespace): list the namespace (at most 10 items unless you pass limit=)
 for item in store.search(namespace):
     print(f"- {item.key}: {item.value}")
 

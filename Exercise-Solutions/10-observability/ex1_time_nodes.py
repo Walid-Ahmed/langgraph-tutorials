@@ -1,4 +1,4 @@
-# ex1_time_nodes.py: find the slow node without LangSmith, with a timing decorator (Chapter 13, Exercise 13.1; Appendix B, Listing B.23).
+# ex1_time_nodes.py: find the slow node without LangSmith, with a timing decorator (Chapter 13, Exercise 13.1; Appendix B, Listing B.24).
 # Rebuilds the Research Assistant from 10-observability/04_research_assistant/graph.py
 # with every node wrapped in timed(), runs it once, and prints the nodes slowest first.
 # Needs OPENAI_API_KEY and SERPER_API_KEY in .env. Run from 10-observability/, like run_traced.py

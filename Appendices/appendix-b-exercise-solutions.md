@@ -442,13 +442,119 @@ The router is unchanged, which is the design win. Two things should now make you
 
 ---
 
+### Exercise 4.5 — A help desk that routes itself
+
+Two nodes make a choice here, `triage` and `billing`, and each one returns a `Command` that carries its state update and its next node together. The other two desks are ordinary nodes with plain edges to `END`.
+
+**Listing B.11** — *A help desk with no conditional edges. (Repo: `Exercise-Solutions/4-conditional-edges/ex5_command_help_desk.py`.)*
+```python
+# Run from the repository root:
+#   python "Exercise-Solutions/4-conditional-edges/ex5_command_help_desk.py"
+#
+# Exercise 4.5 — A help desk that routes itself (Appendix B, Listing B.11)
+#
+# What it shows: Command from §4.2 on a graph with no conditional edges at all.
+# triage picks a desk and billing hands refunds off to a refunds desk, each by
+# returning Command(update=..., goto=...). LangGraph reads the edges from the
+# Command[Literal[...]] annotations. No API key needed.
+
+from typing import Literal
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command
+from typing_extensions import TypedDict
+
+
+class State(TypedDict):
+    request: str
+    desk: str          # which desk is handling the request now
+    path: list[str]    # every desk that touched it, in order
+    reply: str
+
+
+def triage(state: State) -> Command[Literal["billing", "tech"]]:
+    """Decide where the request goes: update state AND route, in one return."""
+    text = state["request"].lower()
+    # any(...) is True if at least one of the three words appears in the text.
+    desk = "billing" if any(w in text for w in ("invoice", "refund", "charge")) else "tech"
+    return Command(
+        update={"desk": desk, "path": ["triage"]},   # the state update...
+        goto=desk,                                   # ...and the next node
+    )
+
+
+# "__end__" is the string that END stands for; the annotation lists every place billing may go.
+def billing(state: State) -> Command[Literal["refunds", "__end__"]]:
+    """Answer billing questions, or hand refunds off to the refunds desk."""
+    if "refund" in state["request"].lower():
+        return Command(update={"desk": "refunds", "path": state["path"] + ["billing"]},
+                       goto="refunds")                                 # a handoff
+    return Command(update={"path": state["path"] + ["billing"],
+                           "reply": "Billing: we have corrected your invoice."},
+                   goto=END)
+
+
+def refunds(state: State) -> dict:
+    return {"path": state["path"] + ["refunds"], "reply": "Refunds: your refund is on its way."}
+
+
+def tech(state: State) -> dict:
+    return {"path": state["path"] + ["tech"], "reply": "Tech: please update the app and retry."}
+
+
+builder = StateGraph(State)
+builder.add_node("triage", triage)
+builder.add_node("billing", billing)
+builder.add_node("refunds", refunds)            # plain nodes with ordinary returns
+builder.add_node("tech", tech)
+builder.add_edge(START, "triage")
+builder.add_edge("refunds", END)
+builder.add_edge("tech", END)
+# No add_conditional_edges: triage and billing route themselves with Command.
+graph = builder.compile()
+
+for request in ["My invoice is wrong", "Please refund my order", "The app crashes on login"]:
+    initial_state = {"request": request, "desk": "", "path": [], "reply": ""}
+    result = graph.invoke(initial_state)
+    # !r prints the request with its quotes; :28 pads it to 28 characters so the arrows line up.
+    print(f"{request!r:28} -> {' -> '.join(result['path'])} -> END")
+    print(f"{'':28}    {result['reply']}")
+
+print("\nEdges LangGraph derived from the Command[Literal[...]] annotations:")
+for edge in graph.get_graph().edges:
+    print(f"  {edge.source} -> {edge.target}{'   (via Command)' if edge.conditional else ''}")
+```
+
+**Output** (no model, so every run prints the same):
+```text
+'My invoice is wrong'        -> triage -> billing -> END
+                                Billing: we have corrected your invoice.
+'Please refund my order'     -> triage -> billing -> refunds -> END
+                                Refunds: your refund is on its way.
+'The app crashes on login'   -> triage -> tech -> END
+                                Tech: please update the app and retry.
+
+Edges LangGraph derived from the Command[Literal[...]] annotations:
+  __start__ -> triage
+  billing -> __end__   (via Command)
+  billing -> refunds   (via Command)
+  triage -> billing   (via Command)
+  triage -> tech   (via Command)
+  refunds -> __end__
+  tech -> __end__
+```
+
+The refund request shows the handoff: `triage` sent it to `billing`, and `billing` passed it to `refunds`, with `path` recording both moves. The edge list answers the prediction. Every edge out of `triage` and `billing` is conditional, because LangGraph read it from the `Command[Literal[...]]` annotations, while `refunds` and `tech` keep the plain edges you added. In `billing`'s annotation, `"__end__"` is the string that `END` stands for, so ending the run is just another destination. Without those annotations the graph would still run, but LangGraph couldn't check the destinations when you compile or draw them.
+
+---
+
 ## B.5 Chapter 5 — Workflow Patterns
 
 *Repository folder: `Exercise-Solutions/5-workflows/`.*
 
 ### Exercise 5.1 — Extend a chain
 
-**Listing B.11** — *One more stage, one more field. (Repo: `Exercise-Solutions/5-workflows/ex1_tone_step.py`.)*
+**Listing B.12** — *One more stage, one more field. (Repo: `Exercise-Solutions/5-workflows/ex1_tone_step.py`.)*
 ```python
 class State(TypedDict):
     topic: str
@@ -475,7 +581,7 @@ No reducer is needed because no two nodes write `casual_version`. In a chain, th
 
 ### Exercise 5.2 — Show your sources
 
-**Listing B.12** — *Record what was retrieved, and cite it. (Repo, excerpt: `Exercise-Solutions/5-workflows/ex7_show_sources.py`.)*
+**Listing B.13** — *Record what was retrieved, and cite it. (Repo, excerpt: `Exercise-Solutions/5-workflows/ex7_show_sources.py`.)*
 ```python
 class RAGState(TypedDict):
     question: str
@@ -503,7 +609,7 @@ Then point the index at your own notes (`build_vectorstore("my_notes/")`) and as
 
 ### Exercise 5.3 — A fourth parallel branch
 
-**Listing B.13** — *Fan out to four, fan back in. (Repo: `Exercise-Solutions/5-workflows/ex2_parallel_fourth_branch.py`.)*
+**Listing B.14** — *Fan out to four, fan back in. (Repo: `Exercise-Solutions/5-workflows/ex2_parallel_fourth_branch.py`.)*
 ```python
 class MathState(TypedDict):
     x: float
@@ -550,7 +656,7 @@ The four branches finish in the same step, and `combine` runs once, after all of
 
 ### Exercise 5.4 — A structured-output router
 
-**Listing B.14** — *Classify with a schema, route on the label. (Repo: `Exercise-Solutions/5-workflows/ex3_structured_router.py`.)*
+**Listing B.15** — *Classify with a schema, route on the label. (Repo: `Exercise-Solutions/5-workflows/ex3_structured_router.py`.)*
 ```python
 class Route(BaseModel):
     category: Literal["factual", "creative", "technical"] = Field(
@@ -590,7 +696,7 @@ The `Literal` type makes an out-of-list label impossible, so the router cannot r
 
 ### Exercise 5.5 — Break the exit, then bound the loop
 
-**Listing B.15** — *A round cap and a numeric bar. (Repo: `Exercise-Solutions/5-workflows/ex6_evaluator_strict_score.py`.)*
+**Listing B.16** — *A round cap and a numeric bar. (Repo: `Exercise-Solutions/5-workflows/ex6_evaluator_strict_score.py`.)*
 ```python
 MAX_ROUNDS = 3
 PASS_SCORE = 8
@@ -623,7 +729,7 @@ As for the misspelled run: only the round cap would have saved it. The typo made
 
 ### Exercise 6.1 — Four questions, no tools run
 
-**Listing B.16** — *Tools bound and asked, never run. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_1_four_questions.py`.)*
+**Listing B.17** — *Tools bound and asked, never run. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_1_four_questions.py`.)*
 ```python
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 llm_with_tools = llm.bind_tools([get_weather, get_local_time])   # the model may now ASK for them
@@ -679,7 +785,7 @@ The two legal words and the default are still there, because they come from `Lit
 
 ### Exercise 6.2 — A third tool
 
-**Listing B.17** — *A third tool, chosen by its description. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_2_temperature_tool.py`.)*
+**Listing B.18** — *A third tool, chosen by its description. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_2_temperature_tool.py`.)*
 ```python
 @tool
 def celsius_to_fahrenheit(celsius: float) -> float:
@@ -759,7 +865,7 @@ In all three of our runs the model asked only for `get_weather`. It couldn't ask
 
 ### Exercise 6.6 — When one step needs another's answer
 
-**Listing B.18** — *Parallel calls on and off for a two-step sum. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_6_add_then_subtract.py`.)*
+**Listing B.19** — *Parallel calls on and off for a two-step sum. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_6_add_then_subtract.py`.)*
 ```python
 @tool
 def add(a: int, b: int) -> int:
@@ -826,7 +932,7 @@ The run ends on a `ToolMessage`. The model asked for `add`, the tool ran, and no
 
 ### Exercise 7.2 — Cap the loop gracefully
 
-**Listing B.19** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
+**Listing B.20** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
 ```python
 def should_use_tools(state: AgentState) -> str:
     if state["iteration_count"] >= 5:
@@ -865,7 +971,7 @@ Four lines instead of fifteen, and the same behavior on Q1–Q3. What you lose i
 
 ### Exercise 7.4 — Multi-turn by hand
 
-**Listing B.20** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
+**Listing B.21** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
 ```python
 initial_state = {"messages": [HumanMessage("Add 3 and 4, then multiply by 2.")]}
 first = agent.invoke(initial_state)
@@ -906,7 +1012,7 @@ The Discord request cannot even be attempted. `send_discord_message` takes only 
 
 ### Exercise 8.2 — A third agent in the line
 
-**Listing B.21** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
+**Listing B.22** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
 ```python
 from typing import Literal, TypedDict
 ...
@@ -1151,7 +1257,7 @@ The checkpoint *is* restored, and then your input is applied as an update on top
 pip install langgraph-checkpoint-sqlite
 ```
 
-**Listing B.22** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
+**Listing B.23** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
 ```python
 from langgraph.checkpoint.sqlite import SqliteSaver
 
@@ -1219,7 +1325,7 @@ Only the first version needs `update_state`. In the second, `Command(resume=...)
 
 ### Exercise 10.1 — Store by hand
 
-**Listing B.23** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
+**Listing B.24** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
 ```python
 import time
 from langgraph.store.memory import InMemoryStore
@@ -1342,7 +1448,7 @@ The episodic change (an approved short answer) mostly carries over to questions 
 
 ### Exercise 11.4 — Approve before saving
 
-**Listing B.24** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
+**Listing B.25** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
 ```python
 def learn_from_feedback(user_id, question, answer, feedback) -> list[str]:
     ...                                                  # build prompts, call optimizer
@@ -1467,7 +1573,7 @@ Every read and write of the profile goes through that namespace, so two users ca
 
 ### Exercise 13.1 — Find the slow node without opening LangSmith
 
-**Listing B.25** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
+**Listing B.26** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
 ```python
 import time
 from functools import wraps
@@ -1607,7 +1713,7 @@ Our fix took four tries, each one tested on the case three times before a full r
 3. *"…Instead, search the records and list each person's won and lost deals…"* It still declined without searching on all three tries: "never" outweighed "search".
 4. Phrasing the rule as an action worked best:
 
-**Listing B.26** — *The rule that passed most often (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
+**Listing B.27** — *The rule that passed most often (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
 ```text
 When asked who performs best or worst, search the opportunities and sales reps,
 list each rep's won and lost deals, and don't name a best or worst performer:

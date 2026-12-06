@@ -64,6 +64,7 @@ OPENAI_API_KEY=your_key_here
 | `4-conditional-edges/ex1_three_branches.py` | Add a "needs review" branch |
 | `4-conditional-edges/ex2_escalate.py` | Listing 4.3's loop, with give-up routed to an escalate node |
 | `4-conditional-edges/ex3_llm_grader.py` | Replace keyword scoring with an LLM call |
+| `4-conditional-edges/ex5_command_help_desk.py` | A help desk routed with `Command`, no conditional edges (Exercise 4.5) |
 
 ### 5. Workflows
 | File | Exercise |
@@ -246,6 +247,19 @@ flowchart TD
     GRADE --> ROUTE{"score >= 70?"}
     ROUTE -->|yes| PASS["pass_node"] --> END([END])
     ROUTE -->|no| RETRY["retry_node"] --> END
+```
+
+`4-conditional-edges/ex5_command_help_desk.py`
+
+```mermaid
+flowchart TD
+    START([START]) --> TRIAGE["triage"]
+    TRIAGE -.->|Command| BILLING["billing"]
+    TRIAGE -.->|Command| TECH["tech"]
+    BILLING -.->|Command| REFUNDS["refunds"]
+    BILLING -.->|Command| END([END])
+    REFUNDS --> END
+    TECH --> END
 ```
 
 ### 5. Workflows

@@ -22,5 +22,9 @@ def send_discord_message(text: str) -> str:
     webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
     if not webhook_url:
         return "Discord is not configured (DISCORD_WEBHOOK_URL missing)."
-    response = requests.post(webhook_url, json={"content": text[:2000]}, timeout=10)
+    try:
+        response = requests.post(webhook_url, json={"content": text[:2000]}, timeout=10)
+    except requests.RequestException:
+        # The error text holds the webhook URL, which is a secret: don't pass it on.
+        return "Discord could not be reached (network error). Nothing was sent."
     return "Discord message posted." if response.ok else f"Discord error {response.status_code}"

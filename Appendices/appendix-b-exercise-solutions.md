@@ -959,7 +959,7 @@ builder.add_edge("writer", "reviewer")                      # was: writer -> END
 # no edge out of reviewer: its Command decides
 ```
 
-The analyst → writer handoff stays a fixed edge; the writer ⇄ reviewer handoff is decided by an agent, so it is a `Command`. The `revisions` counter is the same guarantee as Listing 7.8. And the pattern you rebuilt is Chapter 5's **evaluator–optimizer**, with an agent as the generator and another agent as the evaluator.
+The analyst → writer handoff stays a fixed edge; the writer ⇄ reviewer handoff is decided by an agent, so it is a `Command`. The `revisions` counter is the same guarantee as Listing 7.5. And the pattern you rebuilt is Chapter 5's **evaluator–optimizer**, with an agent as the generator and another agent as the evaluator.
 
 ### Exercise 8.3 — Two agents, one box
 

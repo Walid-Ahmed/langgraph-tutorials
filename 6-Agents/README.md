@@ -5,7 +5,7 @@
 | Book chapter | Files |
 |---|---|
 | Chapter 6 — Giving Your Model Tools | `00_celsius_tool_minimal.py`, `weather_tools.py`, `00c`–`00g` (`00c_tool_contract.py` … `00g_tool_errors.py`) |
-| Chapter 7 — Agents and the ReAct Loop | `00`–`04` (`04` uses `doc_tools.py`), `06_command_basics.py`, `07_agent_call_limits.py` |
+| Chapter 7 — Agents and the ReAct Loop | `00`, `03`, `04` (`04` uses `doc_tools.py`), `07_agent_call_limits.py`; extras not printed in the book: `01`, `02`, `06_command_basics.py` |
 | Chapter 8 — Acting Agents and Multi-Agent Handoffs | `08-notify-agent/`, `09`–`13` (`trip_tools.py`, `trip_data.json`) |
 
 **Example files:**
@@ -21,7 +21,7 @@
 - [`02_tool_calling_agent_command.py`](02_tool_calling_agent_command.py) — the `ToolNode` loop using `Command` instead of a router and conditional edges
 - [`03_prebuilt_react_agent.py`](03_prebuilt_react_agent.py) — the high-level ReAct-style loop created with `create_agent`
 - [`04_rag_as_tool.py`](04_rag_as_tool.py) — tutorial 5's local RAG index wrapped as a validated tool: the model decides when to search, runs parallel searches, and recovers from bad arguments and transient failures. Same idea with two tools plus LangSmith: [`../10-observability/03_multi_tool_agent/`](../10-observability/03_multi_tool_agent/)
-- [`06_command_basics.py`](06_command_basics.py) — **`Command` with no model and no API key**: a help-desk graph where nodes update state and choose the next node in one return, including a handoff between desks (book Chapter 7, §7.4)
+- [`06_command_basics.py`](06_command_basics.py) — **`Command` with no model and no API key**: a help-desk graph where nodes update state and choose the next node in one return, including a handoff between desks (extra; `Command` is taught in book Chapter 4, §4.2)
 - [`07_agent_call_limits.py`](07_agent_call_limits.py) — capping a `create_agent` agent with `ModelCallLimitMiddleware` and `ToolCallLimitMiddleware` on a tool that never finishes (book Chapter 7, §7.6)
 - [`08-notify-agent/`](08-notify-agent/) — **an agent that acts**: Telegram, Gmail and Discord tools in separate files, with an email allow-list, a dry-run switch (`NOTIFY_DRY_RUN=1`) and a one-email-per-run limit (book Chapter 8, §8.1)
 - [`09_two_agents_direct.py`](09_two_agents_direct.py) — **two `create_agent` graphs**: analyst then writer; Python copies Agent 1's last message into Agent 2's prompt (no outer StateGraph) (book Chapter 8, §8.2)

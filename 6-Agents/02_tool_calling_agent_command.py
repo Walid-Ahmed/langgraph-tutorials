@@ -1,4 +1,4 @@
-# 02_tool_calling_agent_command.py: the agent loop routed with Command (Chapter 7).
+# 02_tool_calling_agent_command.py: the agent loop routed with Command (Chapter 7 extra, not printed; Command is taught in Chapter 4, §4.2).
 # The LLM node returns Command(update=..., goto=...), so there's no router and no conditional edge.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "6-Agents/02_tool_calling_agent_command.py"

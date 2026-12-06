@@ -1,4 +1,4 @@
-# 06_command_basics.py: Command routes and updates in one return (Chapter 7).
+# 06_command_basics.py: Command routes and updates in one return (extra for Chapter 4, §4.2; not printed in the book).
 # A help desk with no model: triage picks a desk, and billing hands refunds off to a refunds desk.
 # No API key needed. Run from the repository root:
 #   python "6-Agents/06_command_basics.py"

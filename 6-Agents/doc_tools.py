@@ -1,4 +1,4 @@
-# doc_tools.py: the HR handbook search tool (Chapter 7, section 7.5, Listing 7.6).
+# doc_tools.py: the HR handbook search tool (Chapter 7, section 7.5, Listing 7.3).
 #
 # search_docs searches a FAISS index of Chapter 5's Brightleaf employee handbook,
 # built once when this file is imported (same idea as Listing 5.3: build the

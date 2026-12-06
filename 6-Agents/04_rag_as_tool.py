@@ -27,7 +27,7 @@ load_dotenv()
 
 
 class AgentState(TypedDict):
-    messages: Annotated[list, add_messages]      # the history only; Listing 7.8 adds a counter
+    messages: Annotated[list, add_messages]      # the history only; Listing 7.5 adds a counter
 
 
 SYSTEM_PROMPT = (

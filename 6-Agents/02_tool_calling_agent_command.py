@@ -29,7 +29,7 @@ def multiply(a: int, b: int) -> int:
 
 
 tools = [add, multiply]
-# One tool call per turn, as in Listing 7.1, so each lap waits for the last result.
+# One tool call per turn, so each lap waits for the last result.
 model = ChatOpenAI(model="gpt-4o-mini", temperature=0).bind_tools(tools, parallel_tool_calls=False)
 
 

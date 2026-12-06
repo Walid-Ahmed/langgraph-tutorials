@@ -1,4 +1,4 @@
-# 11_parallel_subgraphs.py: one question, two agents in parallel, one combiner (Chapter 8, Listing 8.7).
+# 11_parallel_subgraphs.py: one question, two agents in parallel, one combiner (Chapter 8, Listing 8.6).
 # A weather agent and a budget agent each write their own field of the parent state; combine reads both.
 # Needs OPENAI_API_KEY in .env. TRIP_SAMPLE_WEATHER=1 uses a fixed forecast. Run from the repository root:
 #   python "6-Agents/11_parallel_subgraphs.py"

@@ -993,7 +993,7 @@ You carried the history from one run to the next by hand: saved `first["messages
 
 ## B.8 Chapter 8 — Acting Agents and Multi-Agent Handoffs
 
-*Repository folder: `6-Agents/08-notify-agent/`, `6-Agents/10_two_agents_with_state.py` and `6-Agents/11_parallel_subgraphs.py` are the starting points. Exercise 8.2's solution is in `Exercise-Solutions/6-agents/`, and Exercise 8.6's is `6-Agents/09_two_agents_direct.py`; the others are short enough to live here only.*
+*Repository folder: `6-Agents/08-notify-agent/`, `6-Agents/10_two_agents_with_state.py`, `6-Agents/11_parallel_subgraphs.py` and `6-Agents/11b_subagents.py` are the starting points. The solutions to Exercises 8.2 and 8.7 are in `Exercise-Solutions/6-agents/`, and Exercise 8.6's is `6-Agents/09_two_agents_direct.py`; the others are short enough to live here only.*
 
 ### Exercise 8.1 — Try to redirect it
 
@@ -1108,52 +1108,28 @@ class TripState(TypedDict):
 
 `report` is now a list of two strings with nothing saying which is the weather and which is the budget, and the order within a step isn't something to rely on. The combiner can usually guess from the wording; your code can't. Two named fields are the better design here, because the number of branches is fixed and each has a meaning. Keep the reducer for §5.5's case, where the number of workers isn't known in advance.
 
-### Exercise 8.4 — Promote them to subagents
+### Exercise 8.4 — Hide what a subagent does
 
-*(book-only)* Keep the two `create_agent` specialists from `11_parallel_subgraphs.py` and replace the `StateGraph` with two tools and a main agent.
+*(book-only)* The change is one line in `6-Agents/11b_subagents.py`:
 
 ```python
 @tool
 def ask_weather_agent(question: str) -> str:
-    """Ask the weather specialist about the weather for a weekend trip to a city."""
-    agent_input = {"messages": [HumanMessage(question)]}
-    result = weather_agent.invoke(agent_input)
-    return result["messages"][-1].content
-
-@tool
-def ask_budget_agent(question: str) -> str:
-    """Ask the budget specialist what the train and hotel for a trip will cost."""
-    agent_input = {"messages": [HumanMessage(question)]}
-    result = budget_agent.invoke(agent_input)
-    return result["messages"][-1].content
-
-main_agent = create_agent(
-    model="openai:gpt-4o-mini",
-    tools=[ask_weather_agent, ask_budget_agent],
-    system_prompt=("You plan weekend trips. Ask your specialists for what the question "
-                   "needs, then answer in at most four sentences."),
-)
-
-initial_state = {"messages": [HumanMessage(QUESTION)]}
-result = main_agent.invoke(initial_state)
-for message in result["messages"]:
-    message.pretty_print()
+    """Ask a colleague."""
 ```
 
-**What `messages` holds, summarized** (which subagents the model calls and its wording will vary):
+**What we saw** (three runs with `gpt-4o-mini`, wording varies):
 ```text
-Human:  Should I visit Montreal this weekend? I would take the train from Toronto and stay one night.
-AI:     tool calls: ask_weather_agent, ask_budget_agent
-Tool:   ask_weather_agent -> (the weather agent's final answer)
-Tool:   ask_budget_agent -> (the budget agent's final answer)
-AI:     (one recommendation)
+Question: Should I visit Montreal this weekend? I would take the train from Toronto and stay one night.
+Subagents called: ['ask_weather_agent', 'ask_budget_agent']
+
+Question: How much would a train from Toronto to Ottawa and one hotel night cost?
+Subagents called: ['ask_budget_agent']
 ```
 
-In our run with `gpt-4o-mini`, the Montreal question called both subagents and the Ottawa hotel question called only `ask_budget_agent`. That's the gain over Listing 8.6: the graph ran both agents every time, and the main agent calls only what the question needs.
+The routing didn't change in any of the three runs. The main agent's model sees each tool's name as well as its docstring, and `ask_weather_agent` still says what the tool does. A good name is part of the description; so is the parameter list. When you rename the function to `ask_colleague` as well, the model has nothing left that says this tool knows about weather, so whether it still calls it is a guess on the model's part. Try it and see which subagents run.
 
-The main agent's `messages` hold its own two tool calls and two `ToolMessage`s, each carrying a subagent's final answer. `get_weekend_forecast`, `get_train_price` and the rest are not there: they happened inside the subagents' own `messages`. It's the same boundary as Figure 8.5, crossed inside a tool instead of a node, and it keeps the main agent's context short.
-
-What you gave up is the guarantee. Nothing forces the main agent to consult both specialists, or either, and the tool docstrings are now what routes the work, so write them as carefully as Chapter 6 asked. You also lost the named state fields: the reports exist only as `ToolMessage`s. When every question needs every specialist, the fixed fork of Listing 8.6 is the more constrained shape, and §8.6 says to prefer it.
+The lesson: with subagents, the names and docstrings of the wrapper tools *are* your routing. Listing 8.6's edges didn't care what anything was called. Here, a vague name or docstring is a routing bug waiting to happen, so write them as carefully as Chapter 6 asked.
 
 ---
 
@@ -1226,6 +1202,69 @@ revenue. Overall, the business achieved a profit of $1,200.
 ```
 
 The report is about the same as Listing 8.4's, and that's the point: for one run of two agents, the graph adds nothing you can see in the output. Everything it adds is around the run. Nothing in this version records that the analysis happened, so you can't draw the two agents as one graph, stream their progress, checkpoint between them so a failed writer doesn't re-run the analyst, or trace them as one run in LangSmith (Chapter 13). A third agent means more glue code; in Listing 8.4 it's one node and one edge, as Exercise 8.2 showed. A variable is fine for a quick script. Once the handoff is part of an application, put it in the graph.
+
+---
+
+### Exercise 8.7 — Script the supervisor to see the feedback path and the cap
+
+The solution is in the companion repository as `Exercise-Solutions/6-agents/ex8_7_scripted_supervisor.py`. It needs no API key. It loads every definition from `6-Agents/13_supervisor.py` except the two requests at the bottom, then swaps the four models for stand-ins that return fixed answers:
+
+```python
+class ScriptedModel:
+    """Stands in for a model: each invoke() returns the next answer from a list."""
+    def __init__(self, answers):
+        self.answers = list(answers)
+
+    def invoke(self, _prompt):
+        return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+```
+
+The node functions look up `supervisor_llm`, `nutrition_agent`, `cost_agent` and `writer_llm` when they run, so replacing those four names is enough; the graph itself is the real one from Listings 8.8 and 8.9. The first script sends nutrition back once with feedback; the second always answers `next="nutrition"`, so it's never satisfied.
+
+```bash
+python "Exercise-Solutions/6-agents/ex8_7_scripted_supervisor.py"
+```
+
+**Output:**
+```text
+=== Feedback path ===
+[supervisor] -> nutrition
+[nutrition] wrote nutrition_report:
+The soup has 1481.2 kcal in total.
+
+[supervisor] -> nutrition   feedback: Add the calories per serving.
+[nutrition] wrote nutrition_report:
+The soup has 1481.2 kcal in total, or 370.30 kcal per serving.
+
+[supervisor] -> cost
+[cost] wrote cost_report:
+The soup costs 2.51 CAD in total, or 0.63 CAD per serving.
+
+[supervisor] -> writer
+Route: supervisor -> nutrition -> nutrition -> cost -> writer
+
+=== A supervisor that's never satisfied ===
+[supervisor] -> nutrition   feedback: Not good enough yet. Try again.
+[nutrition] wrote nutrition_report:
+The soup has 1481.2 kcal in total, or 370.30 kcal per serving.
+
+[supervisor] -> nutrition   feedback: Not good enough yet. Try again.
+[nutrition] wrote nutrition_report:
+The soup has 1481.2 kcal in total, or 370.30 kcal per serving.
+
+[supervisor] -> nutrition   feedback: Not good enough yet. Try again.
+[nutrition] wrote nutrition_report:
+The soup has 1481.2 kcal in total, or 370.30 kcal per serving.
+
+[supervisor] -> nutrition   feedback: Not good enough yet. Try again.
+[nutrition] wrote nutrition_report:
+The soup has 1481.2 kcal in total, or 370.30 kcal per serving.
+
+[supervisor] -> writer (run limit reached)
+Route: supervisor -> nutrition -> nutrition -> nutrition -> nutrition -> writer (run limit reached)
+```
+
+In the first route, the second `nutrition` hop carries the feedback, and `run_specialist` shows the nutrition agent its previous report plus what to fix. In the second, the prompt never says stop. `supervisor_node`'s first `if`, `worker_runs >= MAX_WORKER_RUNS`, does: after four specialist runs, code sends the graph to the writer, which still produces a card from the best reports it has.
 
 ## B.9 Chapter 9 — Checkpointing
 

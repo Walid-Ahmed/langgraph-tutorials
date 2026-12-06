@@ -58,7 +58,7 @@ The folder numbers follow the order the tutorials were written, not the book's c
 | 11. Memory Types | [`8-Long-Term-Memory/`](8-Long-Term-Memory/) (`04`–`06`, `07-skills/`) | Appendix B only |
 | 12. Capstone I: A Chatbot That Remembers You | [`9-LTM_chat/`](9-LTM_chat/) | — |
 | 13. Observability | [`10-observability/`](10-observability/) | Appendix B only |
-| 14. Evaluation | [`9-Agentic-RAG/`](9-Agentic-RAG/README.md) (§14.1, the chatbot) and [`12-Evaluation/`](12-Evaluation/README.md) | [`12-evaluation-agentic-rag/`](Exercise-Solutions/12-evaluation-agentic-rag/) |
+| 14. Evaluation | [`9-Agentic-RAG/`](9-Agentic-RAG/README.md) (§14.8, the chatbot) and [`12-Evaluation/`](12-Evaluation/README.md) | [`12-evaluation-agentic-rag/`](Exercise-Solutions/12-evaluation-agentic-rag/) |
 | 15. Guardrails | [`11-Guardrails/`](11-Guardrails/README.md) | — |
 | 16. Deployment | [`13-Agent-Server/`](13-Agent-Server/) | [`13-agent-server/`](Exercise-Solutions/13-agent-server/) |
 | Appendices A, C, D, E. Setup, quick reference, Pydantic, FastAPI | [`Appendix-Code/`](Appendix-Code/README.md) | — |

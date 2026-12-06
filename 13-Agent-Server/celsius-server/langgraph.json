@@ -1,0 +1,6 @@
+{
+  "dependencies": ["langgraph"],
+  "graphs": {
+    "celsius": "./graph.py:graph"
+  }
+}

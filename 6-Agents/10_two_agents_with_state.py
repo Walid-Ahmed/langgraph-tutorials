@@ -1,4 +1,4 @@
-# 10_two_agents_with_state.py: the same two agents as nodes of an outer graph (Chapter 8, Listing 8.5).
+# 10_two_agents_with_state.py: the same two agents as nodes of an outer graph (Chapter 8, Listing 8.4).
 # START -> analyst -> writer -> END. Each node runs one agent and writes one field of the state.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:
 #   python "6-Agents/10_two_agents_with_state.py"

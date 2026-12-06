@@ -1,4 +1,4 @@
-# 13_supervisor.py: a supervisor that picks the next specialist and checks each report (Chapter 8, Listings 8.8 and 8.9).
+# 13_supervisor.py: a supervisor that picks the next specialist and checks each report (Chapter 8, Listings 8.7 and 8.8).
 # A nutrition agent and a cost agent report back to the supervisor; a writer saves a recipe card to logs/recipe_card.txt.
 # Needs OPENAI_API_KEY in .env. Calories and prices are sample numbers in PANTRY. Run from the repository root:
 #   python "6-Agents/13_supervisor.py"

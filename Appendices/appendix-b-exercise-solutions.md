@@ -993,7 +993,7 @@ You carried the history from one run to the next by hand: saved `first["messages
 
 ## B.8 Chapter 8 — Acting Agents and Multi-Agent Handoffs
 
-*Repository folder: `6-Agents/08-notify-agent/`, `6-Agents/10_two_agents_with_state.py` and `6-Agents/11_parallel_subgraphs.py` are the starting points. Exercise 8.2's solution is in `Exercise-Solutions/6-agents/`; the other three are short enough to live here only.*
+*Repository folder: `6-Agents/08-notify-agent/`, `6-Agents/10_two_agents_with_state.py` and `6-Agents/11_parallel_subgraphs.py` are the starting points. Exercise 8.2's solution is in `Exercise-Solutions/6-agents/`, and Exercise 8.6's is `6-Agents/09_two_agents_direct.py`; the others are short enough to live here only.*
 
 ### Exercise 8.1 — Try to redirect it
 
@@ -1149,11 +1149,11 @@ Tool:   ask_budget_agent -> (the budget agent's final answer)
 AI:     (one recommendation)
 ```
 
-In our run with `gpt-4o-mini`, the Montreal question called both subagents and the Ottawa hotel question called only `ask_budget_agent`. That's the gain over Listing 8.7: the graph ran both agents every time, and the main agent calls only what the question needs.
+In our run with `gpt-4o-mini`, the Montreal question called both subagents and the Ottawa hotel question called only `ask_budget_agent`. That's the gain over Listing 8.6: the graph ran both agents every time, and the main agent calls only what the question needs.
 
 The main agent's `messages` hold its own two tool calls and two `ToolMessage`s, each carrying a subagent's final answer. `get_weekend_forecast`, `get_train_price` and the rest are not there: they happened inside the subagents' own `messages`. It's the same boundary as Figure 8.4, crossed inside a tool instead of a node, and it keeps the main agent's context short.
 
-What you gave up is the guarantee. Nothing forces the main agent to consult both specialists, or either, and the tool docstrings are now what routes the work, so write them as carefully as Chapter 6 asked. You also lost the named state fields: the reports exist only as `ToolMessage`s. When every question needs every specialist, the fixed fork of Listing 8.7 is the more constrained shape, and §8.6 says to prefer it.
+What you gave up is the guarantee. Nothing forces the main agent to consult both specialists, or either, and the tool docstrings are now what routes the work, so write them as carefully as Chapter 6 asked. You also lost the named state fields: the reports exist only as `ToolMessage`s. When every question needs every specialist, the fixed fork of Listing 8.6 is the more constrained shape, and §8.6 says to prefer it.
 
 ---
 
@@ -1184,6 +1184,48 @@ Route: supervisor -> nutrition -> cost
 `compile()` accepts the graph because a node with no outgoing edge is legal: it's how a graph ends. With its edge gone, `cost` became a second finish line, and the drawing shows `cost → END` beside `writer → END`. The run stops there with both reports in state and nothing else: the supervisor never sees the cost report, the writer never runs, and no card is saved. If the supervisor happens to pick `cost` first, the nutrition agent never runs either.
 
 Nothing failed, so nothing warned you. In a hub-and-spoke graph the return edges are what make the hub a hub, and the drawing is the quickest place to see a missing one.
+
+### Exercise 8.6 — Hand off without a graph
+
+The solution is in the companion repository as `6-Agents/09_two_agents_direct.py`. It defines the same tools and the same two agents as Listing 8.4; only the bottom of the file differs, where a Python variable does the handoff:
+
+```python
+request = "We sold 120 units at $25 each. Total costs were $1,800. Analyze the financial results."
+analyst_input = {"messages": [HumanMessage(request)]}
+analyst_result = analyst.invoke(analyst_input)
+analysis = analyst_result["messages"][-1].content      # the analyst's final answer, as a string
+print("=== AGENT 1: ANALYST ===")
+print("Tools:", tools_used(analyst_result["messages"]))
+print(analysis)
+
+writer_prompt = f"The first agent produced this analysis:\n\n{analysis}\n\nWrite the final report."
+writer_input = {"messages": [HumanMessage(writer_prompt)]}   # ...pasted into the writer's prompt
+writer_result = writer.invoke(writer_input)
+report = writer_result["messages"][-1].content
+print("\n=== AGENT 2: WRITER ===")
+print("Tools:", tools_used(writer_result["messages"]))
+print(report)
+```
+
+**Output** (a real run; the wording will vary):
+```text
+=== AGENT 1: ANALYST ===
+Tools: ['multiply', 'subtract']
+The financial results are as follows:
+
+- **Total Revenue**: $3,000 (from selling 120 units at $25 each).
+- **Total Profit**: $1,200 (calculated by subtracting total costs of $1,800 from total revenue of $3,000).
+
+Overall, the business achieved a profit of $1,200.
+
+=== AGENT 2: WRITER ===
+Tools: ['word_count']
+The financial results show a total revenue of $3,000 from selling 120 units at $25 each.
+The total profit is $1,200, determined by subtracting total costs of $1,800 from the total
+revenue. Overall, the business achieved a profit of $1,200.
+```
+
+The report is about the same as Listing 8.4's, and that's the point: for one run of two agents, the graph adds nothing you can see in the output. Everything it adds is around the run. Nothing in this version records that the analysis happened, so you can't draw the two agents as one graph, stream their progress, checkpoint between them so a failed writer doesn't re-run the analyst, or trace them as one run in LangSmith (Chapter 13). A third agent means more glue code; in Listing 8.4 it's one node and one edge, as Exercise 8.2 showed. A variable is fine for a quick script. Once the handoff is part of an application, put it in the graph.
 
 ## B.9 Chapter 9 — Checkpointing
 

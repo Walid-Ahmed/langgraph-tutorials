@@ -90,6 +90,7 @@ OPENAI_API_KEY=your_key_here
 | `6-agents/ex3_conversation_memory.py` | Multi-turn agent with carry-over history |
 | `6-agents/ex4_give_up_node.py` | 7.2: route the capped case to a node that writes a real reply |
 | `6-agents/ex5_reviewer_agent.py` | 8.2: a reviewer agent that can send the report back with a `Command` |
+| `6-agents/ex8_7_scripted_supervisor.py` | 8.7: the supervisor with scripted models, showing the feedback path and the `MAX_WORKER_RUNS` cap (no API key) |
 
 ### 7. Checkpointing (book Chapter 9)
 | File | Exercise |

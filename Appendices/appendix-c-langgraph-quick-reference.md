@@ -133,7 +133,7 @@ Each list covers one area of the API: what you write, what it does, and in brack
 
 - `HumanMessage`, `AIMessage`, `SystemMessage`, `ToolMessage` — The four message types: the user, the model, the system prompt, a tool's result. *(§3.4)*
 - `llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)` — A chat model. Reads `OPENAI_API_KEY` from the environment. *(§3.6)*
-- `init_chat_model("openai:gpt-4o-mini")` — The same, with the provider named in a string. *(§8.5)*
+- `init_chat_model("openai:gpt-4o-mini")` — The same, with the provider named in a string. *(§8.6)*
 - `llm.invoke(messages)` — Sends the whole list, returns one `AIMessage`. *(§3.6)*
 - `llm.with_structured_output(MyModel)` — The reply comes back as a checked `MyModel` object, not text. *(§5.3, Appendix D)*
 

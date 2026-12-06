@@ -1,4 +1,4 @@
-# ex5_reviewer_agent.py: a third agent that can send the report back to the writer (Chapter 8, Exercise 8.2; Appendix B, Listing B.19).
+# ex5_reviewer_agent.py: a third agent that can send the report back to the writer (Chapter 8, Exercise 8.2; Appendix B, Listing B.20).
 # Listing 8.5's analyst -> writer line, plus a reviewer node. The reviewer returns a Command:
 # back to the writer with its critique, at most MAX_REVISIONS times, or on to END.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:

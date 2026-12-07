@@ -1,7 +1,7 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/6-agents/ex6_1_four_questions.py"
 #
-# Exercise 6.1 — Four questions, no tools run (Appendix B)
+# Exercise 6.1 — Four questions, no tools run (Appendix B, Listing B.19)
 #
 # What it shows: with tools bound, the model replies with tool_calls and nothing
 # executes them. It picks tools from their descriptions, asks for two at once

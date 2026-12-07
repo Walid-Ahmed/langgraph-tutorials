@@ -1,7 +1,7 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/5-workflows/ex8_review_analyzer.py"
 #
-# Exercise 5.7 — A review analyzer (Appendix B, Listing B.17)
+# Exercise 5.7 — A review analyzer (Appendix B, Listing B.18)
 #
 # What it does:
 #   An online shop wants a quick look at each customer review before a person

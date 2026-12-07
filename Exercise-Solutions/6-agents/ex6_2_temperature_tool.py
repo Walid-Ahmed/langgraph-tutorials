@@ -1,7 +1,7 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/6-agents/ex6_2_temperature_tool.py"
 #
-# Exercise 6.2 — A second kind of tool (Appendix B)
+# Exercise 6.2 — A second kind of tool (Appendix B, Listing B.20)
 #
 # What it shows: the model chooses a tool by its description. Listing 6.5's
 # one-round graph gets a third tool, celsius_to_fahrenheit, which needs no

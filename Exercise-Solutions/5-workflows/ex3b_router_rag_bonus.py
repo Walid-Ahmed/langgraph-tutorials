@@ -1,7 +1,7 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/5-workflows/ex3b_router_rag_bonus.py"
 #
-# Exercise 5.4, bonus — route handbook questions to the RAG chain (Appendix B)
+# Exercise 5.4, bonus — route handbook questions to the RAG chain (Appendix B, Listing B.16)
 #
 # What it does:
 #   The structured router of ex3_structured_router.py gets a fourth label,

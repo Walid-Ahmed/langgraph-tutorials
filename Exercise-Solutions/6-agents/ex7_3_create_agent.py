@@ -1,4 +1,4 @@
-# ex7_3_create_agent.py: 04_rag_as_tool.py's agent rebuilt with create_agent (Chapter 7, Exercise 7.3).
+# ex7_3_create_agent.py: 04_rag_as_tool.py's agent rebuilt with create_agent (Chapter 7, Exercise 7.3; Appendix B, Listing B.23).
 # Same search_docs tool, same system prompt, same Q1-Q3; the loop is built for you.
 # Needs OPENAI_API_KEY in .env (chat model and embeddings). Run from the repository root:
 #   python "Exercise-Solutions/6-agents/ex7_3_create_agent.py"

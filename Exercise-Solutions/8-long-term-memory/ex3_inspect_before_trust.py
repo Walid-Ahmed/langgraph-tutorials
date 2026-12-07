@@ -1,7 +1,7 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/8-long-term-memory/ex3_inspect_before_trust.py"
 #
-# Exercise 11.1 — Inspect before you trust (Appendix B)
+# Exercise 11.1 — Inspect before you trust (Appendix B, Listing B.28)
 #
 # What it does:
 #   04_semantic_memory_tools.py's study assistant, with a third run in which

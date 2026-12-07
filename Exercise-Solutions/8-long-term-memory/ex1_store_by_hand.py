@@ -1,4 +1,4 @@
-# ex1_store_by_hand.py: the whole Store API in a dozen lines (Chapter 10, Exercise 10.1; Appendix B, Listing B.22).
+# ex1_store_by_hand.py: the whole Store API in a dozen lines (Chapter 10, Exercise 10.1; Appendix B, Listing B.25).
 # put, get and search on an InMemoryStore; a second put on the same key is an update.
 # No API key needed. Run from the repository root:
 #   python "Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py"

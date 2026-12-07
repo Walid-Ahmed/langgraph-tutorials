@@ -1,7 +1,7 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/5-workflows/ex8_review_analyzer.py"
 #
-# Exercise 5.7 — A review analyzer (Appendix B, Listing B.17)
+# Exercise 5.7 — A review analyzer (Appendix B, Listing B.18)
 #
 # What it does:
 #   An online shop wants a quick look at each customer review before a person
@@ -55,7 +55,8 @@ def split_sentences(state: ReviewState) -> dict:
 
 def find_longest(state: ReviewState) -> dict:
     # Branch 1: reads sentences, writes only longest (measured in words).
-    longest = max(state["sentences"], key=lambda sentence: len(sentence.split()))
+    # default="" covers an empty or blank review, which has no sentences at all.
+    longest = max(state["sentences"], key=lambda sentence: len(sentence.split()), default="")
     return {"longest": longest}
 
 

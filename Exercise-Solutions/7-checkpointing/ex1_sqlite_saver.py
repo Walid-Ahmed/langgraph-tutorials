@@ -1,4 +1,4 @@
-# ex1_sqlite_saver.py: the chatbot with a file-backed checkpointer that survives a restart (Chapter 9, Exercise 9.4; Appendix B, Listing B.24).
+# ex1_sqlite_saver.py: the chatbot with a file-backed checkpointer that survives a restart (Chapter 9, Exercise 9.4; Appendix B, Listing B.26).
 # Run it twice. The first run introduces you; the second, a new process, asks your name
 # and still gets it, because the checkpoint is in chat_memory.db, not in memory.
 # Delete chat_memory.db to start over.

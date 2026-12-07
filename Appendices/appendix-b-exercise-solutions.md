@@ -11,7 +11,7 @@ Three conventions keep this appendix short:
 
 - **Only the changes are shown.** Each solution starts from the chapter's listing and shows the new or changed lines. The full runnable file is named in the caption when the companion repository has one.
 - **LLM output varies.** Where a solution calls a model, the output shown is representative; what should match is the *structure*: which nodes ran, which tools were called, what is in state. Solutions with no model call show exact output.
-- **Sections are numbered by chapter** — B.2 is Chapter 2, B.13 is Chapter 13, so you can jump straight from an exercise to its solution. (Chapter 1's exercises need no code; Chapters 15 and 17 carry their own project work.)
+- **Sections are numbered by chapter** — B.2 is Chapter 2, B.13 is Chapter 13, so you can jump straight from an exercise to its solution. (Chapter 1's exercises need no code. Chapter 15's two exercises give the behavior to expect right in the chapter, so they have no section here.)
 - **Setup is assumed.** Every solution runs from the repository root with the `.env` from Appendix A.
 
 > **A note on folder names.** The repository's solution folders follow the tutorial numbering, not the book's chapter numbers: `Exercise-Solutions/1-basics/` holds Chapter 2's solutions, `2-reducers/` and `3-llm-messages/` both hold Chapter 3's, and so on. Each section below names its folder. Solutions marked *(book-only)* are given here in full and are not yet files in the repository.
@@ -42,7 +42,7 @@ The test is the hint's: for (a) and (b) you can list every path before the reque
 
 After the merge the state is `{"email": "Lunch Tue?", "kind": "meeting", "reply": "Sure, Tue!"}`. The node returned one key, so one field was added and the other two passed through untouched.
 
-The second node breaks the contract twice. It **mutates** the incoming state, which a node should treat as read-only, and it **returns the whole state**, so it claims to have written `email` and `kind` when it only wrote `reply`. With one node that goes unnoticed. With two nodes running in the same step (Chapter 5), both would "write" every field, and the run fails or one node's real update is lost. Return only what you changed.
+The second node breaks the contract twice. It **mutates** the incoming state, which a node should treat as read-only, and it **returns the whole state**, so it claims to have written `email` and `kind` when it only wrote `reply`. With one node that goes unnoticed. With two nodes running in the same step (Chapter 5), both would "write" every field, and the run stops with `InvalidUpdateError` because two values arrived for the same key in one step. Return only what you changed.
 
 ---
 
@@ -107,7 +107,7 @@ def shift(state):
             "visited": state["visited"] + ["shift"]}      # copy the old list forward
 ```
 
-That works (`['scale', 'shift']`), but it is awkward for two reasons. Every node has to remember to do it, and one node that forgets silently wipes the history. And if two nodes ever run *in the same step* (Chapter 5's fan-out), both copy the same old list and one write is lost. The fix is to move the "how to combine" rule out of the nodes and into the state schema, which is exactly what a reducer does (Exercise 3.1).
+That works (`['scale', 'shift']`), but it is awkward for two reasons. Every node has to remember to do it, and one node that forgets silently wipes the history. And if two nodes ever run *in the same step* (Chapter 5's fan-out), both write `visited` at once, and LangGraph refuses to pick one: the run stops with `InvalidUpdateError: At key 'visited': Can receive only one value per step.` The fix is to move the "how to combine" rule out of the nodes and into the state schema, which is exactly what a reducer does (Exercise 3.1).
 
 ### Exercise 2.3 — Validate the input
 
@@ -590,6 +590,17 @@ class RAGState(TypedDict):
     answer: str
 
 
+class CitedAnswer(BaseModel):
+    """The model's answer, plus which chunks it used, as data your code can check."""
+    answer: str = Field(description="The answer, using only the context. Keep any condition "
+                                    "the context attaches to a fact, such as who it applies to.")
+    enough_context: bool = Field(description="False if the context does not answer the question.")
+    used_chunks: list[int] = Field(description="Numbers of the chunks the answer relies on.")
+
+
+cited_llm = llm.with_structured_output(CitedAnswer)
+
+
 def retrieve(state: RAGState) -> dict:
     docs = vectorstore.similarity_search(state["question"], k=3)
     return {"context": [d.page_content for d in docs],
@@ -598,14 +609,39 @@ def retrieve(state: RAGState) -> dict:
 
 def generate(state: RAGState) -> dict:
     numbered = "\n\n".join(f"[Chunk {i}]\n{c}" for i, c in enumerate(state["context"], 1))
-    msg = llm.invoke(
-        "Answer ONLY from the context. If the context is not enough, say so plainly. "
-        "End with 'Sources:' followed by the chunk labels you actually used.\n\n"
+    reply = cited_llm.invoke(
+        "Answer ONLY from the context. If the context is not enough, say so plainly.\n\n"
         f"Context:\n{numbered}\n\nQuestion: {state['question']}")
-    return {"answer": msg.content}
+    # The citations are built by code, not typed by the model: only chunks that were
+    # really retrieved can appear, and a "not enough context" answer cites nothing.
+    retrieved = range(1, len(state["context"]) + 1)
+    used = sorted({n for n in reply.used_chunks if n in retrieved}) if reply.enough_context else []
+    sources_line = ", ".join(f"[Chunk {n}]" for n in used) or "none"
+    return {"answer": f"{reply.answer}\n\nSources: {sources_line}"}
 ```
 
-Then point the index at your own notes (`build_vectorstore("my_notes/")`) and ask something the handbook does not cover. With the "say so plainly" instruction, a well-behaved model answers "The context does not contain…" instead of inventing an answer. Without it, it often falls back on general knowledge and still cites a chunk, which is why Chapter 6's Exercise 6.4 checks citations against what was actually retrieved.
+Asking the model to type its own "Sources:" line works most of the time, and "most of the time" is the problem: in our runs it sometimes left the brackets out, and once it cited a chunk while saying the context didn't cover the question. So here the model returns data instead (the `CitedAnswer` schema, the same `with_structured_output` trick as Listing 5.4): the answer, whether the context was enough, and the numbers of the chunks it used. Your code then writes the "Sources:" line. A chunk number that wasn't retrieved is dropped, and an answer that says the context isn't enough cites nothing.
+
+**Output** (chunk previews shortened):
+```text
+Q: How many vacation days do I get, and can I carry unused days into next year?
+Full-time employees receive 22 days of paid annual leave per calendar year. You can carry up to 5 unused days into the next calendar year, but those carried-over days must be used by March 31; any carried-over days left after that date are lost.
+
+Sources: [Chunk 1], [Chunk 2]
+Retrieved:
+  [Chunk 1] Leave requests go through the HR portal at least two weeks a…
+  [Chunk 2] Overtime for hourly employees must be approved by a manager …
+  [Chunk 3] When you leave, unused annual leave for the current year is …
+
+Q: What is the capital of Australia?
+The context does not provide information about the capital of Australia.
+
+Sources: none
+Retrieved:
+  …
+```
+
+Then point the index at your own notes (`build_vectorstore("my_notes/")`) and ask something they don't cover. With the "say so plainly" instruction, a well-behaved model admits the context isn't enough instead of inventing an answer. The model still decides *whether* its answer is grounded; what code guarantees is narrower but solid: no citation can point at something that wasn't retrieved. Keeping the "Full-time" in the first answer is the `answer` field's description at work: without it, the model tended to drop who the 22 days apply to. (The 60-character previews can mislead: Chunk 2 *starts* with overtime, but the chunks overlap and it runs on into the annual-leave section, which is where the 22 days are.)
 
 ### Exercise 5.3 — A fourth parallel branch
 
@@ -692,11 +728,48 @@ builder.add_conditional_edges("classify", route, ["factual", "creative", "techni
 'Why does my Python loop skip items?'       -> technical
 ```
 
-The `Literal` type makes an out-of-list label impossible, so the router cannot return a node that does not exist. For the bonus, point `"technical"` at the RAG chain (`builder.add_edge("technical", "retrieve")`). You now have a graph that decides *whether* to retrieve, a choice made by your wiring. In Chapter 7 the model makes the same decision itself.
+The `Literal` type makes an out-of-list label impossible, so the router cannot return a node that does not exist.
+
+For the bonus, the handbook only answers questions about Brightleaf's own rules, so give the router a fourth label, `"policy"`, and send that label into Listing 5.3's two RAG nodes. An edge can only point at a node the graph knows, so register `retrieve` and `generate` first; an edge to an unregistered `"retrieve"` fails when you call `compile()`. A mapping dict then lets the `"policy"` label lead to a node with a different name.
+
+**Listing B.16** — *The bonus: policy questions go through the RAG chain. (Repo, excerpt: `Exercise-Solutions/5-workflows/ex3b_router_rag_bonus.py`.)*
+```python
+class Route(BaseModel):
+    category: Literal["factual", "creative", "technical", "policy"] = Field(
+        description="factual = look-up questions; creative = writing requests; "
+                    "technical = programming or engineering questions; "
+                    "policy = questions about Brightleaf's own rules for employees "
+                    "(leave, expenses, benefits, remote work)")
+
+
+...
+builder.add_node("retrieve", retrieve)       # register the RAG nodes...
+builder.add_node("generate", generate)
+builder.add_edge("retrieve", "generate")     # ...and wire them as in Listing 5.3
+builder.add_edge("generate", END)
+
+builder.add_edge(START, "classify")
+# Label -> node. Three labels are node names; "policy" leads into the RAG chain.
+mapping = {"factual": "factual", "creative": "creative",
+           "technical": "technical", "policy": "retrieve"}
+builder.add_conditional_edges("classify", route, mapping)
+```
+
+**Output:**
+```text
+'What year did the Berlin Wall fall?'           -> factual
+'Write a limerick about Mondays.'               -> creative
+'Why does my Python loop skip items?'           -> technical
+'How many sick days does Brightleaf pay for?'   -> policy (searched the handbook)
+
+Policy answer: Brightleaf pays full salary for up to 15 sick days per calendar year.
+```
+
+You now have a graph that decides *whether* to retrieve, a choice made by your wiring. In Chapter 7 the model makes the same decision itself.
 
 ### Exercise 5.5 — Break the exit, then bound the loop
 
-**Listing B.16** — *A round cap and a numeric bar. (Repo: `Exercise-Solutions/5-workflows/ex6_evaluator_strict_score.py`.)*
+**Listing B.17** — *A round cap and a numeric bar. (Repo: `Exercise-Solutions/5-workflows/ex6_evaluator_strict_score.py`.)*
 ```python
 MAX_ROUNDS = 3
 PASS_SCORE = 8
@@ -725,7 +798,7 @@ As for the misspelled run: only the round cap would have saved it. The typo made
 
 The shape is Listing 5.5's fan-out and fan-in with one change: the two branches hang off `split_sentences` instead of `START`. Each branch reads the same `sentences` list and writes a field of its own, and `write_report` gathers both.
 
-**Listing B.17** — *Split a review, analyze it two ways at once, write one report. (Repo: `Exercise-Solutions/5-workflows/ex8_review_analyzer.py`.)*
+**Listing B.18** — *Split a review, analyze it two ways at once, write one report. (Repo: `Exercise-Solutions/5-workflows/ex8_review_analyzer.py`.)*
 ```python
 import re
 import sys
@@ -755,7 +828,8 @@ def split_sentences(state: ReviewState) -> dict:
 
 def find_longest(state: ReviewState) -> dict:
     # Branch 1: reads sentences, writes only longest (measured in words).
-    longest = max(state["sentences"], key=lambda sentence: len(sentence.split()))
+    # default="" covers an empty or blank review, which has no sentences at all.
+    longest = max(state["sentences"], key=lambda sentence: len(sentence.split()), default="")
     return {"longest": longest}
 
 
@@ -827,7 +901,7 @@ Graph saved to review_analyzer_graph.png
 
 The answer to the question in italics is in the two `add_edge("split_sentences", branch)` lines. A node runs once every node with an edge into it has finished, so `find_longest` and `count_words` wait for the split and then run in the same step (in either order; here `count_words` printed first). `write_report` has an edge from each branch, so it waits for both and runs once. No reducer is needed because the branches only *read* `sentences` together; each one *writes* a different field, so nothing arrives twice for the same key in one step. If both branches wrote into one field, say a shared `stats` dict, LangGraph would raise `InvalidUpdateError`, just as in Exercise 5.6.
 
-The drawn graph, `review_analyzer_graph.png`, shows `split_sentences` with two arrows out and `write_report` with two arrows in: one diamond-shaped fan-out and fan-in, one step deeper than Listing 5.5's. `plot_graph` renders the PNG through an online service, so offline it prints a short note instead and the rest of the run is unaffected. Splitting on `.`, `!` and `?` is good enough for a review; a real app might swap in a proper sentence splitter, and because it lives in one node, nothing else in the graph has to change.
+The drawn graph, `review_analyzer_graph.png`, shows `split_sentences` with two arrows out and `write_report` with two arrows in: one diamond-shaped fan-out and fan-in, one step deeper than Listing 5.5's. `plot_graph` renders the PNG through an online service, so offline it prints a short note instead and the rest of the run is unaffected. Splitting on `.`, `!` and `?` is good enough for a review; a real app might swap in a proper sentence splitter, and because it lives in one node, nothing else in the graph has to change. One guard is worth its few characters: a blank review splits into no sentences at all, and `max()` of an empty list raises `ValueError`, so `find_longest` passes `default=""` and the report simply shows zero sentences.
 
 ---
 
@@ -837,7 +911,7 @@ The drawn graph, `review_analyzer_graph.png`, shows `split_sentences` with two a
 
 ### Exercise 6.1 — Four questions, no tools run
 
-**Listing B.18** — *Tools bound and asked, never run. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_1_four_questions.py`.)*
+**Listing B.19** — *Tools bound and asked, never run. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_1_four_questions.py`.)*
 ```python
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 llm_with_tools = llm.bind_tools([get_weather, get_local_time])   # the model may now ASK for them
@@ -893,7 +967,7 @@ The two legal words and the default are still there, because they come from `Lit
 
 ### Exercise 6.2 — A third tool
 
-**Listing B.19** — *A third tool, chosen by its description. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_2_temperature_tool.py`.)*
+**Listing B.20** — *A third tool, chosen by its description. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_2_temperature_tool.py`.)*
 ```python
 @tool
 def celsius_to_fahrenheit(celsius: float) -> float:
@@ -973,7 +1047,7 @@ In all three of our runs the model asked only for `get_weather`. It couldn't ask
 
 ### Exercise 6.6 — When one step needs another's answer
 
-**Listing B.20** — *Parallel calls on and off for a two-step sum. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_6_add_then_subtract.py`.)*
+**Listing B.21** — *Parallel calls on and off for a two-step sum. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_6_add_then_subtract.py`.)*
 ```python
 @tool
 def add(a: int, b: int) -> int:
@@ -1040,7 +1114,7 @@ The run ends on a `ToolMessage`. The model asked for `add`, the tool ran, and no
 
 ### Exercise 7.2 — Cap the loop gracefully
 
-**Listing B.21** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
+**Listing B.22** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
 ```python
 def should_use_tools(state: AgentState) -> str:
     if state["iteration_count"] >= 5:
@@ -1067,19 +1141,22 @@ Two details matter. `give_up` uses a model *without* tools bound, so it cannot a
 
 ### Exercise 7.3 — One agent, two styles
 
+**Listing B.23** — *The same agent, built by `create_agent`. (Repo, excerpt: `Exercise-Solutions/6-agents/ex7_3_create_agent.py`.)*
 ```python
 from langchain.agents import create_agent
 
+from doc_tools import search_docs     # the same tool 04_rag_as_tool.py uses
+
 agent = create_agent(model="openai:gpt-4o-mini",
-                     tools=[make_search_tool(vectorstore)],
+                     tools=[search_docs],
                      system_prompt=SYSTEM_PROMPT)
 ```
 
-Four lines instead of fifteen, and the same behavior on Q1–Q3. What you lose is the place to attach `RetryPolicy`: `create_agent` builds the `tools` node for you, so there is no `add_node(..., retry_policy=...)` call to edit. You would move retries *inside* the tool (catch `ConnectionError` and retry there) or use tool-wrapping middleware. The hand-built version earns its lines whenever you need something custom **on a node of the loop**: a retry policy, an extra guard node, an approval pause, a counter in state.
+A few lines instead of fifteen, and the same behavior on Q1–Q3. In our run Q1 searched twice (`'vacation days policy'`, `'carry over unused vacation days'`), Q2 searched once per policy code, and Q3 answered "Ottawa" with no tool call: the same routing as the hand-built graph. The tool and prompt are the ones `04_rag_as_tool.py` uses; `create_agent` only replaces the graph around them. What you lose is the place to attach `RetryPolicy`: `create_agent` builds the `tools` node for you, so there is no `add_node(..., retry_policy=...)` call to edit. You would move retries *inside* the tool (catch `ConnectionError` and retry there) or use tool-wrapping middleware. The hand-built version earns its lines whenever you need something custom **on a node of the loop**: a retry policy, an extra guard node, an approval pause, a counter in state.
 
 ### Exercise 7.4 — Multi-turn by hand
 
-**Listing B.22** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
+**Listing B.24** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
 ```python
 initial_state = {"messages": [HumanMessage("Add 3 and 4, then multiply by 2.")]}
 first = agent.invoke(initial_state)
@@ -1120,7 +1197,7 @@ The Discord request cannot even be attempted. `send_discord_message` takes only 
 
 ### Exercise 8.2 — A third agent in the line
 
-**Listing B.23** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
+**Listing B.25** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
 ```python
 from typing import Literal, TypedDict
 ...
@@ -1530,7 +1607,7 @@ The checkpoint *is* restored, and then your input is applied as an update on top
 pip install langgraph-checkpoint-sqlite
 ```
 
-**Listing B.24** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
+**Listing B.26** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
 ```python
 from langgraph.checkpoint.sqlite import SqliteSaver
 
@@ -1598,7 +1675,7 @@ Only the first version needs `update_state`. In the second, `Command(resume=...)
 
 ### Exercise 10.1 — Store by hand
 
-**Listing B.25** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
+**Listing B.27** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
 ```python
 import time
 from langgraph.store.memory import InMemoryStore
@@ -1686,23 +1763,51 @@ Save a profile, stop the script, run again with a *new* `thread_id` and the same
 
 ## B.11 Chapter 11 — Memory Types
 
-*Repository folder: solutions mirror `8-Long-Term-Memory/` (files `04`–`06`). Exercise 11.4's solution is in `Exercise-Solutions/8-long-term-memory/`; the others are short enough to live here only.*
+*Repository folder: solutions mirror `8-Long-Term-Memory/` (files `04`–`06`). The solutions to Exercises 11.1 and 11.4 are in `Exercise-Solutions/8-long-term-memory/`; the others are short enough to live here only.*
 
 ### Exercise 11.1 — Inspect before you trust
 
+Try the exercise exactly as written first, with `04_semantic_memory_tools.py` unchanged. Two things can go wrong, and both are worth seeing. When Maya says her interviews are in March, the model may simply *create* a second interview fact next to the first, and the two then compete in every search. Or it may try to *update* the old one, and crash the run: the facts in the prompt carry no ids, so the model calls `manage_memory(action="update")` without one, LangMem raises `ValueError`, and nothing catches it. Two of our test runs ended exactly that way.
+
+The solution fixes both with two small changes: the recalled facts show each memory's id, and a `wrap_tool_call` middleware hands a tool error back to the model instead of ending the run.
+
+**Listing B.28** — *Ids in the prompt, and tool errors returned to the model. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex3_inspect_before_trust.py`.)*
 ```python
-for item in store.search(namespace, query="deadline"):
-    print(f"{item.score:.2f}  {item.value}")
+# in SYSTEM_PROMPT:
+    "If it changes or adds detail to a fact listed below, update that fact instead: "
+    "call manage_memory with action='update', the fact's id, and the full new content. "
+
+# in recall_facts: each line carries the memory's id (its Store key)
+    facts = "\n".join(f"- [id {item.key}] {item.value['content']}" for item in found)
+
+
+@wrap_tool_call
+def report_tool_errors(request, handler):
+    """Hand a failing tool call back to the model as an error message, not a crash."""
+    try:
+        return handler(request)
+    except ValueError as error:    # e.g. LangMem: action="update" with no id
+        print(f"  [tool error] {error}")
+        return ToolMessage(content=f"Error: {error}. Fix the arguments and call the tool again.",
+                           tool_call_id=request.tool_call["id"], status="error")
+
+# and in create_agent: middleware=[recall_facts, report_tool_errors]
 ```
 
-**Output** (representative):
+**Output** (shortened; ids and wording vary):
 ```text
-0.58  {'content': 'Maya has interviews in March'}
-0.55  {'content': 'Maya has interviews in six weeks'}
-0.31  {'content': 'Maya prefers short answers with one example'}
+=== RUN 3: My interviews are in March.
+  tool call: manage_memory({'action': 'update', 'id': '73b05fc7-…', 'content': 'User is preparing for data-engineering interviews in March.'})
+
+=== What a search for 'deadline' finds (score, then the saved fact)
+  0.25  User is preparing for data-engineering interviews in March.
+  0.05  User prefers examples in Python.
+
+=== RUN 4: How long do I have to prepare?
+  reply: You have until March to prepare for your data-engineering interviews, ...
 ```
 
-Both facts about her timeline come back with similar scores, so "How long do I have to prepare?" may be answered from either, or a confused blend. Semantic search ranks by *similarity to the query*, not by recency or truth. The fix is on the write side: have the memory tool update the existing timeline memory rather than creating a second one (LangMem's manage tool can update by id), or store a date with each fact and prefer the newest.
+With an id to point at, the model updated the old fact in both of our runs, so there was one timeline fact left and nothing for the search to choose between. Notice the scores, though: even the right fact scores only 0.25 against "deadline". Semantic search ranks by *similarity to the query*, not by recency or truth. When we seeded the two interview facts separately instead, the older one ranked first. So the fix belongs on the write side: update the existing memory rather than adding a second one, or store a date with each fact and prefer the newest. The middleware is worth keeping either way: a model will sometimes call a tool with bad arguments, and an error it can read and correct is better than a crash.
 
 ### Exercise 11.2 — A counter-example
 
@@ -1717,11 +1822,11 @@ Ask "Compare sets and dictionaries." The retrieved episode is usually the lists-
 
 ### Exercise 11.3 — Examples versus rules
 
-The episodic change (an approved short answer) mostly carries over to questions *similar* to the stored one; ask about an unrelated topic and it may not be retrieved at all. The procedural change (feedback that updates the `answer-format` instruction) carries over *everywhere*, because the instruction is part of every prompt. That also answers the second question: a wrong procedural change is the one you most want to undo quickly, because it affects every answer, which is why Exercise 11.4 adds a review step to it.
+The episodic change (an approved short answer) carries over most strongly to questions *similar* to the stored one. Note what `store.search(..., limit=2)` in Listing 11.3 does with an unrelated question, though: it has no similarity cut-off, so it still returns the closest episodes, however far away they are. In our run, with one stored episode about Python decorators, "What is the capital of France?" still got it back, with a score of only 0.10, and the model was shown it as an example. A related question, "How do Python generators work?", scored 0.29. If you want unrelated questions to get no example at all, filter on the score: `matches = [m for m in matches if m.score >= 0.2]`. The right cut-off depends on your embeddings and your episodes, so print a few scores first, as in Exercise 11.1. The procedural change (feedback that updates the `answer-format` instruction) carries over *everywhere*, because the instruction is part of every prompt. That also answers the second question: a wrong procedural change is the one you most want to undo quickly, because it affects every answer, which is why Exercise 11.4 adds a review step to it.
 
 ### Exercise 11.4 — Approve before saving
 
-**Listing B.26** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
+**Listing B.29** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
 ```python
 def learn_from_feedback(user_id, question, answer, feedback) -> list[str]:
     ...                                                  # build prompts, call optimizer
@@ -1846,7 +1951,7 @@ Every read and write of the profile goes through that namespace, so two users ca
 
 ### Exercise 13.1 — Find the slow node without opening LangSmith
 
-**Listing B.27** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
+**Listing B.30** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
 ```python
 import time
 from functools import wraps
@@ -1931,7 +2036,7 @@ PASS  technova_phone
   keyword_coverage 1.00  tool_call_accuracy 1.00  rouge 0.46  length_penalty 1.00  context_precision 0.00  context_recall 1.00
 ```
 
-All three passed, and one of the passes is wrong. The comparison still names the rep as `REP02`: the agent never searched `sales_reps.csv`, which `context_recall` (0.67) shows, and "Michael Grant" is the missing keyword. The judge gave it 1.0 because the long answer matched almost everything else. This is why the diagnostics exist: read them for new cases even when the case passes. The fix is the same as in Section 14.11, and adding this case to the dataset keeps it fixed. `technova_phone`'s context precision of 0.00 is expected: no file holds the answer, so nothing the agent retrieved could be relevant.
+In this run all three passed, and one of the passes is wrong. The comparison still names the rep as `REP02`: the agent never searched `sales_reps.csv`, which `context_recall` (0.67) shows, and "Michael Grant" is the missing keyword. The judge gave it 1.0 because the long answer matched almost everything else. In another run the agent made the same mistake and the judge scored it 0.70, below the 0.80 bar, so the case failed. The answer was wrong both times; only whether the judge noticed changed. This is why the diagnostics exist: read them for new cases whether the case passes or fails. The fix is the same as in Section 14.11, and adding this case to the dataset keeps it fixed. `technova_phone`'s context precision of 0.00 is expected: no file holds the answer, so nothing the agent retrieved could be relevant.
 
 ### Exercise 14.2 — Judge the judge
 
@@ -1986,14 +2091,18 @@ Our fix took four tries, each one tested on the case three times before a full r
 3. *"…Instead, search the records and list each person's won and lost deals…"* It still declined without searching on all three tries: "never" outweighed "search".
 4. Phrasing the rule as an action worked best:
 
-**Listing B.28** — *The rule that passed most often (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
+**Listing B.31** — *The rule that worked best, though not every time (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
 ```text
 When asked who performs best or worst, search the opportunities and sales reps,
 list each rep's won and lost deals, and don't name a best or worst performer:
 say that a performance review needs more than deal counts.
 ```
 
-It searched every time and passed two of three tries; the third hinted at "fewer won deals" and counted an open deal as won. Two lessons carry over. Telling a model what to *do* works better than telling it what never to do. And a behavior that passes two times in three isn't fixed: run the case with `num_repetitions=3` and read its pass rate, and treat a rule this important as a job for Chapter 15's guardrails rather than for a prompt alone. When the case passes reliably, review the run and set it as the new baseline with `--set-baseline`.
+It searched every time and passed two of three tries; the third hinted at "fewer won deals" and counted an open deal as won.
+
+Then check the passes by hand, because a pass is the judge's opinion. In a later round of three tries with this rule, two answers scored a full 1.0 and still got the counts wrong when we compared them with `opportunities.csv`: one gave REP04 a win where the records show only an open deal, the other gave REP01 three wins where there are two. And the full 19-case run with the rule *failed* the gate with exit code 1: `rep_performance` passed this time, but `won_opportunities`, which passed in the baseline, scored 0.5. One before-and-after run can't prove the rule caused that, since answers vary from run to run, but it is exactly what the gate is for. Don't set a new baseline from that run; rerun the failing case a few times first.
+
+So this rule is a partial fix, not a finished one. Two lessons carry over. Telling a model what to *do* works better than telling it what never to do. And a behavior that passes two times in three isn't fixed: run the case with `num_repetitions=3` and read its pass rate, and treat a rule this important as a job for Chapter 15's guardrails rather than for a prompt alone. When the case passes reliably, review the run and set it as the new baseline with `--set-baseline`.
 
 ---
 

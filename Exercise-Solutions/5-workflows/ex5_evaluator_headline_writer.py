@@ -2,7 +2,7 @@
 #   python "Exercise-Solutions/5-workflows/ex5_evaluator_headline_writer.py"
 #
 # What it does:
-#   Part 4 Exercise 2 in 5-Workflows/05_evaluator_optimizer.md: the same
+#   An extra exercise beyond the book: the same
 #   evaluator–optimizer loop applied to a different job. A writer drafts a
 #   headline for a short article; a reviewer checks it and returns "clear" or
 #   "unclear" with a critique; the loop stops on "clear" or after MAX_ROUNDS.

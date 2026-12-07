@@ -19,6 +19,7 @@ Folder names follow the tutorial numbering, not the book's chapter numbers:
 | `7-checkpointing/` | [7. Checkpointing](../7-Checkpointing/README.md) | Chapter 9 |
 | `8-long-term-memory/` | [8. Long-Term Memory](../8-Long-Term-Memory/README.md) | Chapters 10 and 11 |
 | `10-observability/` | 10. Observability | Chapter 13 |
+| `11-guardrails/` | [11. Guardrails](../11-Guardrails/README.md) | Chapter 15 |
 | `12-ltm-chat/` | [9. A Chatbot That Remembers You](../9-LTM_chat/README.md) | Chapter 12 (see its [README](12-ltm-chat/README.md)) |
 | `12-evaluation-agentic-rag/` | [12. Evaluation](../12-Evaluation/README.md) | Chapter 14 |
 | `13-agent-server/` | [13. Agent Server](../13-Agent-Server/README.md) | Chapter 16 (see its [README](13-agent-server/README.md)) |
@@ -113,6 +114,12 @@ OPENAI_API_KEY=your_key_here
 | File | Exercise |
 |------|----------|
 | `10-observability/ex1_time_nodes.py` | 13.1: a timing decorator that finds the slow node (run from `10-observability/`) |
+
+### 11. Guardrails (book Chapter 15)
+| File | Exercise |
+|------|----------|
+| `11-guardrails/ex1_make_them_disagree.py` | 15.1: keyword list vs model judge on five inputs that disagree both ways |
+| `11-guardrails/ex2_watch_the_layers.py` | 15.2: Listing 15.9's healthcare assistant on three requests, showing where each layer acted |
 
 ### 12. A Chatbot That Remembers You (book Chapter 12)
 These import `ltm_chat` from `9-LTM_chat/` (install its `requirements.txt`) and need no API key; see [`12-ltm-chat/README.md`](12-ltm-chat/README.md).

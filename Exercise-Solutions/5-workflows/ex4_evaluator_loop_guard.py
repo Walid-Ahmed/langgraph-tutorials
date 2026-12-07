@@ -2,7 +2,7 @@
 #   python "Exercise-Solutions/5-workflows/ex4_evaluator_loop_guard.py"
 #
 # What it does:
-#   Exercise 5.5, part 1 (and Part 4 Exercise 1 in 5-Workflows/05_evaluator_optimizer.md):
+#   Exercise 5.5, part 1:
 #   adds a round cap to the uncapped support-reply loop in
 #   5-Workflows/05_evaluator_optimizer.py. The router gets a third exit,
 #   "out_of_rounds", so the loop ends after MAX_ROUNDS reviews even when the

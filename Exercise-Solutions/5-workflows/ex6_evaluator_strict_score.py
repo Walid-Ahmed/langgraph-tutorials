@@ -2,7 +2,7 @@
 #   python "Exercise-Solutions/5-workflows/ex6_evaluator_strict_score.py"
 #
 # What it does:
-#   Exercise 5.5, part 2 (and Part 4 Exercise 3 in 5-Workflows/05_evaluator_optimizer.md):
+#   Exercise 5.5, part 2:
 #   the bounded support-reply loop, but the reviewer returns a numeric score
 #   from 1 to 10 instead of approve/revise. Code turns the score into a
 #   decision: approve only at PASS_SCORE or above, and stop after MAX_ROUNDS.

@@ -93,6 +93,7 @@ OPENAI_API_KEY=your_key_here
 | `6-agents/ex5_reviewer_agent.py` | 8.2: a reviewer agent that can send the report back with a `Command` |
 | `6-agents/ex8_7_scripted_supervisor.py` | 8.7: the supervisor with scripted models, showing the feedback path and the `MAX_WORKER_RUNS` cap (no API key) |
 | `6-agents/ex8_8_wedding_planner.py` | 8.8: a supervisor plans a wedding with guest-list, venue and budget agents, in an order code enforces |
+| `6-agents/ex8_8_break_the_order.py` | 8.8: a scripted supervisor asks for the budget first, with and without the order check (no API key) |
 
 ### 7. Checkpointing (book Chapter 9)
 | File | Exercise |

@@ -76,6 +76,7 @@ OPENAI_API_KEY=your_key_here
 | `5-workflows/ex5_evaluator_headline_writer.py` | Swap the domain: a news-headline writer graded clear/unclear, with two code checks |
 | `5-workflows/ex6_evaluator_strict_score.py` | A numeric 1–10 review score, approve at ≥ 8, plus the round cap |
 | `5-workflows/ex7_show_sources.py` | 5.2: record what was retrieved, cite it, and say when the context isn't enough |
+| `5-workflows/ex8_review_analyzer.py` | 5.7: split a product review into sentences, then find the longest sentence and count words per sentence in parallel, and merge both into a report (no API key) |
 
 ### 6. Agents
 | File | Exercise |
@@ -327,6 +328,18 @@ flowchart TD
     REVIEW --> ROUTE{"score >= 8, or out of rounds?"}
     ROUTE -->|revise| DRAFT
     ROUTE -->|approve / out_of_rounds| END([END])
+```
+
+`5-workflows/ex8_review_analyzer.py`
+
+```mermaid
+flowchart TD
+    START([START]) --> SPLIT["split_sentences"]
+    SPLIT --> LONG["find_longest"]
+    SPLIT --> COUNT["count_words"]
+    LONG --> REPORT["write_report"]
+    COUNT --> REPORT
+    REPORT --> END([END])
 ```
 
 ### 6. Agents

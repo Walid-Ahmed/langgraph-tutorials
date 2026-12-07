@@ -721,6 +721,114 @@ In our run the scores went `[6, 8]`: the first draft lost points, the critique s
 
 As for the misspelled run: only the round cap would have saved it. The typo made every verdict look like "revise", so the score and the verdict were both ignored; `rounds >= MAX_ROUNDS` doesn't depend on reading the verdict correctly, which is exactly why it's the guarantee. The companion folder also has `ex4_evaluator_loop_guard.py` (the cap alone) and `ex5_evaluator_headline_writer.py` (the same loop applied to news headlines, with two code checks in front of the judge).
 
+### Exercise 5.7 — A review analyzer
+
+The shape is Listing 5.5's fan-out and fan-in with one change: the two branches hang off `split_sentences` instead of `START`. Each branch reads the same `sentences` list and writes a field of its own, and `write_report` gathers both.
+
+**Listing B.17** — *Split a review, analyze it two ways at once, write one report. (Repo: `Exercise-Solutions/5-workflows/ex8_review_analyzer.py`.)*
+```python
+import re
+import sys
+from pathlib import Path
+
+from langgraph.graph import END, START, StateGraph
+from typing_extensions import TypedDict
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))   # util.py is at the repo root
+from util import plot_graph
+
+
+class ReviewState(TypedDict):
+    review: str               # the text the customer wrote
+    sentences: list[str]      # written only by split_sentences
+    longest: str              # written only by find_longest
+    word_counts: list[int]    # written only by count_words: one number per sentence
+    report: str               # written only by write_report
+
+
+def split_sentences(state: ReviewState) -> dict:
+    # Split after ".", "!" or "?" followed by a space. Simple, and good enough
+    # for a review; a real app might use a proper sentence splitter instead.
+    pieces = re.split(r"(?<=[.!?])\s+", state["review"].strip())
+    return {"sentences": [piece for piece in pieces if piece]}
+
+
+def find_longest(state: ReviewState) -> dict:
+    # Branch 1: reads sentences, writes only longest (measured in words).
+    longest = max(state["sentences"], key=lambda sentence: len(sentence.split()))
+    return {"longest": longest}
+
+
+def count_words(state: ReviewState) -> dict:
+    # Branch 2: reads the same sentences, writes only word_counts.
+    return {"word_counts": [len(sentence.split()) for sentence in state["sentences"]]}
+
+
+def write_report(state: ReviewState) -> dict:
+    # The fan-in: runs once, after both branches have written their fields.
+    counts = state["word_counts"]
+    report = (
+        f"Sentences: {len(state['sentences'])}\n"
+        f"Total words: {sum(counts)}\n"
+        f"Words per sentence: {counts}\n"
+        f"Longest sentence: {state['longest']}"
+    )
+    return {"report": report}
+
+
+graph = StateGraph(ReviewState)
+graph.add_node("split_sentences", split_sentences)
+graph.add_node("find_longest", find_longest)
+graph.add_node("count_words", count_words)
+graph.add_node("write_report", write_report)
+
+graph.add_edge(START, "split_sentences")
+for branch in ("find_longest", "count_words"):
+    graph.add_edge("split_sentences", branch)   # fan-out: both start after the split
+    graph.add_edge(branch, "write_report")      # fan-in: the report waits for both
+graph.add_edge("write_report", END)
+app = graph.compile()
+
+
+if __name__ == "__main__":
+    review = (
+        "The kettle boils water in under two minutes. "
+        "I really like that. "
+        "The lid is a little stiff at first, and the handle gets warm if you "
+        "leave it on the base too long. "
+        "Overall, good value for the price!"
+    )
+    initial_state = {"review": review}
+
+    result = app.invoke(initial_state)
+    print(result["report"])
+
+    print("\nstep by step (stream_mode='updates'):")
+    for update in app.stream(initial_state, stream_mode="updates"):
+        print(" ", update)
+
+    plot_graph(app, "review_analyzer_graph.png", print_mermaid=False)
+```
+
+**Output** (the step-by-step lines are shortened here):
+```text
+Sentences: 4
+Total words: 40
+Words per sentence: [8, 4, 22, 6]
+Longest sentence: The lid is a little stiff at first, and the handle gets warm if you leave it on the base too long.
+
+step by step (stream_mode='updates'):
+  {'split_sentences': {'sentences': ['The kettle boils water in under two minutes.', ...]}}
+  {'count_words': {'word_counts': [8, 4, 22, 6]}}
+  {'find_longest': {'longest': 'The lid is a little stiff at first, and the handle ...'}}
+  {'write_report': {'report': 'Sentences: 4\nTotal words: 40\n...'}}
+Graph saved to review_analyzer_graph.png
+```
+
+The answer to the question in italics is in the two `add_edge("split_sentences", branch)` lines. A node runs once every node with an edge into it has finished, so `find_longest` and `count_words` wait for the split and then run in the same step (in either order; here `count_words` printed first). `write_report` has an edge from each branch, so it waits for both and runs once. No reducer is needed because the branches only *read* `sentences` together; each one *writes* a different field, so nothing arrives twice for the same key in one step. If both branches wrote into one field, say a shared `stats` dict, LangGraph would raise `InvalidUpdateError`, just as in Exercise 5.6.
+
+The drawn graph, `review_analyzer_graph.png`, shows `split_sentences` with two arrows out and `write_report` with two arrows in: one diamond-shaped fan-out and fan-in, one step deeper than Listing 5.5's. `plot_graph` renders the PNG through an online service, so offline it prints a short note instead and the rest of the run is unaffected. Splitting on `.`, `!` and `?` is good enough for a review; a real app might swap in a proper sentence splitter, and because it lives in one node, nothing else in the graph has to change.
+
 ---
 
 ## B.6 Chapter 6 — Giving Your Model Tools
@@ -729,7 +837,7 @@ As for the misspelled run: only the round cap would have saved it. The typo made
 
 ### Exercise 6.1 — Four questions, no tools run
 
-**Listing B.17** — *Tools bound and asked, never run. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_1_four_questions.py`.)*
+**Listing B.18** — *Tools bound and asked, never run. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_1_four_questions.py`.)*
 ```python
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 llm_with_tools = llm.bind_tools([get_weather, get_local_time])   # the model may now ASK for them
@@ -785,7 +893,7 @@ The two legal words and the default are still there, because they come from `Lit
 
 ### Exercise 6.2 — A third tool
 
-**Listing B.18** — *A third tool, chosen by its description. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_2_temperature_tool.py`.)*
+**Listing B.19** — *A third tool, chosen by its description. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_2_temperature_tool.py`.)*
 ```python
 @tool
 def celsius_to_fahrenheit(celsius: float) -> float:
@@ -865,7 +973,7 @@ In all three of our runs the model asked only for `get_weather`. It couldn't ask
 
 ### Exercise 6.6 — When one step needs another's answer
 
-**Listing B.19** — *Parallel calls on and off for a two-step sum. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_6_add_then_subtract.py`.)*
+**Listing B.20** — *Parallel calls on and off for a two-step sum. (Repo, excerpt: `Exercise-Solutions/6-agents/ex6_6_add_then_subtract.py`.)*
 ```python
 @tool
 def add(a: int, b: int) -> int:
@@ -932,7 +1040,7 @@ The run ends on a `ToolMessage`. The model asked for `add`, the tool ran, and no
 
 ### Exercise 7.2 — Cap the loop gracefully
 
-**Listing B.20** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
+**Listing B.21** — *Route the capped case to a node that writes a real reply. (Repo, excerpt: `Exercise-Solutions/6-agents/ex4_give_up_node.py`.)*
 ```python
 def should_use_tools(state: AgentState) -> str:
     if state["iteration_count"] >= 5:
@@ -971,7 +1079,7 @@ Four lines instead of fifteen, and the same behavior on Q1–Q3. What you lose i
 
 ### Exercise 7.4 — Multi-turn by hand
 
-**Listing B.21** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
+**Listing B.22** — *Thread the history yourself. (Repo: `Exercise-Solutions/6-agents/ex3_conversation_memory.py`.)*
 ```python
 initial_state = {"messages": [HumanMessage("Add 3 and 4, then multiply by 2.")]}
 first = agent.invoke(initial_state)
@@ -1012,7 +1120,7 @@ The Discord request cannot even be attempted. `send_discord_message` takes only 
 
 ### Exercise 8.2 — A third agent in the line
 
-**Listing B.22** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
+**Listing B.23** — *A reviewer that can send the report back. (Repo, excerpt: `Exercise-Solutions/6-agents/ex5_reviewer_agent.py`.)*
 ```python
 from typing import Literal, TypedDict
 ...
@@ -1338,7 +1446,7 @@ The checkpoint *is* restored, and then your input is applied as an update on top
 pip install langgraph-checkpoint-sqlite
 ```
 
-**Listing B.23** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
+**Listing B.24** — *A file-backed checkpointer. (Repo, excerpt: `Exercise-Solutions/7-checkpointing/ex1_sqlite_saver.py`, which takes the question as its argument.)*
 ```python
 from langgraph.checkpoint.sqlite import SqliteSaver
 
@@ -1406,7 +1514,7 @@ Only the first version needs `update_state`. In the second, `Command(resume=...)
 
 ### Exercise 10.1 — Store by hand
 
-**Listing B.24** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
+**Listing B.25** — *The whole Store API in a dozen lines. (Repo: `Exercise-Solutions/8-long-term-memory/ex1_store_by_hand.py`.)*
 ```python
 import time
 from langgraph.store.memory import InMemoryStore
@@ -1529,7 +1637,7 @@ The episodic change (an approved short answer) mostly carries over to questions 
 
 ### Exercise 11.4 — Approve before saving
 
-**Listing B.25** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
+**Listing B.26** — *A human gate on procedural memory. (Repo, excerpt: `Exercise-Solutions/8-long-term-memory/ex2_approve_procedural.py`.)*
 ```python
 def learn_from_feedback(user_id, question, answer, feedback) -> list[str]:
     ...                                                  # build prompts, call optimizer
@@ -1654,7 +1762,7 @@ Every read and write of the profile goes through that namespace, so two users ca
 
 ### Exercise 13.1 — Find the slow node without opening LangSmith
 
-**Listing B.26** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
+**Listing B.27** — *A timing decorator for nodes. (Repo, excerpt: `Exercise-Solutions/10-observability/ex1_time_nodes.py`.)*
 ```python
 import time
 from functools import wraps
@@ -1794,7 +1902,7 @@ Our fix took four tries, each one tested on the case three times before a full r
 3. *"…Instead, search the records and list each person's won and lost deals…"* It still declined without searching on all three tries: "never" outweighed "search".
 4. Phrasing the rule as an action worked best:
 
-**Listing B.27** — *The rule that passed most often (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
+**Listing B.28** — *The rule that passed most often (system prompt, after the row-check rule). (Repo: `Exercise-Solutions/12-evaluation-agentic-rag/ex4_performance_rule.txt`.)*
 ```text
 When asked who performs best or worst, search the opportunities and sales reps,
 list each rep's won and lost deals, and don't name a best or worst performer:

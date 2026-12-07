@@ -1,4 +1,4 @@
-# ex2_approve_procedural.py: a human gate on procedural memory (Chapter 11, Exercise 11.4; Appendix B, Listing B.23).
+# ex2_approve_procedural.py: a human gate on procedural memory (Chapter 11, Exercise 11.4; Appendix B, Listing B.26).
 # 8-Long-Term-Memory/06_procedural_memory.py, except that every section the optimizer
 # wants to change is shown OLD vs NEW and saved only if you type y.
 # Needs OPENAI_API_KEY in the repo-root .env; langmem. Interactive. Run from the repository root:

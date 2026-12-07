@@ -2,7 +2,7 @@
 
 Runnable solutions to the book's end-of-chapter exercises. Each file is self-contained and runnable from the repo root. Appendix B of the book walks through every solution, including a few short ones that exist only in the book.
 
-Attempt each exercise yourself before opening its solution — the exercises are designed so that the gap between "I read the tutorial" and "I can build it" is exactly what you practice here. When you do read a solution, compare its approach with yours rather than just confirming it runs: most exercises have more than one valid wiring.
+Try each exercise before opening its solution.
 
 ## Structure
 

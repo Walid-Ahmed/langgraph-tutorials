@@ -72,10 +72,11 @@ OPENAI_API_KEY=your_key_here
 | `5-workflows/ex1_tone_step.py` | Extend prompt chain with a casual tone step |
 | `5-workflows/ex2_parallel_fourth_branch.py` | Add a fourth branch (`divide`) to the add/subtract/multiply fan-out (no API key) |
 | `5-workflows/ex3_structured_router.py` | Classify input and route to a specialist node |
+| `5-workflows/ex3b_router_rag_bonus.py` | 5.4 bonus: a fourth label, `policy`, routed into the RAG chain |
 | `5-workflows/ex4_evaluator_loop_guard.py` | Add a MAX_ROUNDS exit to the support-reply review loop |
 | `5-workflows/ex5_evaluator_headline_writer.py` | Swap the domain: a news-headline writer graded clear/unclear, with two code checks |
 | `5-workflows/ex6_evaluator_strict_score.py` | A numeric 1–10 review score, approve at ≥ 8, plus the round cap |
-| `5-workflows/ex7_show_sources.py` | 5.2: record what was retrieved, cite it, and say when the context isn't enough |
+| `5-workflows/ex7_show_sources.py` | 5.2: record what was retrieved, cite only retrieved chunks (checked in code), and say when the context isn't enough |
 | `5-workflows/ex8_review_analyzer.py` | 5.7: split a product review into sentences, then find the longest sentence and count words per sentence in parallel, and merge both into a report (no API key) |
 
 ### 6. Agents
@@ -90,6 +91,7 @@ OPENAI_API_KEY=your_key_here
 | `6-agents/ex2_iteration_cap.py` | Cap the agent loop at 5 iterations |
 | `6-agents/ex3_conversation_memory.py` | Multi-turn agent with carry-over history |
 | `6-agents/ex4_give_up_node.py` | 7.2: route the capped case to a node that writes a real reply |
+| `6-agents/ex7_3_create_agent.py` | 7.3: `04_rag_as_tool.py`'s agent rebuilt with `create_agent` |
 | `6-agents/ex5_reviewer_agent.py` | 8.2: a reviewer agent that can send the report back with a `Command` |
 | `6-agents/ex8_7_scripted_supervisor.py` | 8.7: the supervisor with scripted models, showing the feedback path and the `MAX_WORKER_RUNS` cap (no API key) |
 | `6-agents/ex8_8_wedding_planner.py` | 8.8: a supervisor plans a wedding with guest-list, venue and budget agents, in an order code enforces |
@@ -105,6 +107,7 @@ OPENAI_API_KEY=your_key_here
 |------|----------|
 | `8-long-term-memory/ex1_store_by_hand.py` | 10.1: the Store API by hand (no API key) |
 | `8-long-term-memory/ex2_approve_procedural.py` | 11.4: approve each procedural-memory change before it is saved |
+| `8-long-term-memory/ex3_inspect_before_trust.py` | 11.1: search scores for two timeline facts, and updating a fact by id |
 
 ### 10. Observability (book Chapter 13)
 | File | Exercise |
@@ -128,19 +131,21 @@ These use LangSmith (`LANGSMITH_API_KEY`, `LANGSMITH_TRACING=true`) and work on 
 | `12-evaluation-agentic-rag/ex1_new_cases.py` | 14.1: three new cases graded with the chapter's nine evaluators before they join the dataset |
 | `12-evaluation-agentic-rag/ex2_judge_agreement.py` | 14.2: hand labels vs gpt-4o and gpt-4o-mini judges on the same 18 answers (`ex2_run1_answers.json`) |
 | `12-evaluation-agentic-rag/ex3_substring_safety.py` | 14.3: break the safety checks by matching substrings instead of whole words |
-| `12-evaluation-agentic-rag/ex4_performance_rule.txt` | 14.4: the system-prompt rule that fixed the `rep_performance` case (append it to `SYSTEM_PROMPT` in `src/agents.py`) |
+| `12-evaluation-agentic-rag/ex4_performance_rule.txt` | 14.4: the system-prompt rule that worked best for the `rep_performance` case, though not every time (append it to `SYSTEM_PROMPT` in `src/agents.py`) |
 
 ### 13. Agent Server (book Chapter 16)
 16.1–16.3 need the server in `13-Agent-Server/pending-command-demo/` running; 16.4–16.6 run the FastAPI backend in-process. Use that folder's virtual environment; the commands are in [`13-agent-server/README.md`](13-agent-server/README.md).
 
 | File | Exercise |
 |------|----------|
-| `13-agent-server/ex1_reuse_thread.py` | 16.1: one thread, `PING` twice, then `GET_STATUS` |
+| `13-agent-server/ex1_reuse_thread.py` | 16.1: one thread keeps the cart; a new thread starts empty |
 | `13-agent-server/ex2_router_forgets_to_clear.py` | 16.2: drop the clear and watch the command stay in state |
 | `13-agent-server/ex3_unknown_command.py` | 16.3: a command the router doesn't know |
 | `13-agent-server/ex4_two_users.py` | 16.4: two users, two threads |
 | `13-agent-server/ex5_no_checkpointer.py` | 16.5: compile with no checkpointer |
 | `13-agent-server/ex6_restart.py` | 16.6: restart the service and read the state back |
+| `13-agent-server/ex7_assistant_checkout.py` | 16.7: ask the assistant to pay; it points to the Checkout button |
+| `13-agent-server/ex8_no_read_only.py` | 16.8: break the reports agent's read-only lock on purpose |
 
 
 ## Graph Gallery

@@ -55,7 +55,8 @@ def split_sentences(state: ReviewState) -> dict:
 
 def find_longest(state: ReviewState) -> dict:
     # Branch 1: reads sentences, writes only longest (measured in words).
-    longest = max(state["sentences"], key=lambda sentence: len(sentence.split()))
+    # default="" covers an empty or blank review, which has no sentences at all.
+    longest = max(state["sentences"], key=lambda sentence: len(sentence.split()), default="")
     return {"longest": longest}
 
 

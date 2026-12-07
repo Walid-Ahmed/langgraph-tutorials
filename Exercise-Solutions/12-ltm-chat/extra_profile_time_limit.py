@@ -30,7 +30,9 @@ def get_fresh_profile(
     if saved_at.tzinfo is None:   # SqliteStore returns UTC times with no time zone
         saved_at = saved_at.replace(tzinfo=timezone.utc)
     if now - saved_at > MAX_PROFILE_AGE:
-        memory.clear_profile(store, user_id)   # the history holds the same facts
+        # clear_profile deletes the profile AND its history: the history holds the same
+        # facts, so they expire together (the run prints "history left : []").
+        memory.clear_profile(store, user_id)
         return None
     return profile
 

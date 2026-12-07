@@ -1,7 +1,7 @@
 # Run from the repository root:
 #   python "Exercise-Solutions/6-agents/ex3_conversation_memory.py"
 #
-# Exercise 7.4 — Multi-turn by hand (Appendix B, Listing B.19)
+# Exercise 7.4 — Multi-turn by hand (Appendix B, Listing B.22)
 #
 # What it shows: without a checkpointer the caller carries the history.
 # We save first["messages"], append the follow-up question, and pass the

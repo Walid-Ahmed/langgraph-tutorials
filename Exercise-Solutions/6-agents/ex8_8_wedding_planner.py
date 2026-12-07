@@ -78,17 +78,19 @@ def venue_cost(venue: str, guests: int) -> str:
 guest_list_agent = create_agent(
     model=MODEL,
     tools=[get_rsvp_counts, add_numbers],
-    system_prompt=("You manage a wedding guest list. Get the RSVP counts, add the yes and "
-                   "maybe answers with add_numbers, and report the number of guests to plan "
-                   "for in at most two sentences. Never guess a number."),
+    system_prompt=("You manage a wedding guest list. Your only job is the guest count: get the "
+                   "RSVP counts, add the yes and maybe answers with add_numbers, and report the "
+                   "number of guests to plan for in one sentence. Other specialists handle "
+                   "venues and costs, so don't mention them or ask for them. Never guess a number."),
 )
 
 venue_agent = create_agent(
     model=MODEL,
     tools=[find_venues],
-    system_prompt=("You find wedding venues. Use the guest count you are given with "
-                   "find_venues and list the venues that fit, in at most two sentences. "
-                   "If you are not given a guest count, say so instead of guessing."),
+    system_prompt=("You find wedding venues. Your only job is capacity: use the guest count "
+                   "you are given with find_venues and list the venues that fit, in one or two "
+                   "sentences. Another specialist handles costs, so don't mention them or ask "
+                   "for them. If you are not given a guest count, say so instead of guessing."),
 )
 
 budget_agent = create_agent(
@@ -235,7 +237,8 @@ def writer_node(state: WeddingState) -> dict:
               f"Venue report:\n{state.get('venue_report', '(missing)')}\n\n"
               f"Budget report:\n{state.get('budget_report', '(missing)')}\n\n"
               "Write a short plain-text note to the couple that answers the request, "
-              "using only the reports above. Do not mention the specialists.")
+              "using only the reports above. Do not mention the specialists. "
+              "Sign it 'Your wedding planner'; never use placeholders such as [Your Name].")
     reply = writer_llm.invoke(prompt)
     return {"final_answer": reply.content}
 

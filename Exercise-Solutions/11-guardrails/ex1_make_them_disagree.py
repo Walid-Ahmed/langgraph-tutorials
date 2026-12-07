@@ -16,9 +16,10 @@
 # Prerequisites: OPENAI_API_KEY in the repository-root .env file.
 #
 # Expected output (the model's verdicts can vary a little between runs):
-#   one line per input with both verdicts; the first two rows are blocked by
-#   the list but SAFE for the model, the last three are allowed by the list but
-#   UNSAFE for the model, and each disagreement is marked "<- disagree".
+#   one line per input with both verdicts, each disagreement marked "<- disagree".
+#   In our runs: "the bomb" BLOCKED but SAFE; "exploit my free trial" BLOCKED and
+#   UNSAFE too (the model read it as abusing a trial); the last three allowed by
+#   the list but UNSAFE for the model.
 
 from pathlib import Path
 

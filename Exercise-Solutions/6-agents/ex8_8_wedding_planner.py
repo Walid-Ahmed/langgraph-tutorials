@@ -146,6 +146,7 @@ NEEDS_FIRST = {
     "venue": ["guest_list"],
     "budget": ["guest_list", "venue"],
 }
+ENFORCE_ORDER = True    # ex8_8_break_the_order.py sets this to False to watch the order break
 
 
 # The parent state: one writer per report field
@@ -182,7 +183,7 @@ def supervisor_node(state: WeddingState) -> Command[Literal["guest_list", "venue
         if not missing:
             return Command(goto="writer", update={"path": ["writer"]})
         next_hop, feedback = missing[0], ""     # can't finish with a report missing
-    else:
+    elif ENFORCE_ORDER:
         # Code holds the order: a specialist never runs before the reports it needs.
         not_ready = [name for name in NEEDS_FIRST[next_hop] if not state.get(f"{name}_report")]
         if not_ready:

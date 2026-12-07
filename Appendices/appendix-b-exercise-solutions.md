@@ -1101,7 +1101,7 @@ You carried the history from one run to the next by hand: saved `first["messages
 
 ## B.8 Chapter 8 — Acting Agents and Multi-Agent Handoffs
 
-*Repository folder: `6-Agents/08-notify-agent/`, `6-Agents/10_two_agents_with_state.py`, `6-Agents/11_parallel_subgraphs.py` and `6-Agents/11b_subagents.py` are the starting points. The solutions to Exercises 8.2 and 8.7 are in `Exercise-Solutions/6-agents/`, and Exercise 8.6's is `6-Agents/09_two_agents_direct.py`; the others are short enough to live here only.*
+*Repository folder: `6-Agents/08-notify-agent/`, `6-Agents/10_two_agents_with_state.py`, `6-Agents/11_parallel_subgraphs.py` and `6-Agents/11b_subagents.py` are the starting points. The solutions to Exercises 8.2, 8.7 and 8.8 are in `Exercise-Solutions/6-agents/`, and Exercise 8.6's is `6-Agents/09_two_agents_direct.py`; the others are short enough to live here only.*
 
 ### Exercise 8.1 — Try to redirect it
 
@@ -1373,6 +1373,90 @@ Route: supervisor -> nutrition -> nutrition -> nutrition -> nutrition -> writer 
 ```
 
 In the first route, the second `nutrition` hop carries the feedback, and `run_specialist` shows the nutrition agent its previous report plus what to fix. In the second, the prompt never says stop. `supervisor_node`'s first `if`, `worker_runs >= MAX_WORKER_RUNS`, does: after four specialist runs, code sends the graph to the writer, which still produces a card from the best reports it has.
+
+### Exercise 8.8 — Plan a wedding with a supervisor
+
+The solution is `Exercise-Solutions/6-agents/ex8_8_wedding_planner.py`. It keeps the shape of Listings 8.8 and 8.9, a supervisor hub with specialists as spokes, and changes what sits in it: sample `RSVPS` and `VENUES` dicts, three tools that read them, three specialists, and a `WeddingState` with one report field per specialist. The new part is the order. The kitchen specialists in §8.6 could run in either order; here the venue agent needs the guest count and the budget agent needs both earlier reports. Two small pieces of code handle that:
+
+```python
+# Which reports each specialist needs before it can do its job.
+NEEDS_FIRST = {
+    "guest_list": [],
+    "venue": ["guest_list"],
+    "budget": ["guest_list", "venue"],
+}
+
+# In supervisor_node, after the model's decision:
+    elif ENFORCE_ORDER:
+        # Code holds the order: a specialist never runs before the reports it needs.
+        not_ready = [name for name in NEEDS_FIRST[next_hop] if not state.get(f"{name}_report")]
+        if not_ready:
+            next_hop, feedback = not_ready[0], ""
+
+# In run_specialist, before the agent runs:
+    for earlier in NEEDS_FIRST[name]:
+        # The handoff: earlier specialists' answers travel through the state.
+        label = earlier.replace("_", " ").capitalize()
+        task += f"\n\n{label} report:\n{state[f'{earlier}_report']}"
+```
+
+`NEEDS_FIRST` is a plain dict we wrote, not a LangGraph feature. The supervisor still decides who runs next, but if it picks a specialist whose inputs aren't ready, code sends the first missing one instead. `run_specialist` uses the same dict to hand each specialist the reports it depends on, so the venue agent sees the guest count and the budget agent sees the guest count and the venue list. A `finish` with a report missing is redirected the same way, and `MAX_WORKER_RUNS = 6` (three specialists, one retry each) still caps the loop.
+
+```bash
+python "Exercise-Solutions/6-agents/ex8_8_wedding_planner.py"
+```
+
+**Output:**
+```text
+Request: Nadia and Tom are getting married in June. Count everyone on our RSVP list who said yes or maybe, find the venues that can hold them, and tell us which ones keep the venue and catering under 18,000 CAD.
+
+[supervisor] -> guest_list
+[guest_list] wrote guest_list_report:
+You should plan for 112 guests based on the RSVP list.
+
+[supervisor] -> venue
+[venue] wrote venue_report:
+The venues that can accommodate at least 112 guests are Riverside Hall (holds 140), Old Mill Loft (holds 120), and Harbour Ballroom (holds 250).
+
+[supervisor] -> budget
+[budget] wrote budget_report:
+The venues Riverside Hall and Old Mill Loft both keep the venue and catering costs under 18,000 CAD, with costs of 16,640 CAD and 17,120 CAD respectively. However, Harbour Ballroom exceeds the budget at 25,440 CAD. Therefore, only Riverside Hall and Old Mill Loft are suitable options for Nadia and Tom's wedding.
+
+[supervisor] -> writer
+Route: supervisor -> guest_list -> venue -> budget -> writer
+
+Plan for the couple:
+Dear Nadia and Tom,
+
+Congratulations on your upcoming wedding in June! Based on your RSVP list, you should plan for 112 guests.
+
+The venues that can accommodate at least this number are Riverside Hall (holds 140), Old Mill Loft (holds 120), and Harbour Ballroom (holds 250). However, only Riverside Hall and Old Mill Loft keep the venue and catering costs under 18,000 CAD, with costs of 16,640 CAD and 17,120 CAD respectively. Unfortunately, Harbour Ballroom exceeds the budget at 25,440 CAD.
+
+Therefore, your suitable options are Riverside Hall and Old Mill Loft.
+
+Best wishes,
+Your wedding planner
+```
+
+We ran it three times. The route and the numbers were the same every time: 112 guests (98 yes plus 14 maybe), Riverside Hall at 16,640 CAD and Old Mill Loft at 17,120 CAD under the limit, and Harbour Ballroom at 25,440 CAD over it. The wording changes from run to run. Our first version taught us something about prompts, too. Every specialist sees the whole request, which mentions guests, venues and costs, so the guest-list agent sometimes commented on costs, and once made one up; the supervisor caught it and sent the agent back. Telling each specialist that its job is only its own part, and that others handle the rest, fixed that. The writer also signed its first letters "[Your Name]" until its prompt said how to sign.
+
+For the break, `ex8_8_break_the_order.py` loads the planner, scripts a supervisor whose first answer is `next="budget"`, and runs the graph twice, flipping the planner's `ENFORCE_ORDER` switch. It needs no API key:
+
+```bash
+python "Exercise-Solutions/6-agents/ex8_8_break_the_order.py"
+```
+
+**Output:**
+```text
+=== With the NEEDS_FIRST check ===
+Route: supervisor -> guest_list -> venue -> budget -> writer
+
+=== Without the NEEDS_FIRST check ===
+Route so far: supervisor -> budget
+The run stopped with KeyError: 'guest_list_report'
+```
+
+With the check, the supervisor's bad first choice never reaches a specialist. Without it, the budget node runs first, and `run_specialist` asks the state for a guest-list report that nobody has written. In the real runs the prompt alone kept the right order, because the reports in it make the dependencies easy to see. That's the same lesson as `MAX_WORKER_RUNS` in Exercise 8.7: the prompt usually gets it right, and code makes sure it always does.
 
 ## B.9 Chapter 9 — Checkpointing
 

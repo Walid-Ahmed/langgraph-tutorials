@@ -1,4 +1,4 @@
-# ex4_give_up_node.py: the capped agent loop ends in a node that writes a real reply (Chapter 7, Exercise 7.2; Appendix B, Listing B.18).
+# ex4_give_up_node.py: the capped agent loop ends in a node that writes a real reply (Chapter 7, Exercise 7.2; Appendix B, Listing B.21).
 # Listing 7.5's loop, but the cap routes to give_up, which asks a model WITHOUT tools to
 # summarize what was found, so the user gets an answer instead of a dangling tool call.
 # Needs OPENAI_API_KEY in .env. Run from the repository root:

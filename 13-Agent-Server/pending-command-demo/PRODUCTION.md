@@ -1,6 +1,6 @@
 # From a laptop to a production host
 
-Companion notes for Chapter 16 of *Building AI Agents with LangGraph*, §16.13. The chapter keeps a short version; this page has the full notes, with the commands and settings we tried against this folder's shop. Section numbers (§16.x) and exercise numbers refer to the book.
+Companion notes for Chapter 16 of *Hands-On LangGraph*, §16.13. The chapter keeps a short version; this page has the full notes, with the commands and settings we tried against this folder's shop. Section numbers (§16.x) and exercise numbers refer to the book.
 
 Both halves of Chapter 16 ran on one laptop. `langgraph dev` keeps threads in memory, and uvicorn on port 8000 is a single process. Production changes where the graph runs and who can reach it, not what the graph does.
 

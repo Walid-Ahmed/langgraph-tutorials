@@ -1,6 +1,6 @@
 # Checkpointing
 
-Code for Chapter 9 and Appendix G of *Building AI Agents with LangGraph*. The book explains each program; this page lists them and how to run them.
+Code for Chapter 9 and Appendix G of *Hands-On LangGraph*. The book explains each program; this page lists them and how to run them.
 
 **Needs:** `OPENAI_API_KEY` for the chat, document-review, human-review and PostgreSQL examples. `01-state-snapshots/`, `02-memory-saver/00_simple_counter.py` and `04-resume-after-failure/` need no key. `06-postgres-saver/` also needs PostgreSQL and `DB_URI`; see [its README](06-postgres-saver/README.md).
 

@@ -1,6 +1,6 @@
 # An agentic RAG chatbot
 
-Code for Chapter 14 of *Building AI Agents with LangGraph* (the chatbot that Chapter 14 evaluates; the evaluation code is in [`12-Evaluation/`](../12-Evaluation/)).
+Code for Chapter 14 of *Hands-On LangGraph* (the chatbot that Chapter 14 evaluates; the evaluation code is in [`12-Evaluation/`](../12-Evaluation/)).
 
 **Needs:** `OPENAI_API_KEY`. Copy `.env.example` to `.env` in this folder; add `LANGSMITH_API_KEY` if you want traces.
 

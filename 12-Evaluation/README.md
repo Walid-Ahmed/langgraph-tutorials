@@ -1,6 +1,6 @@
 # Evaluation
 
-Code for Chapter 14 of *Building AI Agents with LangGraph*. The book explains each program; this page lists them and how to run them.
+Code for Chapter 14 of *Hands-On LangGraph*. The book explains each program; this page lists them and how to run them.
 
 **Needs:** `OPENAI_API_KEY` and `LANGSMITH_API_KEY`, except where noted. Install the dependencies from the repository root with `pip install -r requirements.txt`.
 

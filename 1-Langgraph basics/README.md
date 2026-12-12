@@ -1,6 +1,6 @@
 # Your first graph
 
-Code for Chapters 1 and 2 of *Building AI Agents with LangGraph*. The book explains each program; this page lists them and how to run them.
+Code for Chapters 1 and 2 of *Hands-On LangGraph*. The book explains each program; this page lists them and how to run them.
 
 **Needs:** nothing. No model, no API key, no network.
 

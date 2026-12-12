@@ -1,6 +1,6 @@
 # Conditional edges
 
-Code for Chapter 4 of *Building AI Agents with LangGraph*. The book explains each program; this page lists them and how to run them.
+Code for Chapter 4 of *Hands-On LangGraph*. The book explains each program; this page lists them and how to run them.
 
 **Needs:** `OPENAI_API_KEY` for `06_retry_loop.py` and `07_friday_inbox.py`; the others need no key.
 

@@ -1,6 +1,6 @@
 # A small shop on LangGraph Server
 
-Companion code for Chapter 16 of *Building AI Agents with LangGraph*.
+Companion code for Chapter 16 of *Hands-On LangGraph*.
 
 One graph, `shop`, serves a tiny store with three products. Each shopper has one thread, and three kinds of call reach the shop:
 

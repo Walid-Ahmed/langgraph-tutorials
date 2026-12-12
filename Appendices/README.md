@@ -1,6 +1,6 @@
 # Appendices
 
-The appendices of *Building AI Agents with LangGraph* (Walid Ahmed & Kerolos Yacoub). The paperback leaves them out to keep the printed book a manageable size, so they live here; the eBook includes them.
+The appendices of *Hands-On LangGraph* (Walid Ahmed & Kerolos Yacoub). The paperback leaves them out to keep the printed book a manageable size, so they live here; the eBook includes them.
 
 | Appendix | Title | Status |
 |---|---|---|

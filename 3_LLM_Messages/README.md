@@ -1,6 +1,6 @@
 # Chat history in state
 
-Code for Chapter 3 of *Building AI Agents with LangGraph*. The book explains each program; this page lists them and how to run them.
+Code for Chapter 3 of *Hands-On LangGraph*. The book explains each program; this page lists them and how to run them.
 
 **Needs:** `OPENAI_API_KEY` in the root `.env` (not for `06_extend_messages_state.py`).
 

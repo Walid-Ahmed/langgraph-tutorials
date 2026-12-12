@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌏 Smart Travel Planner
+#  Smart Travel Planner
 
 ### A multi-agent AI travel advisor built on the **SubAgents pattern**
 
@@ -52,6 +52,7 @@ weaves everything back into a single day-by-day plan with flights, a hotel, acti
 | [12. Build phases](#12--build-phases) | How the project was assembled |
 | [13. Extending it](#13--extending-it) | Add your own subagent |
 | [14. Known limitations](#14--known-limitations) | Honest list of rough edges |
+| [15. What changed in v2.0](#15--what-changed-in-v20) | The refactor: new layout, fixed bugs |
 
 ---
 
@@ -139,7 +140,7 @@ flowchart TD
 | --- | --- |
 | **Only the supervisor talks to you** | Subagents never address the user. One consistent advisor persona. |
 | **Subagents are stateless tools** | Each is wrapped with `@tool` and gets a *fresh* context every call — no cross-domain pollution. |
-| **Only the final text comes back** | A subagent's internal reasoning stays inside it; the supervisor receives just `result["messages"][-1].text`. |
+| **Only the final text comes back** | A subagent's internal reasoning stays inside it; the supervisor receives just the final text, read by the shared `message_text()` helper. |
 
 ---
 
@@ -211,7 +212,7 @@ flowchart LR
 | **Responsibilities** | Parse requirements → choose subagents → synthesize results → handle follow-ups |
 | **State** | **Stateful** — conversation history via `InMemorySaver` checkpointer |
 | **Tools** | `search_flights` · `search_hotels` · `search_activities` · `create_itinerary` (all wrapped subagents) |
-| **Source** | [supervisor.py](supervisor.py) |
+| **Source** | [travel_planner/agents/supervisor.py](travel_planner/agents/supervisor.py) |
 
 > *Prompt focus:* "You are a professional travel planning assistant. Coordinate specialists to create comprehensive
 > travel plans. Be conversational, make specific recommendations, and consider budget and preferences throughout."
@@ -224,7 +225,7 @@ flowchart LR
 | **Domain** | Air travel search and recommendations |
 | **Expertise** | Routes, airlines, pricing, layovers, travel times |
 | **State** | Stateless (fresh context each call) |
-| **Source** | [subagents/flights.py](subagents/flights.py) |
+| **Source** | [travel_planner/agents/flights.py](travel_planner/agents/flights.py) |
 
 | Tool | Purpose | Parameters |
 | --- | --- | --- |
@@ -244,7 +245,7 @@ flowchart LR
 | **Domain** | Accommodation search and recommendations |
 | **Expertise** | Hotels, neighborhoods, amenities, traveler types |
 | **State** | Stateless (fresh context each call) |
-| **Source** | [subagents/hotels.py](subagents/hotels.py) |
+| **Source** | [travel_planner/agents/hotels.py](travel_planner/agents/hotels.py) |
 
 | Tool | Purpose | Parameters |
 | --- | --- | --- |
@@ -264,7 +265,7 @@ flowchart LR
 | **Domain** | Things to do, attractions, restaurants |
 | **Expertise** | Local experiences, cuisine, cultural sites, entertainment |
 | **State** | Stateless (fresh context each call) |
-| **Source** | [subagents/activities.py](subagents/activities.py) |
+| **Source** | [travel_planner/agents/activities.py](travel_planner/agents/activities.py) |
 
 | Tool | Purpose | Parameters |
 | --- | --- | --- |
@@ -285,7 +286,7 @@ flowchart LR
 | **Domain** | Schedule optimization and trip organization |
 | **Expertise** | Day planning, route optimization, pacing, logistics |
 | **State** | Stateless (fresh context each call) |
-| **Source** | [subagents/itinerary.py](subagents/itinerary.py) |
+| **Source** | [travel_planner/agents/itinerary.py](travel_planner/agents/itinerary.py) |
 
 | Tool | Purpose | Parameters |
 | --- | --- | --- |
@@ -320,51 +321,75 @@ flowchart LR
 
 ## 5. 📁 Project structure
 
+Everything lives in one package, `travel_planner/`, with a single level of nesting. The two files at the
+root are thin entry points, kept so `python main.py` and `uvicorn api:app` work exactly as before.
+
 ```
-travel_planner/
+MlopsMena_travel_planner/
 │
-├── main.py                 🚀 ENTRY POINT — interactive REPL, streams agent steps
-├── supervisor.py           🧠 Supervisor agent + the four @tool subagent wrappers
+├── main.py                 🚀 CLI entry point    → travel_planner.cli      (6 lines)
+├── api.py                  🌐 ASGI entry point   → travel_planner.api      (13 lines)
 │
-├── subagents/              🤖 THE SPECIALISTS (each = prompt + tools + factory fn)
-│   ├── __init__.py            exports create_*_agent factories
-│   ├── flights.py          ✈️  search_flights · compare_flight_prices
-│   ├── hotels.py           🏨 search_hotels · get_hotel_recommendation
-│   ├── activities.py       🎯 search_activities · search_restaurants · get_activity_recommendations
-│   └── itinerary.py        📅 create_daily_schedule · optimize_route · generate_trip_summary
+├── travel_planner/         📦 THE PACKAGE
+│   ├── __init__.py            exports settings + create_supervisor_agent
+│   ├── config.py           ⚙️  settings + .env — the only module that reads the environment
+│   ├── prompts.py          📝 all five system prompts, in one place
+│   ├── messages.py         🔤 message_text() · tools_used() — LangChain message helpers
+│   ├── schemas.py          📐 Pydantic request/response models
+│   ├── service.py          🧰 PlannerService — the planner, with no HTTP attached
+│   ├── api.py              🌐 FastAPI routes (thin — all state lives in the service)
+│   ├── cli.py              💬 interactive REPL, streams agent steps
+│   ├── mock_data.py        🗄️ mock travel data + get_flights/hotels/activities/restaurants()
+│   │
+│   └── agents/             🤖 THE AGENTS
+│       ├── __init__.py        SPECIALISTS registry + build_specialists()
+│       ├── supervisor.py   🧠 supervisor + the four @tool specialist wrappers
+│       ├── flights.py      ✈️  search_flights · compare_flight_prices
+│       ├── hotels.py       🏨 search_hotels · get_hotel_recommendation
+│       ├── activities.py   🎯 search_activities · search_restaurants · get_activity_recommendations
+│       └── itinerary.py    📅 create_daily_schedule · optimize_route · generate_trip_summary
 │
-├── tools/
-│   ├── __init__.py
-│   └── mock_data.py        🗄️ Mock travel data + get_flights/hotels/activities/restaurants()
-│
-├── api.py                  🌐 HTTP API (FastAPI) — GET /health · POST /plan
-│
+├── postman_collection.json 📮 importable API tests — health · conversation · memory control
 ├── requirements.txt        📦 langchain · langgraph · fastapi · uvicorn · python-dotenv
-├── .env.example            🔑 Template for your API key
-└── README.md               📖 You are here
+├── .env.example            🔑 template for your API key
+└── README.md               📖 you are here
 ```
+
+**What each layer is responsible for:**
+
+| Layer | Files | Knows about |
+| --- | --- | --- |
+| 🚪 **Entry points** | `main.py` · `api.py` | Nothing but the package |
+| 🖥️ **Transport** | `cli.py` · `api.py` · `schemas.py` | How to talk to a human or over HTTP |
+| 🧰 **Service** | `service.py` | Building the agents once, and running one request |
+| 🤖 **Agents** | `agents/*` | Travel domain logic and routing |
+| 🗄️ **Data** | `mock_data.py` | Where travel data comes from |
+| ⚙️ **Shared** | `config.py` · `prompts.py` · `messages.py` | Used by any layer, depends on none |
 
 **Dependency direction** — every arrow points down; nothing points back up:
 
 ```mermaid
-flowchart LR
-    A["main.py<br/><i>REPL + streaming</i>"] --> B["supervisor.py<br/><i>orchestration</i>"]
-    B --> C["subagents/__init__.py"]
-    C --> D["flights.py"]
-    C --> E["hotels.py"]
-    C --> F["activities.py"]
-    C --> G["itinerary.py"]
-    D --> H["tools/mock_data.py"]
-    E --> H
-    F --> H
-    G -.->|"no data dep —<br/>pure formatting"| H
+flowchart TD
+    E1["main.py"]:::entry --> CLI["cli.py<br/><i>REPL</i>"]:::app
+    E2["api.py"]:::entry --> API["travel_planner/api.py<br/><i>FastAPI routes</i>"]:::app
+    API --> SVC["service.py<br/><i>PlannerService</i>"]:::app
+    CLI --> SUP["agents/supervisor.py<br/><i>orchestration</i>"]:::agent
+    SVC --> SUP
+    SUP --> REG["agents/__init__.py<br/><i>SPECIALISTS registry</i>"]:::agent
+    REG --> SPEC["flights · hotels<br/>activities · itinerary"]:::agent
+    SPEC --> D[("mock_data.py")]:::data
 
-    classDef e fill:#6E56CF,stroke:#4c3a9e,color:#fff
-    classDef s fill:#0ea5e9,stroke:#0369a1,color:#fff
-    classDef d fill:#fbbf24,stroke:#b45309,color:#1f2937
-    class A,B e
-    class C,D,E,F,G s
-    class H d
+    SH["⚙️ config.py · prompts.py · messages.py"]:::shared
+    CLI -.-> SH
+    API -.-> SH
+    SVC -.-> SH
+    SUP -.-> SH
+
+    classDef entry fill:#1f2937,stroke:#111827,color:#fff
+    classDef app fill:#6E56CF,stroke:#4c3a9e,color:#fff
+    classDef agent fill:#0ea5e9,stroke:#0369a1,color:#fff
+    classDef data fill:#fbbf24,stroke:#b45309,color:#1f2937
+    classDef shared fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
 ```
 
 ---
@@ -387,28 +412,40 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 3 ── provide your API key
-export OPENAI_API_KEY='sk-...'     # Windows PowerShell: $env:OPENAI_API_KEY='sk-...'
+cp .env.example .env               # then open .env and paste your key in
+#   (exporting it still works too: export OPENAI_API_KEY='sk-...')
 
 # 4 ── go
 python main.py
 ```
 
-> ⚠️ **About `.env`:** the **HTTP API loads `.env` automatically** (see [section 8](#8--http-api-fastapi)), but
-> `main.py` does not — so for the REPL, **export the key in your shell** (step 3). To use `.env` with the CLI too,
-> add `from dotenv import load_dotenv; load_dotenv()` at the top of [main.py](main.py).
+> ✅ **About `.env`:** **both** entry points load it. [`travel_planner/config.py`](travel_planner/config.py) loads `.env` from the project root on import, and
+> every other module imports `config`, so the CLI and the API get credentials the same way.
+>
+> *In v1 only the API did, and `python main.py` failed with `Missing credentials` unless you exported the key by hand.*
 
 ### Using a different model
 
-Any provider string `init_chat_model` accepts works — edit the call in [main.py](main.py):
+Set it in `.env` — **no code change**, and both the CLI and the API pick it up:
 
-```python
-supervisor = create_supervisor_agent(
-    model_name="anthropic:claude-sonnet-4-5",   # or "openai:gpt-4o", "groq:llama-3.3-70b", ...
-    use_memory=True,
-)
+```bash
+TRAVEL_PLANNER_MODEL=anthropic:claude-sonnet-4-5   # or openai:gpt-4o, groq:llama-3.3-70b, ...
+ANTHROPIC_API_KEY=sk-ant-...
 ```
 
-Then install that provider package (e.g. `pip install langchain-anthropic`) and export its key.
+Any string `init_chat_model` accepts works; install that provider package too
+(e.g. `pip install langchain-anthropic`). [`config.py`](travel_planner/config.py) maps each provider to the
+key it needs, so a missing one is reported **by name** instead of failing somewhere deep in the stack.
+
+To override for a single agent, pass it explicitly:
+
+```python
+from travel_planner import create_supervisor_agent
+
+supervisor = create_supervisor_agent(model_name="openai:gpt-4o")
+```
+
+*In v1 the model was hard-coded in `main.py`, so `TRAVEL_PLANNER_MODEL` changed the API's model but not the REPL's.*
 
 ### What you'll see
 
@@ -531,8 +568,9 @@ every specialist's output. That synthesis step is the whole reason for the patte
 
 ## 8. 🌐 HTTP API (FastAPI)
 
-The REPL is one front end; [api.py](api.py) is another. It wraps the **same** supervisor and specialists in
-HTTP so you can test the project's output from a browser, a script or another service.
+The REPL is one front end; the HTTP API is another. Both drive the **same** `PlannerService`, so they cannot
+drift apart. [api.py](api.py) at the root is a three-line shim; the app itself is in
+[travel_planner/api.py](travel_planner/api.py).
 
 ```bash
 uvicorn api:app --reload          # or: python api.py
@@ -587,7 +625,7 @@ curl -X POST http://127.0.0.1:8000/plan \
 | Field | What it gives you |
 | --- | --- |
 | `reply` | The supervisor's synthesized plan — the same text the REPL prints (see [section 7](#7--sample-output-a-real-generated-plan)) |
-| `tools_used` | Which specialists the supervisor chose, in order — the routing decision, made visible |
+| `tools_used` | Which specialists were called, in order — the routing decision, made visible. **Cumulative over the thread**, not just this turn (it is read from the whole checkpointed history) |
 | `thread_id` | Send it back to ask a follow-up against the same conversation |
 
 **Request body:** `message` (required, 1–4000 chars) and `thread_id` (optional).
@@ -602,7 +640,29 @@ curl -X POST http://127.0.0.1:8000/plan \
 ```
 
 Omit `thread_id` to start fresh. The call blocks until every specialist has finished, so a full plan takes
-as long as four agent calls plus synthesis.
+as long as four agent calls plus synthesis — measured at **~40 s** for a complete trip, versus ~3 s when the
+supervisor only asks a clarifying question.
+
+> 🧵 **`thread_id` is the whole session.** There are no cookies and no auth — the server recognises a
+> conversation by that string alone. Send no `thread_id` (or `null`, or `""`) and you get a brand-new,
+> empty conversation every time. This is the most common surprise when testing by hand.
+
+> 📝 **Give it dates.** The supervisor is told to ask clarifying questions when a request is vague, and it
+> treats missing travel dates as vague — you get a question back and `tools_used: []`. Include dates to get
+> a full plan. See [section 14](#14--known-limitations).
+
+### 📮 Testing with Postman
+
+[postman_collection.json](postman_collection.json) is importable as-is: **Import** → drop the file. It contains
+a health check, a narrow request, a follow-up that proves memory, a full trip, and a control request that shows
+memory is thread-scoped. A post-response script chains the `thread_id` automatically:
+
+```javascript
+pm.collectionVariables.set("thread_id", pm.response.json().thread_id);
+```
+
+Run the server **without `--reload`** while testing conversations — a reload rebuilds the process and silently
+empties every thread, while the old `thread_id` still returns `200 OK`.
 
 > 📍 Ask for a city outside the mock data (anything but **Tokyo** or **Paris**) and the plan comes back
 > thin — the search tools report nothing found. See [section 11](#11--data-layer-mock--real-apis).
@@ -626,7 +686,8 @@ agents and something upstream broke.
 | `OPENAI_API_KEY` | — | Required for the default model |
 | `TRAVEL_PLANNER_MODEL` | `openai:gpt-4o-mini` | Any string `init_chat_model` accepts |
 
-Unlike `main.py`, the API **does** load `.env` — see [.env.example](.env.example).
+Both the API and the CLI load `.env`, through [`config.py`](travel_planner/config.py) — see
+[.env.example](.env.example).
 
 ### Design notes
 
@@ -635,6 +696,7 @@ Unlike `main.py`, the API **does** load `.env` — see [.env.example](.env.examp
 | **Agents built once at startup** | A FastAPI `lifespan` builds the supervisor and specialists a single time; requests share them instead of paying initialization per call |
 | **`def`, not `async def`** | Agent calls block. Plain `def` makes FastAPI run them in a worker thread, so one slow plan doesn't stall the event loop |
 | **Degrade, don't crash** | A missing key leaves the app running and reportable through `/health`, rather than killing the process at boot |
+| **Routes hold no state** | Everything stateful lives in `PlannerService`, so the endpoints are pure translation — and the planner can be driven from a test or a script with no server running |
 
 ---
 
@@ -706,7 +768,7 @@ Unlike `main.py`, the API **does** load `.env` — see [.env.example](.env.examp
 ### The pattern in four lines
 
 ```python
-# supervisor.py — the supervisor's "tools" ARE the subagents
+# travel_planner/agents/supervisor.py — the supervisor's "tools" ARE the subagents
 supervisor = create_agent(
     model,
     tools=[search_flights, search_hotels, search_activities, create_itinerary],
@@ -720,18 +782,25 @@ supervisor = create_agent(
 The whole trick: a `@tool` function invokes a full agent and returns only its **final text**.
 
 ```python
-@tool
-def search_flights(request: str) -> str:
-    """Search for flights to a destination.
+def build_supervisor_tools(specialists):
+    """The tools close over the specialists they were built with."""
 
-    Pass full context: destination, dates, budget, preferences.
-    Example: "Find flights to Tokyo, budget $800, prefer direct"
-    """
-    agents = get_agents()
-    result = agents["flights_agent"].invoke({
-        "messages": [{"role": "user", "content": request}]
-    })
-    return result["messages"][-1].text   # ← final text only, no inner reasoning
+    @tool
+    def search_flights(request: str) -> str:
+        """Search for flights to a destination.
+
+        Pass full context: destination, dates, budget, preferences.
+        Example: "Find flights to Tokyo, budget $800, prefer direct"
+        """
+        return _ask(specialists["flights"], request)
+
+    ...
+    return [search_flights, search_hotels, search_activities, create_itinerary]
+
+
+def _ask(agent, request: str) -> str:
+    result = agent.invoke({"messages": [{"role": "user", "content": request}]})
+    return message_text(result["messages"][-1])   # ← final text only, no inner reasoning
 ```
 
 > 📌 The **docstring is the interface.** It's what the supervisor's LLM reads to decide when to call this subagent and
@@ -745,7 +814,7 @@ def search_flights(request: str) -> str:
 | **Output** | Final text only | The supervisor doesn't need the subagent's internal reasoning |
 | **State** | Stateless subagents | Fresh context prevents cross-contamination |
 | **Invocation** | Synchronous | The supervisor needs results before it can continue |
-| **Instantiation** | Lazy, via `get_agents()` | Agents are built once and cached in a module-level `_agents` |
+| **Instantiation** | Explicit, via a closure | `build_supervisor_tools(specialists)` captures the agents it was given. *v1 used a module-level `_agents` global, which could silently build specialists on a different model than the supervisor* |
 
 ### API reference used
 
@@ -758,7 +827,7 @@ def search_flights(request: str) -> str:
 
 ### Memory & threads
 
-Memory is keyed by `thread_id`. [main.py](main.py) generates a UUID per conversation and passes it on every call:
+Memory is keyed by `thread_id`. [cli.py](travel_planner/cli.py) generates a UUID per conversation and passes it on every call:
 
 ```python
 thread_id = str(uuid.uuid4())
@@ -774,7 +843,7 @@ SQLite or Postgres checkpointer.
 
 ## 11. 🗄️ Data layer: mock → real APIs
 
-Today every tool reads from in-memory dictionaries in [tools/mock_data.py](tools/mock_data.py), looked up by
+Today every tool reads from in-memory dictionaries in [travel_planner/mock_data.py](travel_planner/mock_data.py), looked up by
 lowercased city name:
 
 ```python
@@ -829,13 +898,16 @@ flowchart LR
 
 ### Add a new subagent
 
-Say you want a **💱 Budget Agent** that handles currency conversion and cost tracking.
+Say you want a **💱 Budget Agent** that handles currency conversion and cost tracking. Four small steps,
+and only one of them touches existing code.
 
-**Step 1 — create the specialist** → `subagents/budget.py`
+**Step 1 — write the specialist** → `travel_planner/agents/budget.py`
 
 ```python
 from langchain.agents import create_agent
 from langchain.tools import tool
+
+from travel_planner.prompts import BUDGET_AGENT_PROMPT
 
 
 @tool
@@ -844,53 +916,52 @@ def convert_currency(amount: float, from_currency: str, to_currency: str) -> str
     ...
 
 
-BUDGET_AGENT_PROMPT = """You are a travel budget specialist. ..."""
-
-
 def create_budget_agent(model):
-    return create_agent(
-        model,
-        tools=[convert_currency],
-        system_prompt=BUDGET_AGENT_PROMPT,
-    )
+    return create_agent(model, tools=[convert_currency], system_prompt=BUDGET_AGENT_PROMPT)
 ```
 
-**Step 2 — export it** → add to `subagents/__init__.py`
+**Step 2 — add its prompt** → `travel_planner/prompts.py`
 
 ```python
-from .budget import create_budget_agent
+BUDGET_AGENT_PROMPT = """You are a travel budget specialist. ..."""
 ```
 
-**Step 3 — wrap and register it** → in [supervisor.py](supervisor.py)
+**Step 3 — register it** → one line in `travel_planner/agents/__init__.py`
 
 ```python
-# a) build it inside initialize_agents()
-"budget_agent": create_budget_agent(model),
+from travel_planner.agents.budget import create_budget_agent
 
-# b) wrap it as a tool
+SPECIALISTS = {
+    ...,
+    "budget": create_budget_agent,     # ← that is the whole registration
+}
+```
+
+`build_specialists()` now builds it automatically for every supervisor.
+
+**Step 4 — expose it to the supervisor** → in `build_supervisor_tools()`
+
+```python
 @tool
 def manage_budget(request: str) -> str:
     """Convert currencies and track trip costs against a budget.
 
     Example: "Convert $3000 to JPY and break it down across 5 days"
     """
-    agents = get_agents()
-    result = agents["budget_agent"].invoke({
-        "messages": [{"role": "user", "content": request}]
-    })
-    return result["messages"][-1].text
-
-# c) register it with the supervisor
-tools=[search_flights, search_hotels, search_activities, create_itinerary, manage_budget]
+    return _ask(specialists["budget"], request)
 ```
 
-**Step 4 (don't skip)** — mention the new capability in `SUPERVISOR_PROMPT` so the supervisor knows it exists.
+...and add `manage_budget` to the returned list.
+
+**Don't skip:** mention the new capability in `SUPERVISOR_PROMPT` ([prompts.py](travel_planner/prompts.py))
+so the supervisor knows it exists. The tool docstring tells it *how* to call; the system prompt tells it *that
+it can*.
 
 ### Other natural extensions
 
 | Idea | Where to start |
 | --- | --- |
-| 🌐 Real travel APIs | Replace the `get_*()` bodies in [tools/mock_data.py](tools/mock_data.py) |
+| 🌐 Real travel APIs | Replace the `get_*()` bodies in [travel_planner/mock_data.py](travel_planner/mock_data.py) |
 | 💾 Persistent memory | Swap `InMemorySaver` for a SQLite/Postgres checkpointer |
 | ⚡ Parallel subagent calls | Let the supervisor fan out flights + hotels + activities concurrently |
 | 🌍 Web or chat UI | Point a frontend at the [HTTP API](#8--http-api-fastapi); add streaming with `agent.stream()` for live tool calls |
@@ -905,12 +976,51 @@ Worth knowing before you build on this — it's a pattern demo, not a product:
 | Area | Limitation |
 | --- | --- |
 | 🌍 **Coverage** | Mock data exists only for **Tokyo** and **Paris** |
-| 💾 **Memory** | `InMemorySaver` is process-local — conversations vanish on exit |
+| 💾 **Memory** | `InMemorySaver` is process-local — conversations vanish on exit, and on every `--reload` |
+| 📝 **Vague requests stall** | The supervisor treats a trip request with no **dates** as vague: it asks a question and calls no specialist (`tools_used: []`). Drop the "ask clarifying questions" line from `SUPERVISOR_PROMPT` if you would rather it always assume and proceed |
+| 🎲 **Routing is not guaranteed** | Even with full details, the supervisor sometimes writes the itinerary itself instead of calling `create_itinerary`. Tool choice is a model decision, not a pipeline |
 | 🗺️ **Route optimization** | `optimize_route` returns Tokyo-specific hard-coded advice rather than real geo analysis |
-| 🔑 **Config** | The API loads `.env`; `main.py` does not — export keys in your shell for the REPL |
 | 🧵 **Concurrency** | Subagents are invoked synchronously, one after another |
-| 🌐 **API scope** | `api.py` has no auth, rate limiting or CORS configuration — fine locally, not for public deployment |
-| 🧪 **Tests** | None yet |
+| 🌐 **API scope** | No auth, rate limiting or CORS — fine locally, not for public deployment |
+| 📦 **Packaging** | No `pyproject.toml`; run from the project root so `travel_planner/` is importable |
+| 🧪 **Tests** | No automated suite yet. [postman_collection.json](postman_collection.json) covers the API by hand |
+
+---
+
+## 15. 🆕 What changed in v2.0
+
+The project was reorganised from flat top-level modules into a single `travel_planner/` package. **Behaviour
+through both front ends is unchanged** — same endpoints, same payloads, same REPL commands — and `python main.py`
+and `uvicorn api:app` still work, so the Postman collection needed no edits.
+
+### Structural changes
+
+| Before | After | Why |
+| --- | --- | --- |
+| `supervisor.py` | `travel_planner/agents/supervisor.py` | Agents live together |
+| `subagents/*.py` | `travel_planner/agents/*.py` | Specialists sit beside the supervisor that calls them |
+| `tools/mock_data.py` | `travel_planner/mock_data.py` | It was data, not tools — the real tools are in the agents |
+| prompts inside each agent | `travel_planner/prompts.py` | Tune behaviour without touching wiring |
+| config scattered in `api.py` | `travel_planner/config.py` | One module reads the environment |
+| schemas + state + routes in `api.py` | `schemas.py` · `service.py` · `api.py` | Routes became pure translation |
+| `main.py` held the REPL | `travel_planner/cli.py` | Entry points are now 6 and 13 lines |
+
+### Behavioural fixes
+
+| Fix | Detail |
+| --- | --- |
+| 🔑 **`.env` loads for the CLI too** | `config.py` loads it on import. Previously `python main.py` died with `Missing credentials` unless you exported the key |
+| 🎛️ **`TRAVEL_PLANNER_MODEL` reaches the CLI** | The model was hard-coded in `main.py`, so the env var only affected the API |
+| 🧠 **No more global agent cache** | `build_supervisor_tools()` closes over its specialists. The old module-level `_agents` could lazily build specialists on the **default** model while the supervisor ran another |
+| 🐛 **`get_hotel_recommendation` returned `None`** | Its `return` sat inside `if len(matching_hotels) > 1:`, so a single match returned nothing. *Repro: Paris + luxury + rating* |
+| 🐛 **`get_activity_recommendations` listed one activity** | Its `return` sat inside the `for` loop, while the header claimed "TOP 6 ACTIVITIES". Now returns all of them |
+| 🖨️ **CLI no longer crashes on redirect** | Forces UTF-8 on stdout; piping the REPL used to raise `UnicodeEncodeError` on the emoji under cp1252 |
+
+### Verified after the refactor
+
+`/health` ok · narrow request routes to one specialist · follow-up with `thread_id` recalls prior turn ·
+request without `thread_id` does not · full Tokyo trip calls all four specialists (~40 s) ·
+`python main.py` starts clean · missing-key path reports `degraded`.
 
 ---
 

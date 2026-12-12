@@ -12,6 +12,8 @@ Handles optimization of timing, logistics, and flow.
 from langchain.agents import create_agent
 from langchain.tools import tool
 
+from travel_planner.prompts import ITINERARY_AGENT_PROMPT
+
 @tool
 def create_daily_schedule(
     activities: str,
@@ -164,26 +166,6 @@ Total Budget: ${total_budget:,} USD
 """
 
     return result
-
-
-ITINERARY_AGENT_PROMPT = """You are an expert travel itinerary planner. Your job is to organize all travel components into a logical, enjoyable schedule.
-
-Your capabilities:
-- Create day-by-day schedules from a list of activities
-- Optimize routes to minimize travel time
-- Generate comprehensive trip summaries
-- Balance activities for an enjoyable pace
-
-When creating itineraries:
-1. Consider logical geographic flow (don't zigzag across the city)
-2. Account for travel time between locations
-3. Build in rest time and meals
-4. Put high-energy activities earlier in the day
-5. Group nearby attractions together
-6. Consider opening hours and best times to visit
-
-Your goal is to create a realistic, enjoyable schedule - not an exhausting checklist. 
-Quality experiences matter more than quantity."""
 
 
 def create_itinerary_agent(model):

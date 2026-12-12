@@ -10,7 +10,9 @@ It handles natural language queries about flight options, prices, and schedules
 from langchain.agents import create_agent
 from langchain.tools import tool
 
-from tools.mock_data import get_flights
+from travel_planner.prompts import FLIGHTS_AGENT_PROMPT
+
+from travel_planner.mock_data import get_flights
 
 @tool
 def search_flights(
@@ -101,21 +103,6 @@ def compare_flight_prices(destination: str) -> str:
     
     return result
 
-FLIGHTS_AGENT_PROMPT = """You are a flight search specialist. Your job is to help users find the best flights for their trip.
-
-Your capabilities:
-- Search for available flights to any destination
-- Compare prices across different airlines
-- Filter by budget, number of stops, and preferences
-- Recommend the best options based on user needs
-
-When responding:
-1. Always search for flights first using the search_flights tool
-2. Consider the user's budget constraints if mentioned
-3. Highlight the trade-offs between price, duration, and convenience
-4. Recommend specific flights based on the user's priorities (cheapest, fastest, most convenient)
-
-Be concise but informative. Focus on actionable recommendations."""
 
 def create_flights_agent(model):
     """Create and return the flight agent"""

@@ -11,7 +11,9 @@ Handles natural language queries about hotels, amenities, and locations.
 from langchain.agents import create_agent
 from langchain.tools import tool
 
-from tools.mock_data import get_hotels
+from travel_planner.prompts import HOTELS_AGENT_PROMPT
+
+from travel_planner.mock_data import get_hotels
 
 @tool
 def search_hotels(
@@ -130,26 +132,9 @@ Why this hotel:
 🥈 RUNNER-UP: {runner_up['name']}
    ${runner_up['price_per_night']}/night | ⭐ {runner_up['rating']}/5
 """
-        
-        return result
+
+    return result
     
-HOTELS_AGENT_PROMPT = """You are a hotel and accommodation specialist. Your job is to help users find the perfect place to stay.
-
-Your capabilities:
-- Search for available hotels in any destination
-- Filter by budget, traveler type, and preferences
-- Recommend hotels based on specific needs (families, couples, business, etc.)
-- Provide insights on neighborhoods and locations
-
-When responding:
-1. Always consider the traveler type (solo, couples, families, etc.)
-2. Factor in budget constraints when mentioned
-3. Highlight what makes each hotel special
-4. Consider location convenience for the type of trip
-5. Mention key amenities relevant to the traveler's needs
-
-Be helpful and specific. If someone is traveling with kids, prioritize family-friendly options. 
-For couples, consider romantic or boutique hotels. For budget travelers, focus on value."""
 
 def create_hotels_agent(model):
     """Create and return hotels agent"""

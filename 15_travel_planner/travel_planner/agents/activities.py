@@ -12,7 +12,9 @@ Handles natural language queries about experiences and dining.
 from langchain.agents import create_agent
 from langchain.tools import tool
 
-from tools.mock_data import get_activities, get_restaurants
+from travel_planner.prompts import ACTIVITIES_AGENT_PROMPT
+
+from travel_planner.mock_data import get_activities, get_restaurants
 
 @tool
 def search_activities(
@@ -193,27 +195,9 @@ def get_activity_recommendations(
    {activity['description']}
 
 """
-        
-        return result
+
+    return result
     
-
-ACTIVITIES_AGENT_PROMPT = """You are a local experiences and activities specialist. Your job is to help users discover amazing things to do at their destination.
-
-Your capabilities:
-- Search for activities, attractions, and experiences
-- Find restaurants and dining recommendations
-- Curate activities based on trip style and interests
-- Provide local insights and tips
-
-When responding:
-1. Consider the traveler's interests (culture, food, adventure, etc.)
-2. Mix different types of activities for variety
-3. Include both popular attractions and hidden gems
-4. Factor in practical details like duration and location
-5. Recommend restaurants that match the trip style
-
-Be enthusiastic but practical. Help travelers make the most of their time with specific, actionable recommendations.
-Consider logistics - don't recommend activities on opposite sides of the city for the same day."""
 
 
 def create_activities_agent(model):

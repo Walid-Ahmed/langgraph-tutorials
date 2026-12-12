@@ -1,0 +1,255 @@
+{
+  "info": {
+    "_postman_id": "cb7afd8d-c2a7-416b-a1da-e97ea41c4b3e",
+    "name": "Smart Travel Planner API",
+    "description": "Multi-agent travel planner.\n\nEach POST /plan is ONE http call, but the server keeps memory per thread_id.\nRun top to bottom: request 1 starts a conversation and its test script saves\nthe thread_id; requests 2 and 3 reuse it.\n\nStart the server WITHOUT --reload or memory is wiped between turns:\n    uvicorn api:app\n\nMock data covers Tokyo and Paris only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "thread_id",
+      "value": "",
+      "description": "auto-filled; clear it to start fresh"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Run FIRST. agents_ready must be true; if false, 'detail' says why."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json();",
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('agents are ready', () => pm.expect(d.agents_ready).to.be.true);",
+              "pm.test('status is ok', () => pm.expect(d.status).to.eql('ok'));",
+              "if (!d.agents_ready) console.log('DEGRADED:', d.detail);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. New conversation (hotels only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Just find me hotels in Paris, mid-range budget, couple travelling.\",\n  \"thread_id\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/plan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "plan"
+          ]
+        },
+        "description": "No thread_id -> new conversation. Narrow request, so only search_hotels should fire."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json();",
+              "",
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('reply is not empty', () => pm.expect(d.reply).to.be.a('string').and.not.empty);",
+              "",
+              "// chain this conversation into the next request",
+              "pm.collectionVariables.set('thread_id', d.thread_id);",
+              "console.log('thread_id ->', d.thread_id);",
+              "console.log('tools_used ->', JSON.stringify(d.tools_used));",
+              "pm.test('only the hotels specialist ran', () => pm.expect(d.tools_used).to.eql(['search_hotels']));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Follow-up (proves memory)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Which of those did you say was the cheapest, and what was its rating?\",\n  \"thread_id\": \"{{thread_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/plan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "plan"
+          ]
+        },
+        "description": "Reuses {{thread_id}} from request 1. 'those' only resolves if the server remembered turn 1."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json();",
+              "",
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('reply is not empty', () => pm.expect(d.reply).to.be.a('string').and.not.empty);",
+              "",
+              "// chain this conversation into the next request",
+              "pm.collectionVariables.set('thread_id', d.thread_id);",
+              "console.log('thread_id ->', d.thread_id);",
+              "console.log('tools_used ->', JSON.stringify(d.tools_used));",
+              "pm.test('it remembered the hotel from turn 1', () =>",
+              "  pm.expect(d.reply).to.match(/Fabric|150/i));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Full trip (all four specialists)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Plan a 5-day trip to Tokyo for me and my wife, departing New York on April 10 2026 and returning April 15. We love food and culture. Mid-range budget, around $3000 total. Please build the full plan now - do not ask me any clarifying questions.\",\n  \"thread_id\": \"{{thread_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/plan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "plan"
+          ]
+        },
+        "description": "VERIFIED: ~40s, all four specialists.\n\nTwo details matter. Without DATES the supervisor asks a clarifying question and calls nothing (tools_used []). With dates but no 'do not ask' line it often calls three and writes the itinerary itself, skipping create_itinerary. Both are prompt behaviour, not bugs."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json();",
+              "",
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('all four specialists ran', () => {",
+              "  ['search_flights','search_hotels','search_activities','create_itinerary']",
+              "    .forEach(t => pm.expect(d.tools_used).to.include(t));",
+              "});",
+              "",
+              "pm.collectionVariables.set('thread_id', d.thread_id);",
+              "console.log('tools_used ->', JSON.stringify(d.tools_used));",
+              "console.log('took ms  ->', pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Control - no memory without thread_id",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Which of those did you say was the cheapest, and what was its rating?\",\n  \"thread_id\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/plan",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "plan"
+          ]
+        },
+        "description": "SAME question as request 2, but thread_id null. Expect a clarifying question. This proves memory is thread-scoped."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json();",
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('no specialist ran', () => pm.expect(d.tools_used).to.be.an('array').that.is.empty);",
+              "pm.test('it has no idea what \"those\" means', () =>",
+              "  pm.expect(d.reply).to.match(/clarify|which|more context|referring|haven't/i));",
+              "// deliberately does NOT overwrite thread_id"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

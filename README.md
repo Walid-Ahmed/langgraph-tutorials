@@ -1,6 +1,6 @@
 # LangGraph Tutorials
 
-Companion code for the book *Building AI Agents with LangGraph* by Walid Ahmed and Kerolos Yacoub. The explanations are in the book; this repository holds the runnable programs, with short notes on how to run them.
+Companion code for the book *Hands-On LangGraph: Build, Trace, Evaluate, and Deploy AI Agents* by Walid Ahmed and Kerolos Yacoub. The explanations are in the book; this repository holds the runnable programs, with short notes on how to run them.
 
 ## Quick start
 

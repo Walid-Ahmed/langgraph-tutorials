@@ -1,6 +1,6 @@
 # Tools, agents and multi-agent systems
 
-Code for Chapters 6, 7 and 8 of *Building AI Agents with LangGraph*. The book explains each program; this page lists them and how to run them.
+Code for Chapters 6, 7 and 8 of *Hands-On LangGraph*. The book explains each program; this page lists them and how to run them.
 
 **Needs:** `OPENAI_API_KEY` in the root `.env`. Optional: `OPENWEATHER_API_KEY` for live weather and `TAVILY_API_KEY` for web search; without them the tools return a polite "not available". `00c`, `00g`, `06` and `12` need no key.
 

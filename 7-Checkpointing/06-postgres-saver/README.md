@@ -1,6 +1,6 @@
 # Durable checkpoints with PostgresSaver
 
-Code for Chapter 9 of *Building AI Agents with LangGraph*: one process saves a chat turn in PostgreSQL and exits, a new process recalls it.
+Code for Chapter 9 of *Hands-On LangGraph*: one process saves a chat turn in PostgreSQL and exits, a new process recalls it.
 
 **Needs:** `OPENAI_API_KEY` and `DB_URI` in the root `.env`, and a running PostgreSQL server. If you don't have one yet, follow [`13-Postgres-Setup/`](../../13-Postgres-Setup/README.md) (Appendix F) first.
 

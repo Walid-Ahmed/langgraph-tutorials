@@ -1,6 +1,6 @@
 # A chatbot that remembers you
 
-Code for Chapter 12 (Capstone I) of *Building AI Agents with LangGraph*: a Streamlit chatbot with short-term memory (a checkpointer) and long-term memory (a store), and a panel that shows what it remembers.
+Code for Chapter 12 (Capstone I) of *Hands-On LangGraph*: a Streamlit chatbot with short-term memory (a checkpointer) and long-term memory (a store), and a panel that shows what it remembers.
 
 **Needs:** `OPENAI_API_KEY`, in `.env` here or in the repository's top-level `.env`.
 

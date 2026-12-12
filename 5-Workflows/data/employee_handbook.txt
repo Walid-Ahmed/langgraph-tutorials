@@ -1,7 +1,7 @@
 Brightleaf Software Employee Handbook
 =====================================
 
-This handbook is a made-up example for the book "Building AI Agents with LangGraph".
+This handbook is a made-up example for the book "Hands-On LangGraph".
 Brightleaf Software is a fictional company with about 300 employees. Every name, number
 and rule below is invented for the examples.
 

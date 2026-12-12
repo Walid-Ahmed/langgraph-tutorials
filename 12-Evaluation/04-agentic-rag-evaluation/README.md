@@ -1,6 +1,6 @@
 # Evaluating the agentic RAG chatbot with LangSmith
 
-Code for Chapter 14 of *Building AI Agents with LangGraph*: the chatbot from [`9-Agentic-RAG`](../../9-Agentic-RAG/README.md) with its evaluation added. The application and its evaluation design come from Kerolos Yacoub's practical session ([Evaluation_practical](https://github.com/Kerolos2019/Evaluation_practical)), ported from DeepEval and Langfuse to LangSmith.
+Code for Chapter 14 of *Hands-On LangGraph*: the chatbot from [`9-Agentic-RAG`](../../9-Agentic-RAG/README.md) with its evaluation added. The application and its evaluation design come from Kerolos Yacoub's practical session ([Evaluation_practical](https://github.com/Kerolos2019/Evaluation_practical)), ported from DeepEval and Langfuse to LangSmith.
 
 **Needs:** `OPENAI_API_KEY` and `LANGSMITH_API_KEY`. Install the dependencies from the repository root (`pip install -r requirements.txt`), then copy `.env.example` to `.env` in this folder and fill in both keys.
 

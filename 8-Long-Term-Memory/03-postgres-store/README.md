@@ -1,6 +1,6 @@
 # Durable long-term memory with PostgresStore
 
-Code for Chapter 10 of *Building AI Agents with LangGraph*: one process saves a user profile in PostgreSQL and exits, a new process reads it back.
+Code for Chapter 10 of *Hands-On LangGraph*: one process saves a user profile in PostgreSQL and exits, a new process reads it back.
 
 **Needs:** `DB_URI` in the root `.env` and a running PostgreSQL server. If you don't have one yet, follow [`13-Postgres-Setup/`](../../13-Postgres-Setup/README.md) (Appendix F) first.
 

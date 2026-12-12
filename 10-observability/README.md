@@ -1,6 +1,6 @@
 # Observability with LangSmith
 
-Code for Chapter 13 of *Building AI Agents with LangGraph*. The book explains each program; this page lists them and how to run them.
+Code for Chapter 13 of *Hands-On LangGraph*. The book explains each program; this page lists them and how to run them.
 
 **Needs:** `OPENAI_API_KEY`, `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and `LANGSMITH_PROJECT`. Copy [`.env.example`](.env.example) to `.env` in this folder (the scripts fall back to the repository's top-level `.env`). `04_research_assistant/` and `03_multi_tool_agent/` can also use `SERPER_API_KEY` for web search. Install this folder's extras with `pip install -r requirements.txt`. The notebook needs Jupyter: `pip install notebook`.
 

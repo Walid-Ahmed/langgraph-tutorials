@@ -1,6 +1,6 @@
 # Long-term memory and memory types
 
-Code for Chapters 10 and 11 of *Building AI Agents with LangGraph*. The book explains each program; this page lists them and how to run them.
+Code for Chapters 10 and 11 of *Hands-On LangGraph*. The book explains each program; this page lists them and how to run them.
 
 **Needs:** `OPENAI_API_KEY` in the root `.env` (`00_store_basics.py` needs none). `03-postgres-store/` also needs PostgreSQL and `DB_URI`; see [its README](03-postgres-store/README.md).
 

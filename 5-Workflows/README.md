@@ -1,6 +1,6 @@
 # Workflow patterns
 
-Code for Chapter 5 of *Building AI Agents with LangGraph*. The book explains each program; this page lists them and how to run them.
+Code for Chapter 5 of *Hands-On LangGraph*. The book explains each program; this page lists them and how to run them.
 
 **Needs:** `OPENAI_API_KEY` in the root `.env`. `03a_parallel_math.py`, `03b_parallel_shared_field.py` and `04a_send_minimal.py` need no key.
 
